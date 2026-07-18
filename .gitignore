@@ -1,0 +1,28 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+/builds/
+
+# Godot 3+ specific ignores (kept for compatibility)
+.import/
+export.cfg
+export_presets.cfg
+
+# Imported translations (automatically generated)
+*.translation
+
+# OS-specific ignores
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+user://logs/
