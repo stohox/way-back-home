@@ -31,7 +31,7 @@ func toggle_era(era: String) -> void:
 	elif era == "2026":
 		era_2008.visible = false
 		era_2026.visible = true
-	Logger.debug("场景 %s 切换到时点 %s" % [name, era])
+	GameLogger.debug("场景 %s 切换到时点 %s" % [name, era])
 
 
 ## 获取场景内所有 MemoryObject

@@ -46,16 +46,16 @@ func _ready() -> void:
 ## 触发穿越 + 旁白 + 记录到 GameState
 func on_pickup() -> void:
 	if EraController.is_transitioning:
-		Logger.warning("穿越进行中，忽略拾起")
+		GameLogger.warning("穿越进行中，忽略拾起")
 		return
 	if EraController.is_object_in_cooldown(object_id):
-		Logger.debug("物件 %s 冷却期内" % object_id)
+		GameLogger.debug("物件 %s 冷却期内" % object_id)
 		return
 
 	var from_era := EraController.current_era
 	var to_era := "2026" if from_era == "2008" else "2008"
 
-	Logger.info("拾起物件: %s（从 %s 穿越到 %s）" % [object_id, from_era, to_era])
+	GameLogger.info("拾起物件: %s（从 %s 穿越到 %s）" % [object_id, from_era, to_era])
 	triggered.emit(object_id, from_era)
 
 	# 记录到 GameState
@@ -79,4 +79,4 @@ func update_visibility_for_era(era: String) -> void:
 		visible = true
 	elif presence_mode == "single_vanish" or presence_mode == "single_new":
 		visible = era in visible_in_eras
-	Logger.debug("物件 %s 在时点 %s 可见性: %s" % [object_id, era, str(visible)])
+	GameLogger.debug("物件 %s 在时点 %s 可见性: %s" % [object_id, era, str(visible)])

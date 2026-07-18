@@ -142,4 +142,4 @@ func _respawn_at_entry() -> void:
 	if not entry.is_empty():
 		global_position = Vector3(entry.get("x", 0.0), entry.get("y", 0.0), entry.get("z", 0.0))
 		rotation.y = deg_to_rad(entry.get("rotation_y", 0.0))
-	Logger.warning("玩家掉出场景，已传送回入口")
+	GameLogger.warning("玩家掉出场景，已传送回入口")

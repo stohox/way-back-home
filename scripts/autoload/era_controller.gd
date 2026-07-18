@@ -38,16 +38,16 @@ var _last_trigger_time: float = 0.0
 ## [return] 是否成功启动穿越（冷却期内返回 false）
 func travel_to(era: String, trigger_object_id: String = "") -> bool:
 	if is_transitioning:
-		Logger.warning("穿越已在进行中，忽略新请求")
+		GameLogger.warning("穿越已在进行中，忽略新请求")
 		return false
 	if era == current_era:
-		Logger.warning("目标时点与当前时点相同，忽略")
+		GameLogger.warning("目标时点与当前时点相同，忽略")
 		return false
 	# 冷却检查
 	if trigger_object_id != "" and trigger_object_id == _last_trigger_object_id:
 		var elapsed := Time.get_ticks_msec() / 1000.0 - _last_trigger_time
 		if elapsed < TRAVEL_COOLDOWN:
-			Logger.debug("物件 %s 冷却期内，忽略触发" % trigger_object_id)
+			GameLogger.debug("物件 %s 冷却期内，忽略触发" % trigger_object_id)
 			return false
 
 	_last_trigger_object_id = trigger_object_id
@@ -63,7 +63,7 @@ func travel_to(era: String, trigger_object_id: String = "") -> bool:
 	#   travel_count += 1
 	#   is_transitioning = false
 	#   transition_ended.emit()
-	Logger.info("穿越到 %s（占位实现，待阶段 2 完善）" % era)
+	GameLogger.info("穿越到 %s（占位实现，待阶段 2 完善）" % era)
 	current_era = era
 	travel_count += 1
 	era_changed.emit(era)

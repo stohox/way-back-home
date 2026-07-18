@@ -27,7 +27,7 @@ func _ready() -> void:
 func play_transition() -> void:
 	# TODO: 阶段 2 实现完整 5 阶段动画
 	# 当前占位：简单淡黑淡白
-	Logger.info("播放穿越过渡（占位实现）")
+	GameLogger.info("播放穿越过渡（占位实现）")
 
 	# 淡黑
 	var tween := create_tween()

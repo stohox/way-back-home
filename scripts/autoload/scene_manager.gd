@@ -23,18 +23,18 @@ func _ready() -> void:
 func _load_scenes_data() -> void:
 	var path := "res://data/scenes.json"
 	if not ResourceLoader.exists(path):
-		Logger.error("scenes.json 不存在: " + path)
+		GameLogger.error("scenes.json 不存在: " + path)
 		return
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		Logger.error("无法打开 scenes.json")
+		GameLogger.error("无法打开 scenes.json")
 		return
 	var json := JSON.new()
 	if json.parse(file.get_as_text()) != OK:
-		Logger.error("scenes.json 解析失败: " + json.get_error_message())
+		GameLogger.error("scenes.json 解析失败: " + json.get_error_message())
 		return
 	_scenes_data = json.data
-	Logger.info("scenes.json 加载完成，共 %d 个场景" % _scenes_data.get("scenes", []).size())
+	GameLogger.info("scenes.json 加载完成，共 %d 个场景" % _scenes_data.get("scenes", []).size())
 
 
 ## 加载指定 ID 的场景
@@ -42,24 +42,24 @@ func _load_scenes_data() -> void:
 ## [return] 是否成功加载
 func load_scene(scene_id: String) -> bool:
 	if EraController.is_transitioning:
-		Logger.warning("穿越进行中，拒绝场景切换: " + scene_id)
+		GameLogger.warning("穿越进行中，拒绝场景切换: " + scene_id)
 		return false
 
 	var scene_meta := _find_scene_by_id(scene_id)
 	if scene_meta.is_empty():
-		Logger.error("场景 ID 不存在: " + scene_id)
+		GameLogger.error("场景 ID 不存在: " + scene_id)
 		# TODO: 阶段 5 显示错误屏
 		return false
 
 	var scene_file: String = scene_meta.get("scene_file", "")
 	if scene_file.is_empty() or not ResourceLoader.exists(scene_file):
-		Logger.error("场景文件不存在: " + scene_file)
+		GameLogger.error("场景文件不存在: " + scene_file)
 		return false
 
 	# TODO: 阶段 2 实现实际的场景切换（get_tree().change_scene_to_file）
 	# 当前仅记录状态
 	current_scene_id = scene_id
-	Logger.info("场景加载请求: " + scene_id + "（占位实现，待阶段 2 完善）")
+	GameLogger.info("场景加载请求: " + scene_id + "（占位实现，待阶段 2 完善）")
 	return true
 
 

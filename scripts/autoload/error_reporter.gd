@@ -10,18 +10,18 @@ var pending_errors: Array[String] = []
 
 
 ## 上报一个错误
-## [param level] 日志级别（Logger.LogLevel）
+## [param level] 日志级别（GameLogger.LogLevel）
 ## [param msg] 错误消息
 func report(level: int, msg: String) -> void:
 	match level:
-		Logger.LogLevel.ERROR:
-			Logger.error(msg)
+		GameLogger.LogLevel.ERROR:
+			GameLogger.error(msg)
 			pending_errors.append(msg)
 			_show_error_toast(msg)
-		Logger.LogLevel.WARNING:
-			Logger.warning(msg)
+		GameLogger.LogLevel.WARNING:
+			GameLogger.warning(msg)
 		_:
-			Logger.info(msg)
+			GameLogger.info(msg)
 
 
 ## 显示错误 toast（开发期）

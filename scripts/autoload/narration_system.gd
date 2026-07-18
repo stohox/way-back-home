@@ -26,15 +26,15 @@ func _ready() -> void:
 func _load_narration_data() -> void:
 	var path := "res://data/narration.json"
 	if not ResourceLoader.exists(path):
-		Logger.error("narration.json 不存在: " + path)
+		GameLogger.error("narration.json 不存在: " + path)
 		return
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		Logger.error("无法打开 narration.json")
+		GameLogger.error("无法打开 narration.json")
 		return
 	var json := JSON.new()
 	if json.parse(file.get_as_text()) != OK:
-		Logger.error("narration.json 解析失败: " + json.get_error_message())
+		GameLogger.error("narration.json 解析失败: " + json.get_error_message())
 		return
 	var data: Dictionary = json.data
 	var narrations: Array = data.get("narrations", [])
@@ -42,7 +42,7 @@ func _load_narration_data() -> void:
 		var nid: String = narration.get("id", "")
 		if not nid.is_empty():
 			_narrations[nid] = narration
-	Logger.info("narration.json 加载完成，共 %d 条旁白" % _narrations.size())
+	GameLogger.info("narration.json 加载完成，共 %d 条旁白" % _narrations.size())
 
 
 ## 按 ID 查询旁白条目
@@ -57,7 +57,7 @@ func get_narration(narration_id: String) -> Dictionary:
 func play(narration_id: String) -> void:
 	var narration := get_narration(narration_id)
 	if narration.is_empty():
-		Logger.error("旁白 ID 不存在: " + narration_id)
+		GameLogger.error("旁白 ID 不存在: " + narration_id)
 		# TODO: 阶段 3 显示"[旁白数据缺失: id]"字幕
 		return
 
@@ -68,7 +68,7 @@ func play(narration_id: String) -> void:
 	var subtitle_duration: float = float(narration.get("subtitle_duration", 4.0))
 	var pause_after: float = float(narration.get("pause_after", 1.0))
 
-	Logger.info("播放旁白: %s（占位实现，待阶段 3 完善字幕 UI）" % narration_id)
+	GameLogger.info("播放旁白: %s（占位实现，待阶段 3 完善字幕 UI）" % narration_id)
 	print("[旁白] ", text)
 
 	# TODO: 阶段 3 实现——字幕淡入(0.3s) → 显示 subtitle_duration 秒 →

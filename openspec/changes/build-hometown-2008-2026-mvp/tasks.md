@@ -1,37 +1,37 @@
 ## 1. 环境与项目骨架（阶段 0）
 
-- [ ] 1.1 安装 Godot 4.x 稳定版（建议 4.4 或 4.5，解压即用）
-- [ ] 1.2 在 Godot 编辑器新建项目到 `D:\code\game\way-back-home\`，生成 `project.godot`
-- [ ] 1.3 配置项目渲染 Forward+、视口 1920×1080、拉伸模式 canvas_items、宽高比 expand
+- [x] 1.1 安装 Godot 4.x 稳定版（建议 4.4 或 4.5，解压即用）
+- [x] 1.2 在 Godot 编辑器新建项目到 `D:\code\game\way-back-home\`，生成 `project.godot`
+- [x] 1.3 配置项目渲染 Forward+、视口 1920×1080、拉伸模式 canvas_items、宽高比 expand
 - [x] 1.4 创建目录结构：scenes/、scripts/、assets/、data/、tests/、scripts/autoload/、scripts/player/、scripts/world/、scripts/ui/
 - [x] 1.5 配置 .gitignore（已存在，验证排除 .godot/ 与 *.import）
-- [ ] 1.6 在 project.godot 注册 input action：move_forward/back/left/right、interact、pause、look
+- [x] 1.6 在 project.godot 注册 input action：move_forward/back/left/right、interact、pause、look
 - [ ] 1.7 通过 AssetLib 安装 GUT 插件到 addons/gut/（用户手动确认）
 - [x] 1.8 创建 7 个 autoload 脚本空文件：SceneManager、EraController、NarrationSystem、AudioBus、GameState、Logger、ErrorReporter
-- [ ] 1.9 在 project.godot 注册 7 个 autoload 单例
-- [ ] 1.10 验证：按 F5 运行空场景不报错，autoload 单例可访问（用 OS.print_debug）
+- [x] 1.9 在 project.godot 注册 7 个 autoload 单例
+- [x] 1.10 验证：按 F5 运行空场景不报错，autoload 单例可访问（用 OS.print_debug）
 
 ## 2. 玩家与第一人称控制（阶段 1）
 
-- [ ] 2.1 创建 scenes/world/player.tscn：CharacterBody3D + CollisionShape3D（胶囊 1.7m×0.3m）+ Head（1.6m）+ Camera3D + InteractionRayCast（2.5m）+ InteractionArea（球形 2.5m）
-- [ ] 2.2 实现 scripts/player/player.gd：WASD 移动（3.0 m/s）+ 鼠标视角（0.003 rad/像素，±85° 限位）+ 重力 + 阻尼平滑（加速度 8.0 m/s²）
-- [ ] 2.3 实现 _ready 中 Input.mouse_mode = CAPTURED，ESC 释放
-- [ ] 2.4 实现 input_locked 状态机骨架：监听 EraController.transition_started/ended、NarrationSystem.playback_started/ended 信号
-- [ ] 2.5 创建 scenes/sandbox.tscn 测试场景：地面 + 几个立方体墙
-- [ ] 2.6 实现 InteractionRayCast 检测逻辑：命中时 print log（暂不做 UI），设置 pending_object
+- [x] 2.1 创建 scenes/world/player.tscn：CharacterBody3D + CollisionShape3D（胶囊 1.7m×0.3m）+ Head（1.6m）+ Camera3D + InteractionRayCast（2.5m）+ InteractionArea（球形 2.5m）
+- [x] 2.2 实现 scripts/player/player.gd：WASD 移动（3.0 m/s）+ 鼠标视角（0.003 rad/像素，±85° 限位）+ 重力 + 阻尼平滑（加速度 8.0 m/s²）
+- [x] 2.3 实现 _ready 中 Input.mouse_mode = CAPTURED，ESC 释放
+- [x] 2.4 实现 input_locked 状态机骨架：监听 EraController.transition_started/ended、NarrationSystem.playback_started/ended 信号
+- [x] 2.5 创建 scenes/sandbox.tscn 测试场景：地面 + 几个立方体墙
+- [x] 2.6 实现 InteractionRayCast 检测逻辑：命中时 print log（暂不做 UI），设置 pending_object
 - [ ] 2.7 创建 MobileControls 节点占位（虚拟摇杆 + 视角拖动 + 交互按钮骨架，先不深入）
 - [ ] 2.8 验证：sandbox 中 WASD 走动、鼠标看周围、撞墙不穿、ESC 释放鼠标
 
 ## 3. 单场景双时空切换骨架 - 田六村（阶段 2）
 
-- [ ] 3.1 实现 scripts/world/scene_base.gd：抽象基类，含 Era2008/Era2026/SharedProps 三个子节点容器，提供 toggle_era(era) 与 get_objects() 接口
+- [x] 3.1 实现 scripts/world/scene_base.gd：抽象基类，含 Era2008/Era2026/SharedProps 三个子节点容器，提供 toggle_era(era) 与 get_objects() 接口
 - [ ] 3.2 创建 scenes/locations/tianliu_village.tscn：继承 SceneBase，2008 放暖色立方体占位、2026 放冷色立方体占位
-- [ ] 3.3 实现 scripts/autoload/era_controller.gd：current_era 字段、travel_to(era) 切换 visible + 发射 era_changed 信号、is_transitioning 状态
+- [x] 3.3 实现 scripts/autoload/era_controller.gd：current_era 字段、travel_to(era) 切换 visible + 发射 era_changed 信号、is_transitioning 状态
 - [ ] 3.4 创建 scenes/ui/transition_overlay.tscn：ColorRect 全屏黑屏节点 + 简单淡黑淡白动画（胶片效果留到阶段 4）
 - [ ] 3.5 集成穿越流程：玩家按测试键 T → EraController.travel_to() → 过渡动画 → 场景切换
 - [ ] 3.6 配置 WorldEnvironment：两套 Environment 资源（2008 暖色 / 2026 冷色），切换时由 EraController 替换
-- [ ] 3.7 实现 scripts/autoload/scene_manager.gd：load_scene(id) 从 data/scenes.json 读取场景文件路径并加载
-- [ ] 3.8 创建 data/scenes.json：3 个场景元数据（tianliu_village、qiaodong_market、central_school）
+- [x] 3.7 实现 scripts/autoload/scene_manager.gd：load_scene(id) 从 data/scenes.json 读取场景文件路径并加载
+- [x] 3.8 创建 data/scenes.json：3 个场景元数据（tianliu_village、qiaodong_market、central_school）
 - [ ] 3.9 实现穿越后玩家位置墙体检测：若被新时点墙体占据则微调到最近可行走位置
 - [ ] 3.10 验证：田六村占位场景按 T 切换 2008/2026，看到颜色变化 + 过渡动画 + 环境色变化（关键里程碑）
 

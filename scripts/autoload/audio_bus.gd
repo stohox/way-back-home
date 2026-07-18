@@ -34,7 +34,7 @@ func _ensure_audio_buses() -> void:
 ## [param fade_duration] 淡入时长（秒）
 func play_ambience(stream: AudioStream, fade_duration: float = 0.5) -> void:
 	# TODO: 阶段 4 实现
-	Logger.info("播放环境音（占位实现）")
+	GameLogger.info("播放环境音（占位实现）")
 
 
 ## 播放背景音乐
@@ -42,7 +42,7 @@ func play_ambience(stream: AudioStream, fade_duration: float = 0.5) -> void:
 ## [param fade_duration] 淡入时长（秒）
 func play_music(stream: AudioStream, fade_duration: float = 0.5) -> void:
 	# TODO: 阶段 4 实现
-	Logger.info("播放背景音乐（占位实现）")
+	GameLogger.info("播放背景音乐（占位实现）")
 
 
 ## 淡出环境音
@@ -63,4 +63,4 @@ func fade_out_music(fade_duration: float = 0.3) -> void:
 ## 顺序：旧环境音淡出 → 旧音乐淡出 → 穿越主题短乐句 → 新音轨淡入
 func travel_transition() -> void:
 	# TODO: 阶段 4 实现
-	Logger.info("穿越音频过渡（占位实现）")
+	GameLogger.info("穿越音频过渡（占位实现）")

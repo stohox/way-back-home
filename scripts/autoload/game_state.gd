@@ -46,7 +46,7 @@ func mark_object_triggered(object_id: String) -> void:
 	if object_id not in triggered_objects:
 		triggered_objects.append(object_id)
 		state_changed.emit()
-		Logger.info("物件已触发: %s（已触发 %d/%d）" % [object_id, triggered_objects.size(), ALL_OBJECTS.size()])
+		GameLogger.info("物件已触发: %s（已触发 %d/%d）" % [object_id, triggered_objects.size(), ALL_OBJECTS.size()])
 		_check_ending_condition()
 
 
@@ -57,7 +57,7 @@ func _check_ending_condition() -> void:
 		if not ending_triggered:
 			ending_triggered = true
 			ending_condition_met.emit()
-			Logger.info("结局条件满足")
+			GameLogger.info("结局条件满足")
 
 
 ## 存档
@@ -80,12 +80,12 @@ func save_game() -> bool:
 
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
-		Logger.error("存档写入失败: " + str(FileAccess.get_open_error()))
+		GameLogger.error("存档写入失败: " + str(FileAccess.get_open_error()))
 		return false
 
 	file.store_string(JSON.stringify(save_data, "  "))
 	file.close()
-	Logger.info("存档成功")
+	GameLogger.info("存档成功")
 	return true
 
 
@@ -93,17 +93,17 @@ func save_game() -> bool:
 ## [return] 是否成功（存档不存在或损坏返回 false）
 func load_game() -> bool:
 	if not FileAccess.file_exists(SAVE_PATH):
-		Logger.info("无存档文件")
+		GameLogger.info("无存档文件")
 		return false
 
 	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if file == null:
-		Logger.error("无法打开存档文件")
+		GameLogger.error("无法打开存档文件")
 		return false
 
 	var json := JSON.new()
 	if json.parse(file.get_as_text()) != OK:
-		Logger.error("存档 JSON 解析失败: " + json.get_error_message())
+		GameLogger.error("存档 JSON 解析失败: " + json.get_error_message())
 		return false
 
 	var data: Dictionary = json.data
@@ -117,7 +117,7 @@ func load_game() -> bool:
 	travel_count = data.get("travel_count", 0)
 	ending_triggered = data.get("ending_triggered", false)
 
-	Logger.info("读档成功: 场景=%s 时点=%s 已触发=%d" % [current_scene_id, current_era, triggered_objects.size()])
+	GameLogger.info("读档成功: 场景=%s 时点=%s 已触发=%d" % [current_scene_id, current_era, triggered_objects.size()])
 	return true
 
 
