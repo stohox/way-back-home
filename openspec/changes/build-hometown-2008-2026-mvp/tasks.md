@@ -3,11 +3,11 @@
 - [ ] 1.1 安装 Godot 4.x 稳定版（建议 4.4 或 4.5，解压即用）
 - [ ] 1.2 在 Godot 编辑器新建项目到 `D:\code\game\way-back-home\`，生成 `project.godot`
 - [ ] 1.3 配置项目渲染 Forward+、视口 1920×1080、拉伸模式 canvas_items、宽高比 expand
-- [ ] 1.4 创建目录结构：scenes/、scripts/、assets/、data/、tests/、scripts/autoload/、scripts/player/、scripts/world/、scripts/ui/
-- [ ] 1.5 配置 .gitignore（已存在，验证排除 .godot/ 与 *.import）
+- [x] 1.4 创建目录结构：scenes/、scripts/、assets/、data/、tests/、scripts/autoload/、scripts/player/、scripts/world/、scripts/ui/
+- [x] 1.5 配置 .gitignore（已存在，验证排除 .godot/ 与 *.import）
 - [ ] 1.6 在 project.godot 注册 input action：move_forward/back/left/right、interact、pause、look
 - [ ] 1.7 通过 AssetLib 安装 GUT 插件到 addons/gut/（用户手动确认）
-- [ ] 1.8 创建 7 个 autoload 脚本空文件：SceneManager、EraController、NarrationSystem、AudioBus、GameState、Logger、ErrorReporter
+- [x] 1.8 创建 7 个 autoload 脚本空文件：SceneManager、EraController、NarrationSystem、AudioBus、GameState、Logger、ErrorReporter
 - [ ] 1.9 在 project.godot 注册 7 个 autoload 单例
 - [ ] 1.10 验证：按 F5 运行空场景不报错，autoload 单例可访问（用 OS.print_debug）
 

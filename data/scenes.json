@@ -1,0 +1,37 @@
+{
+  "scenes": [
+    {
+      "id": "tianliu_village",
+      "name": "田六村",
+      "scene_file": "res://scenes/locations/tianliu_village.tscn",
+      "is_starting_scene": true,
+      "entry_point": {"x": 0.0, "y": 0.0, "z": 0.0, "rotation_y": 0.0},
+      "exit_points": [
+        {"id": "to_market", "label": "前往桥东市场", "target_scene": "qiaodong_market"}
+      ],
+      "objects": ["old_camera", "water_well", "calendar_2008", "radio"]
+    },
+    {
+      "id": "qiaodong_market",
+      "name": "桥东市场",
+      "scene_file": "res://scenes/locations/qiaodong_market.tscn",
+      "is_starting_scene": false,
+      "entry_point": {"x": 0.0, "y": 0.0, "z": 0.0, "rotation_y": 0.0},
+      "exit_points": [
+        {"id": "to_school", "label": "前往中心小学", "target_scene": "central_school"}
+      ],
+      "objects": ["abacus", "old_freezer", "riverside_bike"]
+    },
+    {
+      "id": "central_school",
+      "name": "中心小学 / 华毅学校",
+      "scene_file": "res://scenes/locations/central_school.tscn",
+      "is_starting_scene": false,
+      "entry_point": {"x": 0.0, "y": 0.0, "z": 0.0, "rotation_y": 0.0},
+      "exit_points": [
+        {"id": "back_home", "label": "回到田六村", "target_scene": "tianliu_village"}
+      ],
+      "objects": ["iron_gate", "blackboard", "bike_shed"]
+    }
+  ]
+}

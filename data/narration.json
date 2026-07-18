@@ -1,0 +1,224 @@
+{
+  "narrations": [
+    {
+      "id": "intro_tianliu_2008",
+      "scene_id": "tianliu_village",
+      "era": "2008",
+      "trigger_object_id": "_intro_",
+      "text": "我回到了田六村。那年我十岁，稻田金黄，蝉鸣不止。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "tianliu_camera_2008",
+      "scene_id": "tianliu_village",
+      "era": "2008",
+      "trigger_object_id": "old_camera",
+      "text": "这是爸爸的相机。他给我拍过很多照片，那时候还能等底片冲洗出来。",
+      "audio_clip": "",
+      "subtitle_duration": 5.5,
+      "pause_after": 1.5
+    },
+    {
+      "id": "tianliu_camera_2026",
+      "scene_id": "tianliu_village",
+      "era": "2026",
+      "trigger_object_id": "old_camera",
+      "text": "相机不在了。可我好像还听得见快门咔嚓一声。",
+      "audio_clip": "",
+      "subtitle_duration": 4.5,
+      "pause_after": 1.0
+    },
+    {
+      "id": "tianliu_well_2008",
+      "scene_id": "tianliu_village",
+      "era": "2008",
+      "trigger_object_id": "water_well",
+      "text": "奶奶每天摇辘轳打水，井水夏天冰手，冬天冒白气。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "tianliu_well_2026",
+      "scene_id": "tianliu_village",
+      "era": "2026",
+      "trigger_object_id": "water_well",
+      "text": "井填了，通了自来水。可我再听不见辘轳吱呀的声音。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "tianliu_calendar_2008",
+      "scene_id": "tianliu_village",
+      "era": "2008",
+      "trigger_object_id": "calendar_2008",
+      "text": "挂历停在2008年8月。那年夏天，奥运会在北京办。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "tianliu_calendar_2026",
+      "scene_id": "tianliu_village",
+      "era": "2026",
+      "trigger_object_id": "calendar_2008",
+      "text": "挂历早撕完了。可那一页，我记了一辈子。",
+      "audio_clip": "",
+      "subtitle_duration": 4.5,
+      "pause_after": 1.0
+    },
+    {
+      "id": "tianliu_radio_2008",
+      "scene_id": "tianliu_village",
+      "era": "2008",
+      "trigger_object_id": "radio",
+      "text": "傍晚爷爷听广播，蕲春台放天气预报，说明天晴。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "tianliu_radio_2026",
+      "scene_id": "tianliu_village",
+      "era": "2026",
+      "trigger_object_id": "radio",
+      "text": "收音机不在了。爷爷也不在了。",
+      "audio_clip": "",
+      "subtitle_duration": 4.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "market_abacus_2008",
+      "scene_id": "qiaodong_market",
+      "era": "2008",
+      "trigger_object_id": "abacus",
+      "text": "老板娘算账噼里啪啦，比谁都快，从不算错。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "market_abacus_2026",
+      "scene_id": "qiaodong_market",
+      "era": "2026",
+      "trigger_object_id": "abacus",
+      "text": "算盘不见了。现在扫码，到账五元。",
+      "audio_clip": "",
+      "subtitle_duration": 4.5,
+      "pause_after": 1.0
+    },
+    {
+      "id": "market_freezer_2008",
+      "scene_id": "qiaodong_market",
+      "era": "2008",
+      "trigger_object_id": "old_freezer",
+      "text": "5毛钱一根的绿豆冰棍，我每天放学必买。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "market_freezer_2026",
+      "scene_id": "qiaodong_market",
+      "era": "2026",
+      "trigger_object_id": "old_freezer",
+      "text": "冰柜换了新的，冰棍五块了。味道倒还像。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "market_bike_2008",
+      "scene_id": "qiaodong_market",
+      "era": "2008",
+      "trigger_object_id": "riverside_bike",
+      "text": "我爸骑车带我过桥，去桥东买盐。蕲河水在桥下流。",
+      "audio_clip": "",
+      "subtitle_duration": 5.5,
+      "pause_after": 1.5
+    },
+    {
+      "id": "market_bike_2026",
+      "scene_id": "qiaodong_market",
+      "era": "2026",
+      "trigger_object_id": "riverside_bike",
+      "text": "自行车没了，全是电动车。桥也加宽了。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.0
+    },
+    {
+      "id": "school_gate_2008",
+      "scene_id": "central_school",
+      "era": "2008",
+      "trigger_object_id": "iron_gate",
+      "text": "放学挤在铁门口等爸妈，书包很重，心里很轻。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "school_gate_2026",
+      "scene_id": "central_school",
+      "era": "2026",
+      "trigger_object_id": "iron_gate",
+      "text": "铁门换成了电动伸缩门。学校也叫华毅了。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "school_blackboard_2008",
+      "scene_id": "central_school",
+      "era": "2008",
+      "trigger_object_id": "blackboard",
+      "text": "我画过一次黑板报，画得很丑，老师还是夸了我。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "school_blackboard_2026",
+      "scene_id": "central_school",
+      "era": "2026",
+      "trigger_object_id": "blackboard",
+      "text": "黑板报变成了电子屏，滚着招生信息。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.0
+    },
+    {
+      "id": "school_bikeshed_2008",
+      "scene_id": "central_school",
+      "era": "2008",
+      "trigger_object_id": "bike_shed",
+      "text": "车棚里全是凤凰永久，我爸的车也在里头。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.5
+    },
+    {
+      "id": "school_bikeshed_2026",
+      "scene_id": "central_school",
+      "era": "2026",
+      "trigger_object_id": "bike_shed",
+      "text": "车棚拆了，变成绿化带。凤凰永久也不见了。",
+      "audio_clip": "",
+      "subtitle_duration": 5.0,
+      "pause_after": 1.0
+    },
+    {
+      "id": "ending_tianliu",
+      "scene_id": "tianliu_village",
+      "era": "2026",
+      "trigger_object_id": "_ending_",
+      "text": "十八年了。稻田还在，蕲河还在。变的是桥，是学校，是算盘。没变的是，这里是我的家。",
+      "audio_clip": "",
+      "subtitle_duration": 8.0,
+      "pause_after": 2.0
+    }
+  ]
+}

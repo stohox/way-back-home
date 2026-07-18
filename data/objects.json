@@ -1,0 +1,144 @@
+{
+  "objects": [
+    {
+      "id": "old_camera",
+      "name": "旧胶片相机",
+      "scene_id": "tianliu_village",
+      "presence_mode": "single_vanish",
+      "visible_in_eras": ["2008"],
+      "ghost_text": "曾经这里有一台相机……",
+      "model": "res://assets/models/old_camera.glb",
+      "interaction_range": 2.5,
+      "narration_on_trigger": {
+        "2008": "tianliu_camera_2008",
+        "2026": "tianliu_camera_2026"
+      }
+    },
+    {
+      "id": "water_well",
+      "name": "露天水井",
+      "scene_id": "tianliu_village",
+      "presence_mode": "single_vanish",
+      "visible_in_eras": ["2008"],
+      "ghost_text": "曾经这里有一口井，奶奶每天摇辘轳打水……",
+      "model": "res://assets/models/water_well.glb",
+      "interaction_range": 2.5,
+      "narration_on_trigger": {
+        "2008": "tianliu_well_2008",
+        "2026": "tianliu_well_2026"
+      }
+    },
+    {
+      "id": "calendar_2008",
+      "name": "2008年8月挂历",
+      "scene_id": "tianliu_village",
+      "presence_mode": "single_vanish",
+      "visible_in_eras": ["2008"],
+      "ghost_text": "曾经这里挂着一本挂历，停在2008年8月……",
+      "model": "res://assets/models/calendar_2008.glb",
+      "interaction_range": 2.5,
+      "narration_on_trigger": {
+        "2008": "tianliu_calendar_2008",
+        "2026": "tianliu_calendar_2026"
+      }
+    },
+    {
+      "id": "radio",
+      "name": "旧收音机",
+      "scene_id": "tianliu_village",
+      "presence_mode": "single_vanish",
+      "visible_in_eras": ["2008"],
+      "ghost_text": "曾经这里有一台收音机，傍晚爷爷听广播……",
+      "model": "res://assets/models/radio.glb",
+      "interaction_range": 2.5,
+      "narration_on_trigger": {
+        "2008": "tianliu_radio_2008",
+        "2026": "tianliu_radio_2026"
+      }
+    },
+    {
+      "id": "abacus",
+      "name": "木算盘",
+      "scene_id": "qiaodong_market",
+      "presence_mode": "single_vanish",
+      "visible_in_eras": ["2008"],
+      "ghost_text": "曾经这里有一把算盘，老板娘算账噼里啪啦……",
+      "model": "res://assets/models/abacus.glb",
+      "interaction_range": 2.5,
+      "narration_on_trigger": {
+        "2008": "market_abacus_2008",
+        "2026": "market_abacus_2026"
+      }
+    },
+    {
+      "id": "old_freezer",
+      "name": "老冰柜",
+      "scene_id": "qiaodong_market",
+      "presence_mode": "both_present",
+      "visible_in_eras": ["2008", "2026"],
+      "ghost_text": "",
+      "model": "res://assets/models/old_freezer.glb",
+      "interaction_range": 2.5,
+      "narration_on_trigger": {
+        "2008": "market_freezer_2008",
+        "2026": "market_freezer_2026"
+      }
+    },
+    {
+      "id": "riverside_bike",
+      "name": "桥边旧自行车",
+      "scene_id": "qiaodong_market",
+      "presence_mode": "single_vanish",
+      "visible_in_eras": ["2008"],
+      "ghost_text": "曾经这里停着一辆自行车，我爸骑车带我过桥……",
+      "model": "res://assets/models/bike.glb",
+      "interaction_range": 2.5,
+      "narration_on_trigger": {
+        "2008": "market_bike_2008",
+        "2026": "market_bike_2026"
+      }
+    },
+    {
+      "id": "iron_gate",
+      "name": "铁栅栏校门",
+      "scene_id": "central_school",
+      "presence_mode": "single_vanish",
+      "visible_in_eras": ["2008"],
+      "ghost_text": "曾经这里是铁栅栏门，放学挤在这里等爸妈……",
+      "model": "res://assets/models/iron_gate.glb",
+      "interaction_range": 2.5,
+      "narration_on_trigger": {
+        "2008": "school_gate_2008",
+        "2026": "school_gate_2026"
+      }
+    },
+    {
+      "id": "blackboard",
+      "name": "黑板报",
+      "scene_id": "central_school",
+      "presence_mode": "single_vanish",
+      "visible_in_eras": ["2008"],
+      "ghost_text": "曾经这里有一块黑板报，我画过一次，画得很丑……",
+      "model": "res://assets/models/blackboard.glb",
+      "interaction_range": 2.5,
+      "narration_on_trigger": {
+        "2008": "school_blackboard_2008",
+        "2026": "school_blackboard_2026"
+      }
+    },
+    {
+      "id": "bike_shed",
+      "name": "自行车棚",
+      "scene_id": "central_school",
+      "presence_mode": "single_vanish",
+      "visible_in_eras": ["2008"],
+      "ghost_text": "曾经这里有一排自行车棚，挤满凤凰永久……",
+      "model": "res://assets/models/bike_shed.glb",
+      "interaction_range": 2.5,
+      "narration_on_trigger": {
+        "2008": "school_bikeshed_2008",
+        "2026": "school_bikeshed_2026"
+      }
+    }
+  ]
+}
