@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=3 uid="uid://bsandbox0001"]
+[gd_scene load_steps=9 format=3 uid="uid://bsandbox0001"]
 
 [ext_resource type="PackedScene" path="res://scenes/world/player.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/world/scene_base.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/transition_overlay.tscn" id="3"]
 [ext_resource type="Environment" path="res://assets/era_2008_environment.tres" id="4"]
 [ext_resource type="Environment" path="res://assets/era_2026_environment.tres" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(20, 0.1, 20)
@@ -83,3 +84,5 @@ mesh = SubResource("BoxMesh_floor")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
 
 [node name="TransitionOverlay" parent="." instance=ExtResource("3")]
+
+[node name="HUD" parent="." instance=ExtResource("6")]

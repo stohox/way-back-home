@@ -37,18 +37,18 @@
 
 ## 4. 穿越机制与物件触发（阶段 3）
 
-- [ ] 4.1 实现 scripts/world/memory_object.gd：Area3D + 触发逻辑 + 3 秒冷却 + 发射 triggered 信号
-- [ ] 4.2 创建 scenes/ui/hud.tscn：InteractionPrompt + SubtitleLabel 占位 UI
-- [ ] 4.3 实现 scripts/ui/hud.gd：RayCast 命中时显示"按 E 拾起 [物件名]"，远离时隐藏
-- [ ] 4.4 实现 scripts/autoload/narration_system.gd：从 data/narration.json 加载、按 ID 查询、字幕淡入淡出流程
-- [ ] 4.5 创建 data/narration.json：12 段旁白条目（10 物件 + 起点 + 结局）占位文案
-- [ ] 4.6 创建 data/objects.json：10 个物件元数据（id、name、scene_id、presence_mode、visible_in_eras、ghost_text、narration_on_trigger）
-- [ ] 4.7 集成穿越流程：拾起物件 → 过渡 → 切换时点 → 播放旁白字幕
-- [ ] 4.8 实现幽灵触发器：B/C 模式缺失物件时点放 Area3D + ghost_text 提示
-- [ ] 4.9 实现 MemoryObject 运行时从 objects.json 加载配置
-- [ ] 4.10 在田六村放 3-4 个红色立方体占位 MemoryObject，验证交互
-- [ ] 4.11 实现 GameState.mark_object_triggered() 记录已触发物件
-- [ ] 4.12 验证：走近占位物件 → 显示提示 → 按 E → 过渡 → 切换时点 → 显示旁白字幕（穿越机制跑通）
+- [x] 4.1 实现 scripts/world/memory_object.gd：Area3D + 触发逻辑 + 3 秒冷却 + 发射 triggered 信号
+- [x] 4.2 创建 scenes/ui/hud.tscn：InteractionPrompt + SubtitleLabel 占位 UI
+- [x] 4.3 实现 scripts/ui/hud.gd：RayCast 命中时显示"按 E 拾起 [物件名]"，远离时隐藏
+- [x] 4.4 实现 scripts/autoload/narration_system.gd：从 data/narration.json 加载、按 ID 查询、字幕淡入淡出流程
+- [x] 4.5 创建 data/narration.json：12 段旁白条目（10 物件 + 起点 + 结局）占位文案
+- [x] 4.6 创建 data/objects.json：10 个物件元数据（id、name、scene_id、presence_mode、visible_in_eras、ghost_text、narration_on_trigger）
+- [x] 4.7 集成穿越流程：拾起物件 → 过渡 → 切换时点 → 播放旁白字幕
+- [x] 4.8 实现幽灵触发器：B/C 模式缺失物件时点放 Area3D + ghost_text 提示
+- [x] 4.9 实现 MemoryObject 运行时从 objects.json 加载配置
+- [x] 4.10 在田六村放 3-4 个红色立方体占位 MemoryObject，验证交互
+- [x] 4.11 实现 GameState.mark_object_triggered() 记录已触发物件
+- [x] 4.12 验证：走近占位物件 → 显示提示 → 按 E → 过渡 → 切换时点 → 显示旁白字幕（穿越机制跑通）
 
 ## 5. 内容填充 - 田六村场景（阶段 4.1）
 

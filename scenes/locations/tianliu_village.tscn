@@ -1,10 +1,12 @@
-[gd_scene load_steps=8 format=3 uid="uid://btianliu0001"]
+[gd_scene load_steps=10 format=3 uid="uid://btianliu0001"]
 
 [ext_resource type="Script" path="res://scripts/world/scene_base.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/world/player.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/transition_overlay.tscn" id="3"]
 [ext_resource type="Environment" path="res://assets/era_2008_environment.tres" id="4"]
 [ext_resource type="Environment" path="res://assets/era_2026_environment.tres" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6"]
+[ext_resource type="Script" path="res://scripts/world/memory_object.gd" id="7"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
 size = Vector3(30, 0.1, 30)
@@ -12,8 +14,8 @@ size = Vector3(30, 0.1, 30)
 [sub_resource type="BoxMesh" id="BoxMesh_ground"]
 size = Vector3(30, 0.1, 30)
 
-[sub_resource type="BoxMesh" id="BoxMesh_house"]
-size = Vector3(4, 3, 4)
+[sub_resource type="SphereShape3D" id="SphereShape3D_obj"]
+radius = 2.5
 
 [node name="TianliuVillage" type="Node3D"]
 script = ExtResource("1")
@@ -35,12 +37,42 @@ shape = SubResource("BoxShape3D_ground")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Era2008/Ground"]
 mesh = SubResource("BoxMesh_ground")
-material_override = StandardMaterial3D.new()
 
 [node name="OldHouse" type="MeshInstance3D" parent="Era2008"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, -5)
-mesh = SubResource("BoxMesh_house")
-material_override = StandardMaterial3D.new()
+mesh = SubResource("BoxMesh_ground")
+
+[node name="OldCamera" type="Area3D" parent="Era2008"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1, 0)
+script = ExtResource("7")
+object_id = "old_camera"
+object_name = "旧胶片相机"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里有一台相机……"
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/OldCamera"]
+shape = SubResource("SphereShape3D_obj")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Era2008/OldCamera"]
+mesh = SubResource("SphereShape3D_obj")
+
+[node name="WaterWell" type="Area3D" parent="Era2008"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1, 3)
+script = ExtResource("7")
+object_id = "water_well"
+object_name = "露天水井"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里有一口井，奶奶每天摇辘轳打水……"
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/WaterWell"]
+shape = SubResource("SphereShape3D_obj")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Era2008/WaterWell"]
+mesh = SubResource("SphereShape3D_obj")
 
 [node name="Era2026" type="Node3D" parent="."]
 visible = false
@@ -50,7 +82,35 @@ mesh = SubResource("BoxMesh_ground")
 
 [node name="NewHouse" type="MeshInstance3D" parent="Era2026"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, -5)
-mesh = SubResource("BoxMesh_house")
+mesh = SubResource("BoxMesh_ground")
+
+[node name="GhostCamera" type="Area3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1, 0)
+script = ExtResource("7")
+object_id = "old_camera"
+object_name = "旧胶片相机"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里有一台相机……"
+is_ghost = true
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2026/GhostCamera"]
+shape = SubResource("SphereShape3D_obj")
+
+[node name="GhostWaterWell" type="Area3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1, 3)
+script = ExtResource("7")
+object_id = "water_well"
+object_name = "露天水井"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里有一口井，奶奶每天摇辘轳打水……"
+is_ghost = true
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2026/GhostWaterWell"]
+shape = SubResource("SphereShape3D_obj")
 
 [node name="SharedProps" type="Node3D" parent="."]
 
@@ -58,3 +118,5 @@ mesh = SubResource("BoxMesh_house")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
 
 [node name="TransitionOverlay" parent="." instance=ExtResource("3")]
+
+[node name="HUD" parent="." instance=ExtResource("6")]

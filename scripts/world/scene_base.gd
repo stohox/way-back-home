@@ -27,6 +27,9 @@ extends Node3D
 ## 穿越过渡覆盖层引用（可选，用于播放过渡动画）
 @onready var transition_overlay: ColorRect = $TransitionOverlay
 
+## HUD 引用（可选，用于交互提示和字幕）
+@onready var hud: Node = $HUD
+
 ## 2008 环境资源（暖黄胶片感）
 var _env_2008: Environment = null
 
@@ -48,6 +51,10 @@ func _ready() -> void:
 	# 注册 TransitionOverlay 到 EraController（用于穿越过渡动画）
 	if transition_overlay != null:
 		EraController.register_transition_overlay(transition_overlay)
+
+	# 注册 HUD 到 NarrationSystem（用于字幕显示）
+	if hud != null:
+		NarrationSystem.register_hud(hud)
 
 	# 监听时点切换信号
 	EraController.era_changed.connect(_on_era_changed)
