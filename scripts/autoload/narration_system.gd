@@ -84,6 +84,6 @@ func play(narration_id: String) -> void:
 ## [param text] 字幕文本
 ## [param duration] 显示时长
 ## [param pause_after] 显示后暂停时长
-func _play_subtitle_async(text: String, duration: float, pause_after: float) -> void:
+func _play_subtitle_async(_text: String, duration: float, pause_after: float) -> void:
 	# TODO: 阶段 3 替换为真实 UI 字幕淡入淡出
 	await get_tree().create_timer(duration + pause_after).timeout

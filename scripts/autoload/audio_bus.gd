@@ -10,10 +10,12 @@ const BUS_NARRATION := "Narration"
 const BUS_AMBIENCE := "Ambience"
 const BUS_MUSIC := "Music"
 
-## 当前环境音流（用于切换）
+## 当前环境音流（用于切换，阶段 4 实现）
+@warning_ignore("unused_private_class_variable")
 var _current_ambience: AudioStreamPlayer = null
 
-## 当前音乐流（用于切换）
+## 当前音乐流（用于切换，阶段 4 实现）
+@warning_ignore("unused_private_class_variable")
 var _current_music: AudioStreamPlayer = null
 
 
@@ -30,31 +32,31 @@ func _ensure_audio_buses() -> void:
 
 
 ## 播放环境音
-## [param stream] 环境音频流
-## [param fade_duration] 淡入时长（秒）
-func play_ambience(stream: AudioStream, fade_duration: float = 0.5) -> void:
+## [param _stream] 环境音频流（阶段 4 实现）
+## [param _fade_duration] 淡入时长（秒，阶段 4 实现）
+func play_ambience(_stream: AudioStream, _fade_duration: float = 0.5) -> void:
 	# TODO: 阶段 4 实现
 	GameLogger.info("播放环境音（占位实现）")
 
 
 ## 播放背景音乐
-## [param stream] 音乐流
-## [param fade_duration] 淡入时长（秒）
-func play_music(stream: AudioStream, fade_duration: float = 0.5) -> void:
+## [param _stream] 音乐流（阶段 4 实现）
+## [param _fade_duration] 淡入时长（秒，阶段 4 实现）
+func play_music(_stream: AudioStream, _fade_duration: float = 0.5) -> void:
 	# TODO: 阶段 4 实现
 	GameLogger.info("播放背景音乐（占位实现）")
 
 
 ## 淡出环境音
-## [param fade_duration] 淡出时长（秒）
-func fade_out_ambience(fade_duration: float = 0.3) -> void:
+## [param _fade_duration] 淡出时长（秒，阶段 4 实现）
+func fade_out_ambience(_fade_duration: float = 0.3) -> void:
 	# TODO: 阶段 4 实现
 	pass
 
 
 ## 淡出音乐
-## [param fade_duration] 淡出时长（秒）
-func fade_out_music(fade_duration: float = 0.3) -> void:
+## [param _fade_duration] 淡出时长（秒，阶段 4 实现）
+func fade_out_music(_fade_duration: float = 0.3) -> void:
 	# TODO: 阶段 4 实现
 	pass
 

@@ -2,8 +2,14 @@
 ##
 ## 维护当前时点状态（2008/2026），执行原地穿越切换。[br]
 ## 设计理由：方案 A——单一物理空间 + 运行时切换两个时点。[br]
-## 穿越流程：过渡启动 → 黑屏期间切换 Era2008/Era2026 visible →
-## 切换天空盒/光照/环境音 → 渐显 → 发射 era_changed 信号。
+## 穿越流程：[br]
+##   1. 锁定输入（transition_started 信号）[br]
+##   2. 淡黑过渡（TransitionOverlay，0.3s）[br]
+##   3. 黑屏期间切换 Era2008/Era2026 visible + 天空盒/光照/环境音[br]
+##   4. 淡显过渡（0.5s）[br]
+##   5. 解锁输入（transition_ended 信号）[br]
+## [br]
+## 过渡动画委托给当前场景的 TransitionOverlay 节点，EraController 负责时序编排。
 extends Node
 
 ## 当前时点（"2008" 或 "2026"）
@@ -14,6 +20,12 @@ var is_transitioning: bool = false
 
 ## 穿越冷却时间（秒），同一物件触发后 3 秒内不能再触发
 const TRAVEL_COOLDOWN := 3.0
+
+## 淡黑时长（秒）
+const FADE_OUT_DURATION := 0.3
+
+## 淡显时长（秒）
+const FADE_IN_DURATION := 0.5
 
 ## 当前时点变化信号
 signal era_changed(new_era: String)
@@ -30,6 +42,16 @@ var travel_count: int = 0
 ## 上次触发穿越的物件 ID 与时间（用于冷却判断）
 var _last_trigger_object_id: String = ""
 var _last_trigger_time: float = 0.0
+
+## 当前场景的 TransitionOverlay 引用（由 SceneBase 在 _ready 时注册）
+var _transition_overlay: ColorRect = null
+
+
+## 注册 TransitionOverlay 引用（由 SceneBase._ready 调用）
+## [param overlay] TransitionOverlay 节点
+func register_transition_overlay(overlay: ColorRect) -> void:
+	_transition_overlay = overlay
+	GameLogger.debug("TransitionOverlay 已注册")
 
 
 ## 执行穿越到指定时点
@@ -54,22 +76,45 @@ func travel_to(era: String, trigger_object_id: String = "") -> bool:
 	_last_trigger_time = Time.get_ticks_msec() / 1000.0
 	is_transitioning = true
 	transition_started.emit()
+	GameLogger.info("启动穿越：%s → %s" % [current_era, era])
 
-	# TODO: 阶段 2 实现——调用 TransitionOverlay 播放过渡动画
-	# 过渡黑屏期间切换场景内容、天空盒、光照、环境音
-	# 过渡完成后：
-	#   current_era = era
-	#   era_changed.emit(era)
-	#   travel_count += 1
-	#   is_transitioning = false
-	#   transition_ended.emit()
-	GameLogger.info("穿越到 %s（占位实现，待阶段 2 完善）" % era)
+	# 异步执行穿越过渡流程
+	_do_travel_async(era)
+	return true
+
+
+## 异步执行穿越过渡流程
+## 步骤：淡黑 → 切换时点内容 → 淡显 → 完成
+## [param era] 目标时点
+func _do_travel_async(era: String) -> void:
+	# 步骤 1：淡黑
+	if _transition_overlay != null:
+		var tween := _transition_overlay.create_tween()
+		tween.tween_property(_transition_overlay, "color:a", 1.0, FADE_OUT_DURATION)
+		await tween.finished
+	else:
+		await get_tree().create_timer(FADE_OUT_DURATION).timeout
+
+	# 步骤 2：黑屏期间切换时点内容（由 era_changed 信号触发 SceneBase.toggle_era）
 	current_era = era
 	travel_count += 1
 	era_changed.emit(era)
+
+	# 步骤 2.5：检测玩家位置是否被新时点墙体占据，若是则微调
+	_check_player_position_after_travel()
+
+	# 步骤 3：淡显
+	if _transition_overlay != null:
+		var tween2 := _transition_overlay.create_tween()
+		tween2.tween_property(_transition_overlay, "color:a", 0.0, FADE_IN_DURATION)
+		await tween2.finished
+	else:
+		await get_tree().create_timer(FADE_IN_DURATION).timeout
+
+	# 步骤 4：完成
 	is_transitioning = false
 	transition_ended.emit()
-	return true
+	GameLogger.info("穿越完成：当前时点 %s" % current_era)
 
 
 ## 检查物件是否在冷却期内
@@ -80,3 +125,64 @@ func is_object_in_cooldown(object_id: String) -> bool:
 		return false
 	var elapsed := Time.get_ticks_msec() / 1000.0 - _last_trigger_time
 	return elapsed < TRAVEL_COOLDOWN
+
+
+## 穿越后检测玩家位置是否被新时点墙体占据
+## 若是则微调到最近可行走位置，避免玩家卡死在墙内
+## 设计理由：方案 A 原地切换的副作用——2026 可能在 2008 玩家位置新建了墙体
+func _check_player_position_after_travel() -> void:
+	var player_node: Node = get_tree().get_first_node_in_group("player")
+	if player_node == null:
+		# 尝试通过场景查找 Player 节点
+		var scene_root := get_tree().current_scene
+		if scene_root != null:
+			player_node = scene_root.get_node_or_null("Player")
+		if player_node == null:
+			return
+	var player: Node3D = player_node as Node3D
+	if player == null:
+		return
+
+	# 用 PhysicsShapeQueryParameters 检测玩家位置是否有碰撞体重叠
+	var world_3d := player.get_world_3d()
+	if world_3d == null:
+		return
+	var space_state: PhysicsDirectSpaceState3D = world_3d.direct_space_state
+	var shape := SphereShape3D.new()
+	shape.radius = 0.4  # 略大于玩家碰撞半径
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform = player.global_transform
+
+	var intersections: Array = space_state.intersect_shape(query, 32)
+	if intersections.is_empty():
+		return  # 位置安全，无需微调
+
+	GameLogger.warning("穿越后玩家位置被墙体占据，尝试微调")
+	# 简单策略：在周围 8 个方向找最近的安全位置
+	var directions: Array[Vector3] = [
+		Vector3(1, 0, 0), Vector3(-1, 0, 0),
+		Vector3(0, 0, 1), Vector3(0, 0, -1),
+		Vector3(1, 0, 1), Vector3(-1, 0, -1),
+		Vector3(1, 0, -1), Vector3(-1, 0, 1),
+	]
+	var distances: Array[float] = [0.5, 1.0, 2.0, 3.0]
+	for dist in distances:
+		for dir in directions:
+			var test_pos: Vector3 = player.global_position + dir * dist
+			query.transform = Transform3D.IDENTITY.translated(test_pos)
+			var test_intersections: Array = space_state.intersect_shape(query, 32)
+			if test_intersections.is_empty():
+				player.global_position = test_pos
+				GameLogger.info("玩家微调到安全位置：%s" % str(test_pos))
+				return
+
+	# 所有方向都失败——传送回场景入口
+	GameLogger.error("无法找到安全位置，传送回场景入口")
+	var entry := SceneManager.get_entry_point(SceneManager.current_scene_id)
+	if not entry.is_empty():
+		player.global_position = Vector3(
+			entry.get("x", 0.0),
+			entry.get("y", 0.0),
+			entry.get("z", 0.0)
+		)

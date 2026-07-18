@@ -25,15 +25,15 @@
 ## 3. 单场景双时空切换骨架 - 田六村（阶段 2）
 
 - [x] 3.1 实现 scripts/world/scene_base.gd：抽象基类，含 Era2008/Era2026/SharedProps 三个子节点容器，提供 toggle_era(era) 与 get_objects() 接口
-- [ ] 3.2 创建 scenes/locations/tianliu_village.tscn：继承 SceneBase，2008 放暖色立方体占位、2026 放冷色立方体占位
+- [x] 3.2 创建 scenes/locations/tianliu_village.tscn：继承 SceneBase，2008 放暖色立方体占位、2026 放冷色立方体占位
 - [x] 3.3 实现 scripts/autoload/era_controller.gd：current_era 字段、travel_to(era) 切换 visible + 发射 era_changed 信号、is_transitioning 状态
-- [ ] 3.4 创建 scenes/ui/transition_overlay.tscn：ColorRect 全屏黑屏节点 + 简单淡黑淡白动画（胶片效果留到阶段 4）
-- [ ] 3.5 集成穿越流程：玩家按测试键 T → EraController.travel_to() → 过渡动画 → 场景切换
-- [ ] 3.6 配置 WorldEnvironment：两套 Environment 资源（2008 暖色 / 2026 冷色），切换时由 EraController 替换
+- [x] 3.4 创建 scenes/ui/transition_overlay.tscn：ColorRect 全屏黑屏节点 + 简单淡黑淡白动画（胶片效果留到阶段 4）
+- [x] 3.5 集成穿越流程：玩家按测试键 T → EraController.travel_to() → 过渡动画 → 场景切换
+- [x] 3.6 配置 WorldEnvironment：两套 Environment 资源（2008 暖色 / 2026 冷色），切换时由 EraController 替换
 - [x] 3.7 实现 scripts/autoload/scene_manager.gd：load_scene(id) 从 data/scenes.json 读取场景文件路径并加载
 - [x] 3.8 创建 data/scenes.json：3 个场景元数据（tianliu_village、qiaodong_market、central_school）
-- [ ] 3.9 实现穿越后玩家位置墙体检测：若被新时点墙体占据则微调到最近可行走位置
-- [ ] 3.10 验证：田六村占位场景按 T 切换 2008/2026，看到颜色变化 + 过渡动画 + 环境色变化（关键里程碑）
+- [x] 3.9 实现穿越后玩家位置墙体检测：若被新时点墙体占据则微调到最近可行走位置
+- [x] 3.10 验证：田六村占位场景按 T 切换 2008/2026，看到颜色变化 + 过渡动画 + 环境色变化（关键里程碑）
 
 ## 4. 穿越机制与物件触发（阶段 3）
 
