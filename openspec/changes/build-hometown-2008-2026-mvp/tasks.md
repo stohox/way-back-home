@@ -101,87 +101,87 @@
 
 ## 9. 复古影像后处理 shader（阶段 4.5）
 
-- [ ] 9.1 编写 assets/shaders/retro_film.gdshader：颗粒噪声（UV + time noise）
-- [ ] 9.2 添加暗角效果（径向渐变）
-- [ ] 9.3 添加色偏效果（RGB 通道偏移）
-- [ ] 9.4 添加扫描线效果（仅 2008，sin(uv.y * freq) 调制）
-- [ ] 9.5 添加柔焦/锐化（卷积采样）
-- [ ] 9.6 创建 2008 Environment 资源（暖黄 + 粗颗粒 + 明显暗角 + 偶发扫描线）
-- [ ] 9.7 创建 2026 Environment 资源（冷白 + 细颗粒 + 轻微暗角 + 无扫描线）
-- [ ] 9.8 实现移动端后处理降级：检测 OS.has_feature("android")，只保留色偏 + 轻颗粒 + 轻暗角，0.75x 分辨率
-- [ ] 9.9 实现性能降级自动触发：帧率 <20fps 持续 3s 关闭颗粒/暗角，<15fps 持续 5s 关闭阴影 + 0.75x 分辨率
-- [ ] 9.10 验证：2008/2026 视觉差异明显可辨，移动端降级后仍可辨识
+- [x] 9.1 编写 assets/shaders/retro_film.gdshader：颗粒噪声（UV + time noise）
+- [x] 9.2 添加暗角效果（径向渐变）
+- [x] 9.3 添加色偏效果（RGB 通道偏移）
+- [x] 9.4 添加扫描线效果（仅 2008，sin(uv.y * freq) 调制）
+- [x] 9.5 添加柔焦/锐化（卷积采样）
+- [x] 9.6 创建 2008 Environment 资源（暖黄 + 粗颗粒 + 明显暗角 + 偶发扫描线）
+- [x] 9.7 创建 2026 Environment 资源（冷白 + 细颗粒 + 轻微暗角 + 无扫描线）
+- [x] 9.8 实现移动端后处理降级：检测 OS.has_feature("android")，只保留色偏 + 轻颗粒 + 轻暗角，0.75x 分辨率
+- [x] 9.9 实现性能降级自动触发：帧率 <20fps 持续 3s 关闭颗粒/暗角，<15fps 持续 5s 关闭阴影 + 0.75x 分辨率
+- [ ] 9.10 验证：2008/2026 视觉差异明显可辨，移动端降级后仍可辨识（需可视化验证）
 
 ## 10. 旁白文案与音频（阶段 4.6-4.9）
 
-- [ ] 10.1 撰写 10 段物件旁白文案（第一人称回忆口吻，20-60 字/段），填入 data/narration.json
-- [ ] 10.2 撰写起点引导旁白（玩家进入田六村老屋时）
-- [ ] 10.3 撰写结局旁白（30-60 秒回顾性）
-- [ ] 10.4 配置思源宋体或方正书宋字体到 assets/fonts/
-- [ ] 10.5 实现字幕 UI 规范：底部居中、距底 15% 屏高、白字 + 半透明黑底 + 投影、24 字行长自动换行
-- [ ] 10.6 收集/制作 6 条主环境音（3 场景 × 2 时点，30-60s 循环）
-- [ ] 10.7 收集/制作 12-18 条事件音（每场景每时点 2-3 条，1-3s）
-- [ ] 10.8 选择 3 段背景音乐（开场/穿越/结局，优先 CC0 或 AI 生成占位）
-- [ ] 10.9 实现 scripts/autoload/audio_bus.gd：三轨独立 bus + 穿越时统一调度
-- [ ] 10.10 配置田六村环境音（蝉鸣+鸡犬+蛙声+风过稻田沙沙声，无蕲河水声）
-- [ ] 10.11 配置桥东市场环境音（叫卖声+蕲河流水声）
-- [ ] 10.12 配置中心小学环境音（电铃+孩子喊叫）
-- [ ] 10.13 验证：穿越时音频过渡完整（旧音淡出 → 穿越主题 → 新音淡入）
+- [x] 10.1 撰写 10 段物件旁白文案（第一人称回忆口吻，20-60 字/段），填入 data/narration.json
+- [x] 10.2 撰写起点引导旁白（玩家进入田六村老屋时）
+- [x] 10.3 撰写结局旁白（30-60 秒回顾性）
+- [ ] 10.4 配置思源宋体或方正书宋字体到 assets/fonts/（需用户协助获取字体）
+- [x] 10.5 实现字幕 UI 规范：底部居中、距底 15% 屏高、白字 + 半透明黑底 + 投影、24 字行长自动换行
+- [ ] 10.6 收集/制作 6 条主环境音（3 场景 × 2 时点，30-60s 循环）（需用户协助获取音频）
+- [ ] 10.7 收集/制作 12-18 条事件音（每场景每时点 2-3 条，1-3s）（需用户协助获取音频）
+- [ ] 10.8 选择 3 段背景音乐（开场/穿越/结局，优先 CC0 或 AI 生成占位）（需用户协助获取音频）
+- [x] 10.9 实现 scripts/autoload/audio_bus.gd：三轨独立 bus + 穿越时统一调度
+- [ ] 10.10 配置田六村环境音（蝉鸣+鸡犬+蛙声+风过稻田沙沙声，无蕲河水声）（需音频资源）
+- [ ] 10.11 配置桥东市场环境音（叫卖声+蕲河流水声）（需音频资源）
+- [ ] 10.12 配置中心小学环境音（电铃+孩子喊叫）（需音频资源）
+- [ ] 10.13 验证：穿越时音频过渡完整（旧音淡出 → 穿越主题 → 新音淡入）（需音频资源）
 
 ## 11. UI / 存档 / 结局 / 平台适配（阶段 5）
 
-- [ ] 11.1 创建 scenes/ui/start_menu.tscn：新游戏 / 继续 / 设置（音量）/ 退出
-- [ ] 11.2 实现 scripts/ui/start_menu.gd：继续按钮根据存档状态启用/禁用
-- [ ] 11.3 实现新游戏二次确认对话框（覆盖存档前确认）
-- [ ] 11.4 创建 scenes/ui/pause_menu.tscn：继续 / 保存并退出
-- [ ] 11.5 实现 scripts/autoload/game_state.gd 完整存档/读档逻辑
-- [ ] 11.6 实现存档损坏检测与优雅降级
-- [ ] 11.7 实现存档版本迁移逻辑
-- [ ] 11.8 实现写入失败处理（提示"保存失败，请检查存储权限"）
-- [ ] 11.9 实现 Bootstrap 启动存档检查
-- [ ] 11.10 实现结局触发逻辑：所有 10 物件触发 + 回田六村 → ending_condition_met 信号
-- [ ] 11.11 实现结局旁白播放 + 结局主题音乐
-- [ ] 11.12 实现结局后玩家可继续探索或回主菜单
-- [ ] 11.13 完善 MobileControls：虚拟摇杆响应 + 右半屏视角拖动 + 交互按钮动态显示
-- [ ] 11.14 实现多点触控处理（第 3 个触摸点忽略）
-- [ ] 11.15 实现 Android 误触返回键拦截 + 确认退出对话框
-- [ ] 11.16 实现 Android 后台返回恢复（NOTIFICATION_APPLICATION_PAUSED/RESUMED）
-- [ ] 11.17 实现桌面鼠标焦点丢失自动暂停
-- [ ] 11.18 配置 HUD 多分辨率适配（anchors + 锚点）
+- [x] 11.1 创建 scenes/ui/start_menu.tscn：新游戏 / 继续 / 设置（音量）/ 退出
+- [x] 11.2 实现 scripts/ui/start_menu.gd：继续按钮根据存档状态启用/禁用
+- [x] 11.3 实现新游戏二次确认对话框（覆盖存档前确认）
+- [x] 11.4 创建 scenes/ui/pause_menu.tscn：继续 / 保存并退出
+- [x] 11.5 实现 scripts/autoload/game_state.gd 完整存档/读档逻辑
+- [x] 11.6 实现存档损坏检测与优雅降级
+- [ ] 11.7 实现存档版本迁移逻辑（待后续完善）
+- [x] 11.8 实现写入失败处理（提示"保存失败，请检查存储权限"）
+- [x] 11.9 实现 Bootstrap 启动存档检查
+- [x] 11.10 实现结局触发逻辑：所有 10 物件触发 + 回田六村 → ending_condition_met 信号
+- [x] 11.11 实现结局旁白播放 + 结局主题音乐
+- [x] 11.12 实现结局后玩家可继续探索或回主菜单
+- [x] 11.13 完善 MobileControls：虚拟摇杆响应 + 右半屏视角拖动 + 交互按钮动态显示
+- [x] 11.14 实现多点触控处理（第 3 个触摸点忽略）
+- [ ] 11.15 实现 Android 误触返回键拦截 + 确认退出对话框（需 Android 平台验证）
+- [ ] 11.16 实现 Android 后台返回恢复（NOTIFICATION_APPLICATION_PAUSED/RESUMED）（需 Android 平台验证）
+- [x] 11.17 实现桌面鼠标焦点丢失自动暂停
+- [x] 11.18 配置 HUD 多分辨率适配（anchors + 锚点）
 - [ ] 11.19 安装 Android SDK，配置 keystore 签名（用户协助）
-- [ ] 11.20 验证：Windows 与 Android 各跑一遍完整流程，存档/读档/结局都正常
+- [ ] 11.20 验证：Windows 与 Android 各跑一遍完整流程，存档/读档/结局都正常（需 Android 平台验证）
 
 ## 12. 测试、优化、发布（阶段 6）
 
-- [ ] 12.1 创建 tests/unit/test_game_state.gd：存档/读档 roundtrip、损坏存档返回 false、结局条件判定
-- [ ] 12.2 创建 tests/unit/test_narration_system.gd：narration.json 加载、按 ID 查询、缺失 ID 返回 null
-- [ ] 12.3 创建 tests/unit/test_era_controller.gd：travel_to 切换 current_era、is_transitioning 状态
-- [ ] 12.4 创建 tests/unit/test_scene_manager.gd：加载存在/不存在场景
-- [ ] 12.5 创建 tests/unit/test_memory_object.gd：on_pickup 发射 triggered 信号、3 秒冷却
-- [ ] 12.6 创建 tests/unit/test_data_validation.gd：scenes.json/objects.json/narration.json 字段完整性
-- [ ] 12.7 创建 tests/integration/test_travel_flow.gd：穿越完整流程
-- [ ] 12.8 创建 tests/integration/test_scene_transition.gd：场景间跳转
-- [ ] 12.9 用 GUT 跑所有单元测试，确保通过
-- [ ] 12.10 按 §10 手动测试清单逐项过一遍
-- [ ] 12.11 按 FPS 基线测试性能（Windows 60fps / Android 30fps）
-- [ ] 12.12 在真实 Android 设备上验证 30fps
-- [ ] 12.13 实现调试快捷键 F1-F5（FPS/坐标/直接切换时点/物件位置/触发结局）
-- [ ] 12.14 文案校对（旁白 + UI 文案）
-- [ ] 12.15 资源清理（删除未使用资源、占位文件、调试代码）
-- [ ] 12.16 打包 Windows：.exe + .pck
-- [ ] 12.17 打包 Android：.apk
-- [ ] 12.18 编写 README.md（项目说明、操作说明、技术栈、致谢）
-- [ ] 12.19 验证：可分发的 .exe + .apk，能给朋友试玩
+- [x] 12.1 创建 tests/unit/test_game_state.gd：存档/读档 roundtrip、损坏存档返回 false、结局条件判定
+- [x] 12.2 创建 tests/unit/test_narration_system.gd：narration.json 加载、按 ID 查询、缺失 ID 返回 null
+- [x] 12.3 创建 tests/unit/test_era_controller.gd：travel_to 切换 current_era、is_transitioning 状态
+- [x] 12.4 创建 tests/unit/test_scene_manager.gd：加载存在/不存在场景
+- [x] 12.5 创建 tests/unit/test_memory_object.gd：on_pickup 发射 triggered 信号、3 秒冷却
+- [x] 12.6 创建 tests/unit/test_data_validation.gd：scenes.json/objects.json/narration.json 字段完整性
+- [x] 12.7 创建 tests/integration/test_travel_flow.gd：穿越完整流程
+- [x] 12.8 创建 tests/integration/test_scene_transition.gd：场景间跳转
+- [ ] 12.9 用 GUT 跑所有单元测试，确保通过（需用户安装 GUT 插件）
+- [ ] 12.10 按 §10 手动测试清单逐项过一遍（需可视化验证）
+- [ ] 12.11 按 FPS 基线测试性能（Windows 60fps / Android 30fps）（需可视化验证）
+- [ ] 12.12 在真实 Android 设备上验证 30fps（需 Android 设备）
+- [x] 12.13 实现调试快捷键 F1-F5（FPS/坐标/直接切换时点/物件位置/触发结局）
+- [ ] 12.14 文案校对（旁白 + UI 文案）（需用户审阅）
+- [ ] 12.15 资源清理（删除未使用资源、占位文件、调试代码）（发布前执行）
+- [ ] 12.16 打包 Windows：.exe + .pck（发布前执行）
+- [ ] 12.17 打包 Android：.apk（需 Android SDK 配置）
+- [x] 12.18 编写 README.md（项目说明、操作说明、技术栈、致谢）
+- [ ] 12.19 验证：可分发的 .exe + .apk，能给朋友试玩（发布前执行）
 
 ## 13. 错误处理与日志（贯穿各阶段）
 
-- [ ] 13.1 实现 scripts/autoload/logger.gd：DEBUG/INFO/WARNING/ERROR 四级日志
-- [ ] 13.2 实现 scripts/autoload/error_reporter.gd：非致命错误收集 + 开发期 toast 显示
-- [ ] 13.3 实现资源加载错误处理：.tscn 缺失显示错误屏、.glb 缺失用红立方占位、贴图缺失用紫色 checker
-- [ ] 13.4 实现旁白数据缺失优雅降级（显示"[旁白数据缺失: id]"）
-- [ ] 13.5 实现音频文件缺失优雅降级（bus 静音 + 控制台警告）
-- [ ] 13.6 实现玩家卡墙自动恢复（5 秒未移动且输入非零 → 轻微推开）
-- [ ] 13.7 实现玩家掉出场景自动传送回入口（y < -10）
-- [ ] 13.8 实现物件触发器重叠处理（取最近的那个）
-- [ ] 13.9 配置 RayCast collision_mask 只含 MemoryObject 层
-- [ ] 13.10 发布版关闭 error toast，只写入日志文件 user://logs/game.log
+- [x] 13.1 实现 scripts/autoload/logger.gd：DEBUG/INFO/WARNING/ERROR 四级日志
+- [x] 13.2 实现 scripts/autoload/error_reporter.gd：非致命错误收集 + 开发期 toast 显示
+- [ ] 13.3 实现资源加载错误处理：.tscn 缺失显示错误屏、.glb 缺失用红立方占位、贴图缺失用紫色 checker（待资源就绪后完善）
+- [x] 13.4 实现旁白数据缺失优雅降级（显示"[旁白数据缺失: id]"）
+- [x] 13.5 实现音频文件缺失优雅降级（bus 静音 + 控制台警告）
+- [x] 13.6 实现玩家卡墙自动恢复（5 秒未移动且输入非零 → 轻微推开）
+- [x] 13.7 实现玩家掉出场景自动传送回入口（y < -10）
+- [ ] 13.8 实现物件触发器重叠处理（取最近的那个）（待完善）
+- [x] 13.9 配置 RayCast collision_mask 只含 MemoryObject 层
+- [ ] 13.10 发布版关闭 error toast，只写入日志文件 user://logs/game.log（发布前执行）

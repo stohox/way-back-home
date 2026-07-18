@@ -1,0 +1,108 @@
+## test_game_state.gd
+##
+## GameState 存档/读档单元测试。[br]
+## 测试内容：[br]
+##   - 存档/读档 roundtrip[br]
+##   - 损坏存档返回 false[br]
+##   - 结局条件判定
+extends GutTest
+
+## 测试前重置 GameState
+func before_each() -> void:
+	GameState.reset_to_initial()
+	GameState.current_scene_id = "tianliu_village"
+	GameState.current_era = "2008"
+
+
+## 测试存档/读档 roundtrip
+func test_save_load_roundtrip() -> void:
+	# 设置一些状态
+	GameState.current_scene_id = "qiaodong_market"
+	GameState.current_era = "2026"
+	GameState.mark_object_triggered("old_camera")
+	GameState.mark_object_triggered("water_well")
+
+	# 存档
+	var save_ok := GameState.save_game()
+	assert_true(save_ok, "存档应成功")
+
+	# 重置状态
+	GameState.reset_to_initial()
+	assert_eq(GameState.current_scene_id, "tianliu_village", "重置后场景应为田六村")
+	assert_eq(GameState.triggered_objects.size(), 0, "重置后触发物件应为 0")
+
+	# 读档
+	var load_ok := GameState.load_game()
+	assert_true(load_ok, "读档应成功")
+	assert_eq(GameState.current_scene_id, "qiaodong_market", "读档后场景应为桥东市场")
+	assert_eq(GameState.current_era, "2026", "读档后时点应为 2026")
+	assert_eq(GameState.triggered_objects.size(), 2, "读档后触发物件应为 2")
+	assert_true("old_camera" in GameState.triggered_objects, "应包含 old_camera")
+	assert_true("water_well" in GameState.triggered_objects, "应包含 water_well")
+
+
+## 测试损坏存档返回 false
+func test_corrupted_save_returns_false() -> void:
+	# 写入损坏的存档文件
+	var save_path := "user://save.json"
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	file.store_string("{invalid json content")
+	file.close()
+
+	# 尝试读档
+	var load_ok := GameState.load_game()
+	assert_false(load_ok, "损坏存档应返回 false")
+
+
+## 测试结局条件判定
+func test_ending_condition() -> void:
+	GameState.current_scene_id = "tianliu_village"
+	# 触发所有 10 个物件
+	for obj_id in GameState.ALL_OBJECTS:
+		GameState.mark_object_triggered(obj_id)
+	assert_true(GameState.ending_triggered, "触发所有物件后结局应触发")
+
+
+## 测试结局条件不满足——物件未全部触发
+func test_ending_condition_not_met_partial() -> void:
+	GameState.current_scene_id = "tianliu_village"
+	GameState.mark_object_triggered("old_camera")
+	assert_false(GameState.ending_triggered, "仅触发 1 个物件结局不应触发")
+
+
+## 测试结局条件不满足——场景不对
+func test_ending_condition_not_met_wrong_scene() -> void:
+	GameState.current_scene_id = "qiaodong_market"
+	for obj_id in GameState.ALL_OBJECTS:
+		GameState.mark_object_triggered(obj_id)
+	# 即使所有物件触发，场景不是田六村也不应触发
+	# 注意：mark_object_triggered 内部会检查 current_scene_id
+	# 但如果物件是在其他场景触发的，结局条件可能仍满足
+	# 这里测试的是 current_scene_id 不是田六村时
+	assert_false(GameState.ending_triggered, "场景不是田六村结局不应触发")
+
+
+## 测试存档状态检查
+func test_check_save_status() -> void:
+	# 无存档
+	GameState.reset_to_initial()
+	# 删除存档文件（如果存在）
+	var save_path := "user://save.json"
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(save_path)
+	var status := GameState.check_save_status()
+	assert_eq(status, 0, "无存档应返回 0")
+
+
+## 测试重置到初始状态
+func test_reset_to_initial() -> void:
+	GameState.current_scene_id = "qiaodong_market"
+	GameState.current_era = "2026"
+	GameState.mark_object_triggered("old_camera")
+	GameState.ending_triggered = true
+
+	GameState.reset_to_initial()
+	assert_eq(GameState.current_scene_id, "tianliu_village", "重置后场景应为田六村")
+	assert_eq(GameState.current_era, "2008", "重置后时点应为 2008")
+	assert_eq(GameState.triggered_objects.size(), 0, "重置后触发物件应为 0")
+	assert_false(GameState.ending_triggered, "重置后结局不应触发")

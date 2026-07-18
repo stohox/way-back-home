@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3 uid="uid://bpostproc001"]
+
+[ext_resource type="Script" path="res://scripts/world/post_process_manager.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/shaders/retro_film.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_2008"]
+shader = ExtResource("2")
+shader_parameter/grain_intensity = 0.15
+shader_parameter/grain_size = 2.0
+shader_parameter/vignette_intensity = 0.6
+shader_parameter/vignette_radius = 0.7
+shader_parameter/color_shift = Vector3(0.1, 0, -0.05)
+shader_parameter/scanline_intensity = 0.3
+shader_parameter/scanline_frequency = 800.0
+shader_parameter/soft_focus = 0.1
+shader_parameter/saturation = 1.15
+shader_parameter/time = 0.0
+
+[node name="PostProcessLayer" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1")
+
+[node name="PostProcess" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("ShaderMat_2008")
+color = Color(1, 1, 1, 1)

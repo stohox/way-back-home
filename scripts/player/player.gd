@@ -26,6 +26,12 @@ var input_locked: bool = false
 ## 当前 RayCast 命中的 MemoryObject（用于交互）
 var pending_object: Node = null
 
+## 卡墙恢复计时器（5 秒未移动且输入非零时触发轻微推开）
+var _stuck_timer: float = 0.0
+
+## 上次位置（用于检测卡墙）
+var _last_position: Vector3 = Vector3.ZERO
+
 ## Head 节点引用（挂载 Camera3D）
 @onready var head: Node3D = $Head
 
@@ -91,6 +97,9 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < -10.0:
 		_respawn_at_entry()
 
+	# 卡墙自动恢复——5 秒未移动且输入非零时轻微推开
+	_check_stuck(delta)
+
 
 func _process(_delta: float) -> void:
 	if input_locked:
@@ -155,6 +164,16 @@ func _get_hud() -> Node:
 	return null
 
 
+## 移动端视角拖动处理（由 MobileControls 调用）
+## [param delta] 拖动增量
+func _handle_mobile_look(delta: Vector2) -> void:
+	if input_locked:
+		return
+	rotate_y(-delta.x * mouse_sensitivity)
+	head.rotate_x(-delta.y * mouse_sensitivity)
+	head.rotation.x = clamp(head.rotation.x, -look_limit, look_limit)
+
+
 ## 穿越过渡开始——锁定输入
 func _on_transition_started() -> void:
 	input_locked = true
@@ -182,3 +201,27 @@ func _respawn_at_entry() -> void:
 		global_position = Vector3(entry.get("x", 0.0), entry.get("y", 0.0), entry.get("z", 0.0))
 		rotation.y = deg_to_rad(entry.get("rotation_y", 0.0))
 	GameLogger.warning("玩家掉出场景，已传送回入口")
+
+
+## 卡墙检测——5 秒未移动且输入非零时轻微推开
+## [param delta] 帧间隔（秒）
+func _check_stuck(delta: float) -> void:
+	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var has_input := input_dir != Vector2.ZERO
+	var moved := global_position.distance_to(_last_position) > 0.01
+
+	if has_input and not moved:
+		_stuck_timer += delta
+		if _stuck_timer >= 5.0:
+			_unstuck_player()
+			_stuck_timer = 0.0
+	else:
+		_stuck_timer = 0.0
+	_last_position = global_position
+
+
+## 轻微推开玩家——向上+随机水平方向
+func _unstuck_player() -> void:
+	var push_dir := Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1)).normalized()
+	global_position += push_dir * 0.5
+	GameLogger.warning("玩家卡墙，已轻微推开")

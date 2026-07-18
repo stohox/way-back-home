@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://bdebugkeys01"]
+
+[ext_resource type="Script" path="res://scripts/ui/debug_keys.gd" id="1"]
+
+[node name="DebugKeys" type="CanvasLayer"]
+layer = 90
+script = ExtResource("1")
