@@ -74,6 +74,18 @@ func _find_scene_by_id(scene_id: String) -> Dictionary:
 	return {}
 
 
+## 获取所有场景列表（公开方法，供测试和外部调用）
+## [return] 场景元数据数组
+func get_all_scenes() -> Array:
+	return _scenes_data.get("scenes", [])
+
+
+## 获取已加载场景数量
+## [return] 场景数量
+func get_scene_count() -> int:
+	return _scenes_data.get("scenes", []).size()
+
+
 ## 获取场景入口点位置
 ## [param scene_id] 场景 ID
 ## [return] 入口点字典（含 x/y/z/rotation_y），不存在则返回空字典

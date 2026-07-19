@@ -6,7 +6,7 @@
 - [x] 1.4 创建目录结构：scenes/、scripts/、assets/、data/、tests/、scripts/autoload/、scripts/player/、scripts/world/、scripts/ui/
 - [x] 1.5 配置 .gitignore（已存在，验证排除 .godot/ 与 *.import）
 - [x] 1.6 在 project.godot 注册 input action：move_forward/back/left/right、interact、pause、look
-- [ ] 1.7 通过 AssetLib 安装 GUT 插件到 addons/gut/（用户手动确认）
+- [x] 1.7 通过 AssetLib 安装 GUT 插件到 addons/gut/（GUT 9.6.1 已安装，25/25 测试通过）
 - [x] 1.8 创建 7 个 autoload 脚本空文件：SceneManager、EraController、NarrationSystem、AudioBus、GameState、Logger、ErrorReporter
 - [x] 1.9 在 project.godot 注册 7 个 autoload 单例
 - [x] 1.10 验证：按 F5 运行空场景不报错，autoload 单例可访问（用 OS.print_debug）
@@ -161,7 +161,7 @@
 - [x] 12.6 创建 tests/unit/test_data_validation.gd：scenes.json/objects.json/narration.json 字段完整性
 - [x] 12.7 创建 tests/integration/test_travel_flow.gd：穿越完整流程
 - [x] 12.8 创建 tests/integration/test_scene_transition.gd：场景间跳转
-- [ ] 12.9 用 GUT 跑所有单元测试，确保通过（需用户安装 GUT 插件）
+- [x] 12.9 用 GUT 跑所有单元测试，确保通过（25/25 全部通过）
 - [ ] 12.10 按 §10 手动测试清单逐项过一遍（需可视化验证）
 - [ ] 12.11 按 FPS 基线测试性能（Windows 60fps / Android 30fps）（需可视化验证）
 - [ ] 12.12 在真实 Android 设备上验证 30fps（需 Android 设备）

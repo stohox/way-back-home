@@ -7,11 +7,23 @@
 ##   - 结局条件判定
 extends GutTest
 
-## 测试前重置 GameState
+## 存档路径常量（与 GameState.SAVE_PATH 一致）
+const SAVE_PATH := "user://saves/save_slot_1.json"
+
+
+## 测试前重置 GameState 并清理存档
 func before_each() -> void:
 	GameState.reset_to_initial()
 	GameState.current_scene_id = "tianliu_village"
 	GameState.current_era = "2008"
+	# 清理存档文件
+	_delete_save_file()
+
+
+## 删除存档文件
+func _delete_save_file() -> void:
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
 
 
 ## 测试存档/读档 roundtrip
@@ -43,9 +55,14 @@ func test_save_load_roundtrip() -> void:
 
 ## 测试损坏存档返回 false
 func test_corrupted_save_returns_false() -> void:
+	# 确保存档目录存在
+	var dir := DirAccess.open("user://")
+	if dir != null and not dir.dir_exists("saves"):
+		dir.make_dir("saves")
+
 	# 写入损坏的存档文件
-	var save_path := "user://save.json"
-	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	assert_not_null(file, "应能创建损坏存档文件")
 	file.store_string("{invalid json content")
 	file.close()
 
@@ -76,22 +93,38 @@ func test_ending_condition_not_met_wrong_scene() -> void:
 	for obj_id in GameState.ALL_OBJECTS:
 		GameState.mark_object_triggered(obj_id)
 	# 即使所有物件触发，场景不是田六村也不应触发
-	# 注意：mark_object_triggered 内部会检查 current_scene_id
-	# 但如果物件是在其他场景触发的，结局条件可能仍满足
-	# 这里测试的是 current_scene_id 不是田六村时
 	assert_false(GameState.ending_triggered, "场景不是田六村结局不应触发")
 
 
-## 测试存档状态检查
-func test_check_save_status() -> void:
-	# 无存档
-	GameState.reset_to_initial()
-	# 删除存档文件（如果存在）
-	var save_path := "user://save.json"
-	if FileAccess.file_exists(save_path):
-		DirAccess.remove_absolute(save_path)
+## 测试存档状态检查——无存档
+func test_check_save_status_no_save() -> void:
+	_delete_save_file()
 	var status := GameState.check_save_status()
 	assert_eq(status, 0, "无存档应返回 0")
+
+
+## 测试存档状态检查——有效存档
+func test_check_save_status_valid() -> void:
+	_delete_save_file()
+	GameState.save_game()
+	var status := GameState.check_save_status()
+	assert_eq(status, 1, "有效存档应返回 1")
+
+
+## 测试存档状态检查——损坏存档
+func test_check_save_status_corrupted() -> void:
+	# 确保存档目录存在
+	var dir := DirAccess.open("user://")
+	if dir != null and not dir.dir_exists("saves"):
+		dir.make_dir("saves")
+
+	# 写入损坏的存档文件
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	file.store_string("{invalid json")
+	file.close()
+
+	var status := GameState.check_save_status()
+	assert_eq(status, 2, "损坏存档应返回 2")
 
 
 ## 测试重置到初始状态

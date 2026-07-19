@@ -8,18 +8,34 @@
 extends GutTest
 
 
-## 测试 scenes.json 字段完整性
-func test_scenes_json_fields() -> void:
-	var file := FileAccess.open("res://data/scenes.json", FileAccess.READ)
-	assert_not_null(file, "scenes.json 应存在")
+## 解析 JSON 文件并返回数组
+## [param path] 文件路径
+## [return] 数组数据
+func _parse_json_array(path: String) -> Array:
+	var file := FileAccess.open(path, FileAccess.READ)
+	assert_not_null(file, "文件应存在: " + path)
 	var json_text := file.get_as_text()
 	file.close()
 
 	var json := JSON.new()
 	var err := json.parse(json_text)
-	assert_eq(err, OK, "scenes.json 应为有效 JSON")
+	assert_eq(err, OK, "应为有效 JSON: " + path)
 
-	var data: Array = json.data
+	var data: Variant = json.data
+	# data 可能是 Array 或 Dictionary（含 "scenes"/"objects"/"narrations" 键）
+	if data is Array:
+		return data
+	elif data is Dictionary:
+		# 尝试从字典中提取数组
+		for key in ["scenes", "objects", "narrations", "items", "data"]:
+			if data.has(key) and data[key] is Array:
+				return data[key]
+	return []
+
+
+## 测试 scenes.json 字段完整性
+func test_scenes_json_fields() -> void:
+	var data := _parse_json_array("res://data/scenes.json")
 	assert_gt(data.size(), 0, "scenes.json 应至少有一个场景")
 
 	for scene in data:
@@ -30,16 +46,7 @@ func test_scenes_json_fields() -> void:
 
 ## 测试 objects.json 字段完整性
 func test_objects_json_fields() -> void:
-	var file := FileAccess.open("res://data/objects.json", FileAccess.READ)
-	assert_not_null(file, "objects.json 应存在")
-	var json_text := file.get_as_text()
-	file.close()
-
-	var json := JSON.new()
-	var err := json.parse(json_text)
-	assert_eq(err, OK, "objects.json 应为有效 JSON")
-
-	var data: Array = json.data
+	var data := _parse_json_array("res://data/objects.json")
 	assert_gte(data.size(), 10, "objects.json 应至少有 10 个物件")
 
 	for obj in data:
@@ -52,16 +59,7 @@ func test_objects_json_fields() -> void:
 
 ## 测试 narration.json 字段完整性
 func test_narration_json_fields() -> void:
-	var file := FileAccess.open("res://data/narration.json", FileAccess.READ)
-	assert_not_null(file, "narration.json 应存在")
-	var json_text := file.get_as_text()
-	file.close()
-
-	var json := JSON.new()
-	var err := json.parse(json_text)
-	assert_eq(err, OK, "narration.json 应为有效 JSON")
-
-	var data: Array = json.data
+	var data := _parse_json_array("res://data/narration.json")
 	assert_gte(data.size(), 12, "narration.json 应至少有 12 条旁白")
 
 	for narr in data:

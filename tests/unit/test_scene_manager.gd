@@ -9,7 +9,7 @@ extends GutTest
 
 ## 测试 scenes.json 已加载
 func test_scenes_loaded() -> void:
-	assert_gt(SceneManager._scenes.size(), 0, "scenes.json 应已加载至少一个场景")
+	assert_gt(SceneManager.get_scene_count(), 0, "scenes.json 应已加载至少一个场景")
 
 
 ## 测试查找存在的场景
@@ -27,8 +27,8 @@ func test_find_nonexistent_scene() -> void:
 
 ## 测试所有场景都有必要字段
 func test_all_scenes_have_required_fields() -> void:
-	for scene_id in SceneManager._scenes:
-		var meta: Dictionary = SceneManager._scenes[scene_id]
-		assert_true(meta.has("id"), "场景 %s 应有 id 字段" % scene_id)
-		assert_true(meta.has("name"), "场景 %s 应有 name 字段" % scene_id)
-		assert_true(meta.has("scene_file"), "场景 %s 应有 scene_file 字段" % scene_id)
+	var scenes := SceneManager.get_all_scenes()
+	for scene in scenes:
+		assert_true(scene.has("id"), "场景应有 id 字段")
+		assert_true(scene.has("name"), "场景应有 name 字段")
+		assert_true(scene.has("scene_file"), "场景应有 scene_file 字段")
