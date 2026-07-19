@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://btianliu0001"]
+[gd_scene load_steps=14 format=3 uid="uid://btianliu0001"]
 
 [ext_resource type="Script" path="res://scripts/world/scene_base.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/world/player.tscn" id="2"]
@@ -8,15 +8,20 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6"]
 [ext_resource type="Script" path="res://scripts/world/memory_object.gd" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/world/post_process.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/tianliu_2008_house.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/tianliu_2026_house.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/objects/old_camera.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/models/objects/water_well.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/models/tianliu_2008_env.glb" id="13"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(30, 0.1, 30)
+size = Vector3(200, 0.1, 200)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ground"]
-size = Vector3(30, 0.1, 30)
+size = Vector3(200, 0.1, 200)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_obj"]
-radius = 2.5
+radius = 0.6
 
 [node name="TianliuVillage" type="Node3D"]
 script = ExtResource("1")
@@ -26,12 +31,13 @@ environment = ExtResource("4")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866, 0.25, -0.433, 0, 0.866, 0.5, 0.5, -0.433, 0.75, 10, 15, 10)
-light_color = Color(1.0, 0.92, 0.78, 1)
+light_color = Color(1.0, 0.95, 0.82, 1)
 light_energy = 1.2
 
 [node name="Era2008" type="Node3D" parent="."]
 
 [node name="Ground" type="StaticBody3D" parent="Era2008"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/Ground"]
 shape = SubResource("BoxShape3D_ground")
@@ -39,12 +45,14 @@ shape = SubResource("BoxShape3D_ground")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Era2008/Ground"]
 mesh = SubResource("BoxMesh_ground")
 
-[node name="OldHouse" type="MeshInstance3D" parent="Era2008"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, -5)
-mesh = SubResource("BoxMesh_ground")
+[node name="OldHouseModel" parent="Era2008" instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -5)
+
+[node name="Environment2008" parent="Era2008" instance=ExtResource("13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="OldCamera" type="Area3D" parent="Era2008"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, 0)
 script = ExtResource("7")
 object_id = "old_camera"
 object_name = "旧胶片相机"
@@ -56,11 +64,11 @@ collision_layer = 2
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/OldCamera"]
 shape = SubResource("SphereShape3D_obj")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Era2008/OldCamera"]
-mesh = SubResource("SphereShape3D_obj")
+[node name="CameraModel" parent="Era2008/OldCamera" instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="WaterWell" type="Area3D" parent="Era2008"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 3)
 script = ExtResource("7")
 object_id = "water_well"
 object_name = "露天水井"
@@ -72,8 +80,8 @@ collision_layer = 2
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/WaterWell"]
 shape = SubResource("SphereShape3D_obj")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Era2008/WaterWell"]
-mesh = SubResource("SphereShape3D_obj")
+[node name="WellModel" parent="Era2008/WaterWell" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Era2026" type="Node3D" parent="."]
 visible = false
@@ -81,12 +89,11 @@ visible = false
 [node name="Ground2026" type="MeshInstance3D" parent="Era2026"]
 mesh = SubResource("BoxMesh_ground")
 
-[node name="NewHouse" type="MeshInstance3D" parent="Era2026"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.5, -5)
-mesh = SubResource("BoxMesh_ground")
+[node name="NewHouseModel" parent="Era2026" instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -5)
 
 [node name="GhostCamera" type="Area3D" parent="Era2026"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, 0)
 script = ExtResource("7")
 object_id = "old_camera"
 object_name = "旧胶片相机"
@@ -100,7 +107,7 @@ collision_layer = 2
 shape = SubResource("SphereShape3D_obj")
 
 [node name="GhostWaterWell" type="Area3D" parent="Era2026"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1, 3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 3)
 script = ExtResource("7")
 object_id = "water_well"
 object_name = "露天水井"
@@ -116,10 +123,11 @@ shape = SubResource("SphereShape3D_obj")
 [node name="SharedProps" type="Node3D" parent="."]
 
 [node name="Player" parent="." instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 8)
 
 [node name="TransitionOverlay" parent="." instance=ExtResource("3")]
 
 [node name="HUD" parent="." instance=ExtResource("6")]
 
 [node name="PostProcessLayer" parent="." instance=ExtResource("8")]
+visible = false

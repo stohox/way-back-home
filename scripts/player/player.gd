@@ -61,7 +61,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		head.rotate_x(-event.relative.y * mouse_sensitivity)
-		head.rotation.x = clamp(head.rotation_x, -look_limit, look_limit)
+		head.rotation.x = clamp(head.rotation.x, -look_limit, look_limit)
 	# ESC 释放鼠标
 	if event.is_action_pressed("pause") and not OS.has_feature("android"):
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:

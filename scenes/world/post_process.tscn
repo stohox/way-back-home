@@ -28,4 +28,4 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 material = SubResource("ShaderMat_2008")
-color = Color(1, 1, 1, 1)
+color = Color(1, 1, 1, 0)

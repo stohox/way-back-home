@@ -5,8 +5,12 @@
 // 2026：冷白细颗粒数字感 + 轻微暗角 + 无扫描线
 //
 // 通过 uniform 参数控制差异，两个时点用不同的参数值
+// 注意：使用 screen_texture 读取屏幕内容，需要 render_mode unshaded
 shader_type canvas_item;
 render_mode unshaded;
+
+// 屏幕纹理（自动注入，读取已渲染的画面）
+uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
 
 // 颗粒强度（0-1），2008=0.15，2026=0.05
 uniform float grain_intensity : hint_range(0.0, 1.0) = 0.15;
@@ -56,7 +60,7 @@ float noise(vec2 p) {
 }
 
 void fragment() {
-	vec3 color = texture(TEXTURE, UV).rgb;
+	vec3 color = texture(screen_texture, UV).rgb;
 
 	// 1. 颗粒噪声（胶片颗粒感）
 	if (grain_intensity > 0.0) {
@@ -89,10 +93,10 @@ void fragment() {
 	// 5. 柔焦（简单模糊采样）
 	if (soft_focus > 0.0) {
 		vec2 texel = SCREEN_PIXEL_SIZE * soft_focus * 2.0;
-		vec3 blur = texture(TEXTURE, UV + vec2(texel.x, 0.0)).rgb;
-		blur += texture(TEXTURE, UV - vec2(texel.x, 0.0)).rgb;
-		blur += texture(TEXTURE, UV + vec2(0.0, texel.y)).rgb;
-		blur += texture(TEXTURE, UV - vec2(0.0, texel.y)).rgb;
+		vec3 blur = texture(screen_texture, UV + vec2(texel.x, 0.0)).rgb;
+		blur += texture(screen_texture, UV - vec2(texel.x, 0.0)).rgb;
+		blur += texture(screen_texture, UV + vec2(0.0, texel.y)).rgb;
+		blur += texture(screen_texture, UV - vec2(0.0, texel.y)).rgb;
 		blur /= 4.0;
 		color = mix(color, blur, soft_focus * 0.5);
 	}
