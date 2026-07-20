@@ -1,0 +1,15 @@
+[remap]
+
+importer="gaussian.splat.importer"
+importer_version=5
+type="Resource"
+uid="uid://bygeo0kpv15p3"
+path="res://.godot/imported/tianliu_village_2008_lite.ply-120327cb340f40b9e8d223dffb7ad034.res"
+
+[deps]
+
+source_file="res://assets/gaussian/tianliu_village_2008_lite.ply"
+dest_files=["res://.godot/imported/tianliu_village_2008_lite.ply-120327cb340f40b9e8d223dffb7ad034.res"]
+
+[params]
+

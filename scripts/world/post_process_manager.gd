@@ -15,28 +15,28 @@ extends CanvasLayer
 
 ## 2008 后处理参数
 const PARAMS_2008 := {
-	"grain_intensity": 0.15,
+	"grain_intensity": 0.12,
 	"grain_size": 2.0,
-	"vignette_intensity": 0.6,
+	"vignette_intensity": 0.4,
 	"vignette_radius": 0.7,
-	"color_shift": Vector3(0.1, 0.0, -0.05),
-	"scanline_intensity": 0.3,
+	"color_tint": Vector3(1.08, 1.02, 0.92),
+	"scanline_intensity": 0.2,
 	"scanline_frequency": 800.0,
-	"soft_focus": 0.1,
-	"saturation": 1.15,
+	"soft_focus": 0.08,
+	"saturation": 1.1,
 }
 
 ## 2026 后处理参数
 const PARAMS_2026 := {
-	"grain_intensity": 0.05,
+	"grain_intensity": 0.04,
 	"grain_size": 1.0,
-	"vignette_intensity": 0.2,
+	"vignette_intensity": 0.15,
 	"vignette_radius": 0.9,
-	"color_shift": Vector3(-0.05, 0.0, 0.1),
+	"color_tint": Vector3(0.96, 0.99, 1.04),
 	"scanline_intensity": 0.0,
 	"scanline_frequency": 0.0,
 	"soft_focus": 0.0,
-	"saturation": 0.9,
+	"saturation": 0.95,
 }
 
 ## 移动端降级参数（覆盖关键参数）
@@ -120,7 +120,7 @@ func _apply_era_params(era: String) -> void:
 	# 应用参数到 shader
 	for key in params:
 		var value: Variant = params[key]
-		if key == "color_shift":
+		if key == "color_tint":
 			mat.set_shader_parameter(key, value)
 		else:
 			mat.set_shader_parameter(key, value)

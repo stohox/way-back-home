@@ -1,0 +1,15 @@
+[gd_resource type="Compositor" format=3]
+
+[ext_resource type="Script" path="res://addons/gdgs/runtime/compositor/gaussian_compositor_effect.gd" id="1"]
+
+[sub_resource type="CompositorEffect" id="GaussianCompositorEffect_1"]
+script = ExtResource("1")
+alpha_cutoff = 0.01
+depth_bias = 0.05
+depth_test_min_alpha = 0.05
+depth_capture_alpha = 0.5
+display_mode = 0
+debug_view = 0
+
+[resource]
+compositor_effects = Array[CompositorEffect]([SubResource("GaussianCompositorEffect_1")])

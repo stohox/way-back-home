@@ -24,8 +24,8 @@ uniform float vignette_intensity : hint_range(0.0, 1.0) = 0.6;
 // 暗角半径（0-1），2008=0.7，2026=0.9
 uniform float vignette_radius : hint_range(0.0, 1.0) = 0.7;
 
-// 色偏（RGB 偏移量），2008=vec3(0.1, 0.0, -0.05)，2026=vec3(-0.05, 0.0, 0.1)
-uniform vec3 color_shift = vec3(0.1, 0.0, -0.05);
+// 色调（RGB 乘法系数），2008=vec3(1.08, 1.02, 0.92)暖黄，2026=vec3(0.95, 0.98, 1.05)冷白
+uniform vec3 color_tint = vec3(1.08, 1.02, 0.92);
 
 // 扫描线强度（0-1），2008=0.3，2026=0.0
 uniform float scanline_intensity : hint_range(0.0, 1.0) = 0.3;
@@ -80,8 +80,10 @@ void fragment() {
 		color *= vignette;
 	}
 
-	// 3. 色偏（RGB 通道偏移）
-	color += color_shift;
+	// 3. 色偏（用乘法色调，避免加法导致整体偏色）
+	// 2008 暖黄：vec3(1.08, 1.02, 0.92)——轻微暖调
+	// 2026 冷白：vec3(0.95, 0.98, 1.05)——轻微冷调
+	color *= color_tint;
 
 	// 4. 扫描线（仅 2008）
 	if (scanline_intensity > 0.0 && scanline_frequency > 0.0) {

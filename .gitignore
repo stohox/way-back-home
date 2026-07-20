@@ -26,3 +26,14 @@ desktop.ini
 # Logs
 *.log
 user://logs/
+
+# 大文件 / 临时模型文件
+assets/models/raw/
+*.blend1
+*.blend2
+
+# 临时下载
+temp_*/
+
+# Blender 脚本生成的中间文件
+*.ply.tmp
