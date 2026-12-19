@@ -123,6 +123,7 @@ func on_pickup() -> void:
 	var to_era := "2026" if from_era == "2008" else "2008"
 
 	GameLogger.info("拾起物件: %s（从 %s 穿越到 %s）" % [object_id, from_era, to_era])
+	AudioBus.play_sfx("pickup", -2.0)
 	triggered.emit(object_id, from_era)
 
 	# 记录到 GameState
@@ -156,6 +157,7 @@ func on_ghost_trigger() -> void:
 		target_era = "2026"
 
 	GameLogger.info("幽灵触发器: %s（穿越回 %s 回忆）" % [object_id, target_era])
+	AudioBus.play_sfx("pickup", -3.0, 0.92)
 	triggered.emit(object_id, EraController.current_era)
 
 	# 记录到 GameState（幽灵触发也算触发）
@@ -191,8 +193,12 @@ func update_visibility_for_era(era: String) -> void:
 			monitoring = false
 	elif presence_mode == "both_present":
 		visible = true
+		monitorable = true
+		monitoring = true
 	elif presence_mode == "single_vanish" or presence_mode == "single_new":
 		visible = era in visible_in_eras
+		monitorable = visible
+		monitoring = visible
 	GameLogger.debug("物件 %s 在时点 %s 可见性: %s" % [object_id, era, str(visible)])
 
 

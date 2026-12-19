@@ -17,8 +17,8 @@ func test_narration_loaded() -> void:
 ## 测试按 ID 查询存在的旁白
 func test_get_existing_narration() -> void:
 	# 起点旁白 ID 应存在
-	var meta := NarrationSystem.get_narration_meta("intro_tianliu")
-	assert_false(meta.is_empty(), "intro_tianliu 旁白应存在")
+	var meta := NarrationSystem.get_narration_meta("intro_tianliu_2008")
+	assert_false(meta.is_empty(), "intro_tianliu_2008 旁白应存在")
 
 
 ## 测试缺失 ID 返回空字典

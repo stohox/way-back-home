@@ -1,162 +1,183 @@
 ## 音频总线 autoload 单例
 ##
-## 三轨音频路由：Narration（旁白）、Ambience（环境音）、Music（背景音乐）。[br]
-## 每个 bus 独立音量控制与淡入淡出，穿越时统一调度。[br]
-## 设计理由：分离三类音频便于独立控制与穿越时切换。[br]
-## [br]
-## bus 结构（在 default_bus_layout.tres 定义）：[br]
-##   Master[br]
-##   ├── Narration（旁白轨）[br]
-##   ├── Ambience（环境音轨）[br]
-##   └── Music（背景音乐轨）
+## 三轨音频路由：Narration（旁白）、Ambience（环境音）、Music（背景音乐）。
+## 淡入淡出仅作用于单播放器 volume_db，绝不覆盖用户在设置菜单调节的 Bus 音量。
 extends Node
 
-## 三轨 bus 名称常量
 const BUS_NARRATION := "Narration"
 const BUS_AMBIENCE := "Ambience"
 const BUS_MUSIC := "Music"
 
-## 当前环境音播放器
+const AMBIENCE_PATHS := {
+	"2008": "res://assets/audio/ambience/amb_2008_summer.wav",
+	"2026": "res://assets/audio/ambience/amb_2026_dusk.wav",
+}
+const BGM_PATH := "res://assets/audio/music/bgm_homecoming_piano.wav"
+const SFX_PATHS := {
+	"travel": "res://assets/audio/sfx/sfx_travel_whoosh.wav",
+	"pickup": "res://assets/audio/sfx/sfx_pickup_memory.wav",
+	"step_dirt": "res://assets/audio/sfx/sfx_step_dirt.wav",
+	"step_concrete": "res://assets/audio/sfx/sfx_step_concrete.wav",
+	"ui_click": "res://assets/audio/sfx/sfx_ui_click.wav",
+	"shutter": "res://assets/audio/sfx/sfx_camera_shutter.wav",
+}
+
 var _current_ambience: AudioStreamPlayer = null
-
-## 当前音乐播放器
+var _current_ambience_era: String = ""
 var _current_music: AudioStreamPlayer = null
-
-## 环境音播放器列表（按场景时点索引）
-var _ambience_players: Dictionary = {}
+var _sfx_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	# 确保三个 bus 存在
 	_ensure_audio_buses()
-	# 连接穿越信号
 	EraController.transition_started.connect(_on_travel_started)
 	EraController.era_changed.connect(_on_era_changed)
 
 
-## 确保三个 bus 存在
-## 设计理由：bus 布局已在 project.godot 注册，这里做运行时验证
 func _ensure_audio_buses() -> void:
-	var bus_indices := {
-		BUS_NARRATION: AudioServer.get_bus_index(BUS_NARRATION),
-		BUS_AMBIENCE: AudioServer.get_bus_index(BUS_AMBIENCE),
-		BUS_MUSIC: AudioServer.get_bus_index(BUS_MUSIC),
-	}
-	for bus_name in bus_indices:
-		if bus_indices[bus_name] == -1:
-			GameLogger.warning("音频 bus 不存在: " + bus_name + "，将创建")
+	for bus_name in [BUS_NARRATION, BUS_AMBIENCE, BUS_MUSIC]:
+		if AudioServer.get_bus_index(bus_name) == -1:
 			AudioServer.add_bus()
-			AudioServer.set_bus_name(AudioServer.get_bus_count() - 1, bus_name)
-			AudioServer.set_bus_send(AudioServer.get_bus_count() - 1, "Master")
-		else:
-			GameLogger.debug("音频 bus 已存在: " + bus_name)
+			var idx := AudioServer.get_bus_count() - 1
+			AudioServer.set_bus_name(idx, bus_name)
+			AudioServer.set_bus_send(idx, "Master")
 
 
-## 播放环境音
-## [param stream] 环境音频流
-## [param fade_duration] 淡入时长（秒）
-func play_ambience(stream: AudioStream, fade_duration: float = 0.5) -> void:
-	if stream == null:
-		GameLogger.warning("play_ambience: stream 为 null")
+func _load_looping_wav(path: String) -> AudioStream:
+	if not ResourceLoader.exists(path):
+		return null
+	var res := load(path)
+	if res is AudioStreamWAV:
+		var wav := res.duplicate() as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		# 16-bit PCM mono: 2 bytes/sample; stereo: 4 bytes/sample
+		var bytes_per_frame := 2
+		if wav.format == AudioStreamWAV.FORMAT_8_BITS:
+			bytes_per_frame = 1
+		if wav.stereo:
+			bytes_per_frame *= 2
+		if bytes_per_frame > 0 and wav.data.size() > 0:
+			wav.loop_end = wav.data.size() / bytes_per_frame
+		return wav
+	return res
+
+
+## 主菜单仅播轻柔怀旧钢琴背景音乐（停止村庄环境音）
+func ensure_menu_music() -> void:
+	fade_out_ambience(0.4)
+	_current_ambience_era = ""
+	_ensure_bgm_playing()
+
+
+## 进入游戏场景时确保对应年代环境音 + 背景音乐已平滑启动
+func ensure_era_audio(era: String) -> void:
+	_ensure_bgm_playing()
+	if _current_ambience != null and is_instance_valid(_current_ambience) and _current_ambience_era == era:
 		return
+	var amb_path: String = AMBIENCE_PATHS.get(era, AMBIENCE_PATHS["2008"])
+	var stream := _load_looping_wav(amb_path)
+	if stream != null:
+		_current_ambience_era = era
+		play_ambience(stream, 0.9)
 
-	# 停止当前环境音
-	if _current_ambience != null:
-		_fade_out_and_stop(_current_ambience, fade_duration)
 
-	# 创建新播放器
+func _ensure_bgm_playing() -> void:
+	if _current_music != null and is_instance_valid(_current_music) and _current_music.playing:
+		return
+	var stream := _load_looping_wav(BGM_PATH)
+	if stream != null:
+		play_music(stream, 1.4)
+
+
+func play_ambience(stream: AudioStream, fade_duration: float = 0.6) -> void:
+	if stream == null:
+		return
+	if _current_ambience != null and is_instance_valid(_current_ambience):
+		_fade_out_and_stop(_current_ambience, minf(fade_duration, 0.5))
+
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.bus = BUS_AMBIENCE
+	player.volume_db = -36.0
 	add_child(player)
 	player.play()
 	_current_ambience = player
 
-	# 淡入
-	_fade_in_bus(BUS_AMBIENCE, fade_duration)
-	GameLogger.info("播放环境音: %s" % stream.resource_path)
+	var tw := create_tween()
+	tw.tween_property(player, "volume_db", -2.0, fade_duration)
+	GameLogger.debug("播放环境音: %s" % stream.resource_path)
 
 
-## 播放背景音乐
-## [param stream] 音乐流
-## [param fade_duration] 淡入时长（秒）
-func play_music(stream: AudioStream, fade_duration: float = 0.5) -> void:
+func play_music(stream: AudioStream, fade_duration: float = 1.0) -> void:
 	if stream == null:
-		GameLogger.warning("play_music: stream 为 null")
 		return
+	if _current_music != null and is_instance_valid(_current_music):
+		_fade_out_and_stop(_current_music, minf(fade_duration, 0.5))
 
-	# 停止当前音乐
-	if _current_music != null:
-		_fade_out_and_stop(_current_music, fade_duration)
-
-	# 创建新播放器
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.bus = BUS_MUSIC
+	player.volume_db = -36.0
 	add_child(player)
 	player.play()
 	_current_music = player
 
-	# 淡入
-	_fade_in_bus(BUS_MUSIC, fade_duration)
-	GameLogger.info("播放背景音乐: %s" % stream.resource_path)
+	var tw := create_tween()
+	tw.tween_property(player, "volume_db", -6.0, fade_duration)
+	GameLogger.debug("播放背景音乐: %s" % stream.resource_path)
 
 
-## 淡出环境音
-## [param fade_duration] 淡出时长（秒）
-func fade_out_ambience(fade_duration: float = 0.3) -> void:
-	if _current_ambience != null:
-		_fade_out_and_stop(_current_ambience, fade_duration)
-
-
-## 淡出音乐
-## [param fade_duration] 淡出时长（秒）
-func fade_out_music(fade_duration: float = 0.3) -> void:
-	if _current_music != null:
-		_fade_out_and_stop(_current_music, fade_duration)
-
-
-## 穿越时音频过渡
-## 顺序：旧环境音淡出 → 旧音乐淡出 → 新音轨淡入
-func travel_transition() -> void:
-	GameLogger.info("穿越音频过渡开始")
-	# 淡出当前环境音和音乐
-	fade_out_ambience(0.3)
-	fade_out_music(0.3)
-
-
-## 穿越开始回调——淡出当前音频
-func _on_travel_started() -> void:
-	travel_transition()
-
-
-## 时点切换回调——加载新时点的环境音
-## [param new_era] 新时点
-func _on_era_changed(new_era: String) -> void:
-	# TODO: 阶段 4 内容填充后，根据场景+时点加载对应环境音
-	# 当前占位——等待音频资源就绪后完善
-	GameLogger.debug("时点切换到 %s，等待环境音加载" % new_era)
-
-
-## 淡入 bus 音量
-## [param bus_name] bus 名称
-## [param duration] 淡入时长（秒）
-func _fade_in_bus(bus_name: String, duration: float) -> void:
-	var bus_idx := AudioServer.get_bus_index(bus_name)
-	if bus_idx == -1:
+## 播放一次性音效（穿越、拾取、脚步、UI）
+func play_sfx(sfx_name: String, volume_db: float = -2.0, pitch_scale: float = 1.0) -> void:
+	var path: String = SFX_PATHS.get(sfx_name, "")
+	if path.is_empty() or not ResourceLoader.exists(path):
 		return
-	var tween := create_tween()
-	AudioServer.set_bus_volume_db(bus_idx, -40.0)
-	tween.tween_method(
-		func(v: float): AudioServer.set_bus_volume_db(bus_idx, v),
-		-40.0, 0.0, duration
-	)
+	var stream: AudioStream = _sfx_cache.get(sfx_name, null)
+	if stream == null:
+		stream = load(path)
+		if stream == null:
+			return
+		_sfx_cache[sfx_name] = stream
+
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.bus = BUS_AMBIENCE if sfx_name.begins_with("step_") else "Master"
+	p.volume_db = volume_db
+	p.pitch_scale = pitch_scale
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
 
 
-## 淡出并停止播放器
-## [param player] AudioStreamPlayer
-## [param duration] 淡出时长（秒）
+func fade_out_ambience(fade_duration: float = 0.35) -> void:
+	if _current_ambience != null and is_instance_valid(_current_ambience):
+		_fade_out_and_stop(_current_ambience, fade_duration)
+		_current_ambience = null
+
+
+func fade_out_music(fade_duration: float = 0.35) -> void:
+	if _current_music != null and is_instance_valid(_current_music):
+		_fade_out_and_stop(_current_music, fade_duration)
+		_current_music = null
+
+
+func _on_travel_started() -> void:
+	play_sfx("travel", -3.0)
+	fade_out_ambience(0.35)
+	_current_ambience_era = ""
+
+
+func _on_era_changed(new_era: String) -> void:
+	ensure_era_audio(new_era)
+
+
 func _fade_out_and_stop(player: AudioStreamPlayer, duration: float) -> void:
-	var tween := create_tween()
-	tween.tween_property(player, "volume_db", -40.0, duration)
-	tween.tween_callback(player.queue_free)
+	if not is_instance_valid(player):
+		return
+	var tw := create_tween()
+	tw.tween_property(player, "volume_db", -40.0, duration)
+	tw.tween_callback(func():
+		if is_instance_valid(player):
+			player.queue_free()
+	)

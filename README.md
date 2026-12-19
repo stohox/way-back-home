@@ -1,22 +1,51 @@
 # 归乡 (Way Back Home)
 
-一款第一人称 3D 探索游戏，玩家在自己的家乡（湖北蕲春张榜镇田六村）穿越 2008 与 2026 两个时点，体验"生活与变迁"。
+一款慢节奏 3D 怀旧探索步行模拟游戏。玩家回到故乡——**湖北省蕲春县张塝镇**（田六村、桥东市场、中心小学 / 华毅学校），通过触碰记忆老物件，在 **2008 年（10 岁童年）** 与 **2026 年（十八年后归乡）** 两个时点间原地往返穿越，感受时间流逝下的变与不变。
 
-## 故事背景
+---
 
-2008 年的夏天，你离开了田六村。十八年后的 2026 年，你回到故乡，发现一切都变了——又似乎什么都没变。通过触碰老物件，你能在 2008 与 2026 之间穿越，重新看见那些消失的、新生的、和始终如一的事物。
+## 核心特性
+
+- **双年代原地时空穿越（2008 ↔ 2026）**：同一片土地在 18 年间的建筑、光影、天空、环境音与生活细节无缝切换。
+- **双年代风格化主角与双视角体验**：
+  - **2008 孩童形态**（身高 `1.38 m` / 眼高 `1.24 m`，2008 年杀马特穿搭）↔ **2026 现代都市形态**（身高 `1.68 m` / 眼高 `1.54 m`，现代都市穿搭）。
+  - 默认 **第一人称沉浸见身视角**（低头可见衣摆、双手与双鞋，地面保留完整人物阴影），按 **V 键** 可随时平滑切换至 **第三人称越肩视角**。
+- **丰富的慢节奏探索手感**：平滑漫步与轻跑、下蹲平视桌面老物（含防卡顶检测）、右键胶片感凝视缩放、伸手拾取交互动作、拍照留念（自动隐藏 HUD 保存至相册并播放快门音效），以及与角色步伐锁相的泥路/水泥路脚步声。
+- **三处实景取材地点与 10 段归乡记忆**：
+  - **田六村**：旧胶片相机、露天水井、2008 年 8 月挂历、旧收音机
+  - **桥东市场**：木算盘、老冰柜、桥边旧自行车
+  - **中心小学 / 华毅学校**：铁栅栏校门、黑板报、自行车棚
+
+---
+
+## 下载游玩（Windows 64-bit）
+
+前往仓库右侧 **[Releases](https://github.com/stohox/way-back-home/releases)** 页面下载最新版 `way-back-home-v1.0.0-win64.zip`：
+
+1. 解压压缩包到任意目录（路径尽量不含特殊符号）
+2. 双击运行 `way-back-home.exe`（若遇显卡驱动兼容问题可运行同目录 `启动游戏_D3D12.bat`）
+3. 拍照留念图片保存在 `%APPDATA%\Godot\app_userdata\way-back-home\photos\`
+
+---
 
 ## 操作说明
 
 ### 桌面端（Windows）
 
 | 按键 | 功能 |
-|------|------|
-| W/A/S/D | 移动 |
-| 鼠标 | 视角控制 |
-| E | 交互（拾起物件 / 触发回忆） |
-| ESC | 暂停 / 释放鼠标 |
-| F1-F5 | 调试快捷键（仅开发版） |
+|---|---|
+| `W / A / S / D` | 漫步移动 |
+| `Shift`（按住） | 轻跑 |
+| `Ctrl`（按住）或 `C`（切换） | 下蹲（可平视桌面旧物） |
+| `鼠标移动` | 视角控制 |
+| `V` | 平滑切换 第一人称见身 ↔ 第三人称越肩视角 |
+| `鼠标右键`（按住） | 凝视缩放（Focus Zoom，FOV `70° → 42°`） |
+| `E` | 交互（拾起老物件 / 触发回忆 / 前往下一地点） |
+| `P` | 拍照留念（隐藏 HUD 截屏 + 胶片快门音效） |
+| `T` | 快捷切换 2008 ↔ 2026 年代 |
+| `Tab` | 打开 / 合上「归乡记忆手账」 |
+| `ESC` | 暂停菜单 / 释放鼠标 |
+| `F1 ~ F5` | 调试快捷键（仅开发构建） |
 
 ### 移动端（Android）
 
@@ -25,88 +54,56 @@
 - 屏幕中央按钮：交互
 - 右上角按钮：暂停
 
-## 游戏流程
-
-1. 从主菜单选择"新游戏"或"继续"
-2. 在田六村探索，寻找老物件
-3. 靠近物件时按 E 拾起，触发穿越
-4. 在 2008 与 2026 之间切换，体验变迁
-5. 触发全部 10 个物件后回到田六村，触发结局
-
-## 技术栈
-
-- **引擎**：Godot Engine 4.7.1
-- **脚本语言**：GDScript
-- **3D 建模**：Blender（导出 .glb）
-- **版本管理**：Git + OpenSpec 工作流
-- **目标平台**：Windows / Android
+---
 
 ## 项目结构
 
-```
+```text
 way-back-home/
-├── assets/              # 资源文件
-│   ├── shaders/         # 后处理 shader
-│   ├── era_2008_environment.tres  # 2008 环境配置
-│   ├── era_2026_environment.tres  # 2026 环境配置
-│   ├── default_bus_layout.tres    # 音频总线布局
-│   └── default_theme.tres         # UI 主题
-├── data/                # 数据文件
-│   ├── scenes.json      # 场景元数据
-│   ├── objects.json     # 物件元数据
-│   └── narration.json   # 旁白数据
-├── scenes/              # 场景文件
-│   ├── locations/       # 游戏场景
-│   ├── ui/              # UI 场景
-│   └── world/           # 世界系统场景
-├── scripts/             # GDScript 脚本
-│   ├── autoload/        # 自动加载单例
-│   ├── player/          # 玩家控制
-│   ├── world/           # 世界系统
-│   └── ui/              # UI 控制
-├── tests/               # GUT 测试
-│   ├── unit/            # 单元测试
-│   └── integration/     # 集成测试
-├── openspec/            # OpenSpec 工作流
-└── project.godot        # 项目配置
+├── assets/
+│   ├── audio/                     # 音乐、双年代环境音、脚步与快门音效
+│   ├── models/
+│   │   ├── characters/            # protagonist_2008.glb / protagonist_2026.glb (1K PBR + 6 动画)
+│   │   ├── objects/               # 10 件记忆老物件 GLB
+│   │   └── *.glb                  # 田六村 / 桥东市场 / 中心小学双年代场景模型
+│   └── shaders/                   # 双年代复古胶片后处理 Shader
+├── data/                          # scenes.json / objects.json / narration.json
+├── docs/                          # 游戏设计规范、3C 与主角设计文档、D3D12 实机测试报告
+├── scenes/                        # 3 处场景、player.tscn 及全套 UI
+├── scripts/                       # autoload 单例、3C 玩家控制器、场景与 UI 脚本
+├── tests/                         # GUT 单元测试与集成测试（含 test_player_3c.gd）
+├── tools/blender_scripts/         # Blender 建模/贴图/绑骨/导出脚本（含 build_protagonists.py）
+└── project.godot                  # Godot 4.7.1 工程配置
 ```
 
-## 开发
+---
+
+## 开发与测试
 
 ### 环境要求
+- **Godot Engine**：`4.7.1-stable`（Forward+ / D3D12）
+- **Blender**（可选，重生成角色模型）：`5.3.x`
 
-- Godot Engine 4.7.1（标准版）
-- （可选）Blender 4.x（用于 3D 建模）
-- （可选）GUT 插件（用于运行测试）
-
-### 运行项目
+### 常用命令
 
 ```bash
-# 导入项目
-godot --headless --import --path path/to/way-back-home
+# 导入资源
+godot --headless --import --path .
 
-# 运行游戏
-godot --path path/to/way-back-home
+# 启动游戏（D3D12）
+godot --path . --rendering-driver d3d12
 
-# 运行特定场景
-godot --path path/to/way-back-home --scene res://scenes/locations/tianliu_village.tscn
+# 运行全套 GUT 单元测试与集成测试
+godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
+
+# （可选）重新生成双年代风格化主角 GLB
+blender -b --factory-startup --python tools/blender_scripts/build_protagonists.py
 ```
 
-### 测试
+---
 
-测试使用 GUT（Godot Unit Test）框架。安装 GUT 后：
+## 设计与测试文档
 
-```bash
-# 运行所有测试
-godot --path path/to/way-back-home -gdir=res://tests -gexit
-```
-
-## 致谢
-
-- 引擎：Godot Engine 团队
-- 家乡：湖北蕲春张榜镇田六村
-- 开发工具：Devin AI
-
-## 许可证
-
-私有项目，未公开发布。
+- [完整游戏设计规范](docs/superpowers/specs/2026-07-18-hometown-2008-2026-design.md)
+- [3C 操作体验与双年代风格化主角设计文档](docs/3c-and-protagonist-design.md)
+- [3C 灰盒实验与 Godot 4.7.1 D3D12 终版验收测试报告](docs/test-report-3c-d3d12.md)

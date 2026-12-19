@@ -1,0 +1,210 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scene_base.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/memory_object.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/world/scene_exit.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/world/player.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/transition_overlay.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/world/post_process.tscn" id="8"]
+[ext_resource type="Environment" path="res://assets/era_2008_environment.tres" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/qiaodong_homecoming_shared.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/qiaodong_homecoming_2008.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/models/qiaodong_homecoming_2026.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/models/objects/abacus.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/models/objects/old_freezer.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/models/objects/riverside_bike.glb" id="15"]
+
+[sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_ground"]
+size = Vector3(200, 0.2, 200)
+
+[sub_resource type="SphereShape3D" id="SubResource_SphereShape3D_obj"]
+radius = 0.85
+
+[sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_exit"]
+size = Vector3(3.6, 2.6, 1.8)
+
+[node name="QiaodongMarket" type="Node3D"]
+script = ExtResource("1")
+scene_id = "qiaodong_market"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("9")
+
+[node name="Era2008" type="Node3D" parent="."]
+
+[node name="Sun2008" type="DirectionalLight3D" parent="Era2008"]
+transform = Transform3D(0.559, -0.320, -0.765, 0.0, 0.922, -0.386, 0.829, 0.216, 0.515, -18, 16, -20)
+light_color = Color(1.0, 0.85, 0.58, 1)
+light_energy = 1.60
+shadow_enabled = true
+
+[node name="Env2008" parent="Era2008" instance=ExtResource("11")]
+
+[node name="Abacus" type="Area3D" parent="Era2008"]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -7.2, 0.85, -16.5)
+script = ExtResource("2")
+object_id = "abacus"
+object_name = "木算盘"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里有一把算盘，老板娘算账噼里啪啦……"
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/Abacus"]
+shape = SubResource("SubResource_SphereShape3D_obj")
+
+[node name="Model" parent="Era2008/Abacus" instance=ExtResource("13")]
+
+[node name="RiversideBike" type="Area3D" parent="Era2008"]
+transform = Transform3D(0.866, 0.0, 0.5, 0.0, 1.0, 0.0, -0.5, 0.0, 0.866, -2.1, 0.06, -5.2)
+script = ExtResource("2")
+object_id = "riverside_bike"
+object_name = "桥边旧自行车"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里停着一辆自行车，我爸骑车带我过桥……"
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/RiversideBike"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("SubResource_SphereShape3D_obj")
+
+[node name="Model" parent="Era2008/RiversideBike" instance=ExtResource("15")]
+
+[node name="Era2026" type="Node3D" parent="."]
+visible = false
+
+[node name="Sun2026" type="DirectionalLight3D" parent="Era2026"]
+transform = Transform3D(0.500, -0.258, -0.827, 0.0, 0.955, -0.298, 0.866, 0.149, 0.477, -22, 12, -22)
+light_color = Color(1.0, 0.72, 0.50, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="LampMixue" type="OmniLight3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 4.2, -14.5)
+light_color = Color(1.0, 0.42, 0.40, 1)
+light_energy = 3.6
+omni_range = 15.0
+
+[node name="Lamp5GMast" type="OmniLight3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 13.0, -30.2)
+light_color = Color(1.0, 0.88, 0.64, 1)
+light_energy = 5.0
+omni_range = 28.0
+
+[node name="LampArcade" type="OmniLight3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 5.2, -27.0)
+light_color = Color(1.0, 0.84, 0.54, 1)
+light_energy = 3.2
+omni_range = 18.0
+
+[node name="LampBridge" type="OmniLight3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 5.5, 5.0)
+light_color = Color(1.0, 0.86, 0.60, 1)
+light_energy = 2.8
+omni_range = 18.0
+
+[node name="Env2026" parent="Era2026" instance=ExtResource("12")]
+
+[node name="GhostAbacus" type="Area3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0.95, -16.5)
+script = ExtResource("2")
+object_id = "abacus"
+object_name = "木算盘"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里有一把算盘，老板娘算账噼里啪啦……"
+is_ghost = true
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2026/GhostAbacus"]
+shape = SubResource("SubResource_SphereShape3D_obj")
+
+[node name="GhostRiversideBike" type="Area3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.75, -5.2)
+script = ExtResource("2")
+object_id = "riverside_bike"
+object_name = "桥边旧自行车"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里停着一辆自行车，我爸骑车带我过桥……"
+is_ghost = true
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2026/GhostRiversideBike"]
+shape = SubResource("SubResource_SphereShape3D_obj")
+
+[node name="SharedProps" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="SharedProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SharedProps/Ground"]
+shape = SubResource("SubResource_BoxShape3D_ground")
+
+[node name="EnvShared" parent="SharedProps" instance=ExtResource("10")]
+
+[node name="OldFreezer" type="Area3D" parent="SharedProps"]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 7.4, 0.06, -18.0)
+script = ExtResource("2")
+object_id = "old_freezer"
+object_name = "老冰柜"
+presence_mode = "both_present"
+visible_in_eras = ["2008", "2026"]
+ghost_text = ""
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SharedProps/OldFreezer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("SubResource_SphereShape3D_obj")
+
+[node name="Model" parent="SharedProps/OldFreezer" instance=ExtResource("14")]
+
+[node name="ExitToSchool" type="Area3D" parent="SharedProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.2, -41.0)
+script = ExtResource("3")
+target_scene_id = "central_school"
+prompt_text = "按 E 前往中心小学"
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SharedProps/ExitToSchool"]
+shape = SubResource("SubResource_BoxShape3D_exit")
+
+[node name="Sign" type="Label3D" parent="SharedProps/ExitToSchool"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+text = "前往中心小学 (按 E)"
+font_size = 48
+pixel_size = 0.012
+outline_size = 12
+billboard = 1
+modulate = Color(1, 0.93, 0.62, 1)
+
+[node name="ExitToVillage" type="Area3D" parent="SharedProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.2, 26.5)
+script = ExtResource("3")
+target_scene_id = "tianliu_village"
+prompt_text = "按 E 回到田六村"
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SharedProps/ExitToVillage"]
+shape = SubResource("SubResource_BoxShape3D_exit")
+
+[node name="Sign" type="Label3D" parent="SharedProps/ExitToVillage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+text = "回到田六村 (按 E)"
+font_size = 48
+pixel_size = 0.012
+outline_size = 12
+billboard = 1
+modulate = Color(1, 0.93, 0.62, 1)
+
+[node name="Player" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.02, 21.0)
+
+[node name="TransitionOverlay" parent="." instance=ExtResource("6")]
+
+[node name="HUD" parent="." instance=ExtResource("7")]
+
+[node name="PostProcessLayer" parent="." instance=ExtResource("8")]
+visible = false

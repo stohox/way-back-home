@@ -1,10 +1,13 @@
 [gd_resource type="Environment" load_steps=3 format=3]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_2026"]
-sky_top_color = Color(0.45, 0.55, 0.75, 1)
-sky_horizon_color = Color(0.7, 0.78, 0.85, 1)
-sun_angle_max = 80.0
-sun_curve = 0.15
+sky_top_color = Color(0.20, 0.28, 0.54, 1)
+sky_horizon_color = Color(0.92, 0.58, 0.42, 1)
+sky_curve = 0.20
+ground_bottom_color = Color(0.18, 0.20, 0.26, 1)
+ground_horizon_color = Color(0.68, 0.52, 0.54, 1)
+sun_angle_max = 50.0
+sun_curve = 0.18
 
 [sub_resource type="Sky" id="Sky_2026"]
 sky_material = SubResource("ProceduralSkyMaterial_2026")
@@ -13,16 +16,18 @@ sky_material = SubResource("ProceduralSkyMaterial_2026")
 background_mode = 2
 sky = SubResource("Sky_2026")
 ambient_light_source = 3
-ambient_light_color = Color(0.85, 0.9, 1.0, 1)
-ambient_light_energy = 0.7
-tonemap_mode = 2
-tonemap_white = 1.2
+ambient_light_color = Color(0.72, 0.78, 0.96, 1)
+ambient_light_sky_contribution = 0.70
+ambient_light_energy = 0.65
+tonemap_mode = 3
+tonemap_exposure = 1.05
 fog_enabled = true
-fog_light_color = Color(0.8, 0.85, 0.95, 1)
-fog_light_energy = 0.15
-fog_density = 0.04
+fog_mode = 0
+fog_light_color = Color(0.66, 0.60, 0.74, 1)
+fog_light_energy = 0.65
+fog_density = 0.008
+fog_sky_affect = 0.25
 adjustment_enabled = true
-adjustment_brightness = 1.0
-adjustment_contrast = 1.1
-adjustment_saturation = 0.9
-adjustment_color_correction = Color(0.9, 0.95, 1.1, 1)
+adjustment_brightness = 1.02
+adjustment_contrast = 1.06
+adjustment_saturation = 0.96

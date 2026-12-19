@@ -1,0 +1,219 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scene_base.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/memory_object.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/world/scene_exit.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/world/player.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/transition_overlay.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/world/post_process.tscn" id="8"]
+[ext_resource type="Environment" path="res://assets/era_2008_environment.tres" id="9"]
+[ext_resource type="PackedScene" path="res://assets/models/school_homecoming_shared.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/school_homecoming_2008.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/models/school_homecoming_2026.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/models/objects/iron_gate.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/models/objects/blackboard.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/models/objects/bike_shed.glb" id="15"]
+
+[sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_ground"]
+size = Vector3(200, 0.2, 200)
+
+[sub_resource type="SphereShape3D" id="SubResource_SphereShape3D_obj"]
+radius = 0.95
+
+[sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_exit"]
+size = Vector3(3.6, 2.6, 1.8)
+
+[node name="CentralSchool" type="Node3D"]
+script = ExtResource("1")
+scene_id = "central_school"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("9")
+
+[node name="Era2008" type="Node3D" parent="."]
+
+[node name="Sun2008" type="DirectionalLight3D" parent="Era2008"]
+transform = Transform3D(0.559, -0.320, -0.765, 0.0, 0.922, -0.386, 0.829, 0.216, 0.515, -18, 16, -20)
+light_color = Color(1.0, 0.86, 0.58, 1)
+light_energy = 1.60
+shadow_enabled = true
+
+[node name="Env2008" parent="Era2008" instance=ExtResource("11")]
+
+[node name="IronGate" type="Area3D" parent="Era2008"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.06, 15.5)
+script = ExtResource("2")
+object_id = "iron_gate"
+object_name = "铁栅栏校门"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里是铁栅栏门，放学挤在这里等爸妈……"
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/IronGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("SubResource_SphereShape3D_obj")
+
+[node name="Model" parent="Era2008/IronGate" instance=ExtResource("13")]
+
+[node name="Blackboard" type="Area3D" parent="Era2008"]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -11.2, 0.06, 1.5)
+script = ExtResource("2")
+object_id = "blackboard"
+object_name = "黑板报"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里有一块黑板报，我画过一次，画得很丑……"
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/Blackboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("SubResource_SphereShape3D_obj")
+
+[node name="Model" parent="Era2008/Blackboard" instance=ExtResource("14")]
+
+[node name="BikeShed" type="Area3D" parent="Era2008"]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 11.5, 0.06, 6.5)
+script = ExtResource("2")
+object_id = "bike_shed"
+object_name = "自行车棚"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里有一排自行车棚，挤满凤凰永久……"
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/BikeShed"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("SubResource_SphereShape3D_obj")
+
+[node name="Model" parent="Era2008/BikeShed" instance=ExtResource("15")]
+
+[node name="Era2026" type="Node3D" parent="."]
+visible = false
+
+[node name="Sun2026" type="DirectionalLight3D" parent="Era2026"]
+transform = Transform3D(0.966, -0.067, -0.250, 0.0, 0.966, -0.259, 0.259, 0.250, 0.933, 6, 12, -30)
+light_color = Color(1.0, 0.66, 0.38, 1)
+light_energy = 1.35
+shadow_enabled = true
+
+[node name="LampTrack1" type="OmniLight3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, 6.5, -17.5)
+light_color = Color(1.0, 0.86, 0.58, 1)
+light_energy = 3.4
+omni_range = 22.0
+
+[node name="LampTrack2" type="OmniLight3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 6.5, -17.5)
+light_color = Color(1.0, 0.86, 0.58, 1)
+light_energy = 3.4
+omni_range = 22.0
+
+[node name="LampGate" type="OmniLight3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 5.2, 13.5)
+light_color = Color(1.0, 0.84, 0.56, 1)
+light_energy = 3.0
+omni_range = 16.0
+
+[node name="Env2026" parent="Era2026" instance=ExtResource("12")]
+
+[node name="GhostIronGate" type="Area3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.0, 15.5)
+script = ExtResource("2")
+object_id = "iron_gate"
+object_name = "铁栅栏校门"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里是铁栅栏门，放学挤在这里等爸妈……"
+is_ghost = true
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2026/GhostIronGate"]
+shape = SubResource("SubResource_SphereShape3D_obj")
+
+[node name="GhostBlackboard" type="Area3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, 1.0, 1.5)
+script = ExtResource("2")
+object_id = "blackboard"
+object_name = "黑板报"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里有一块黑板报，我画过一次，画得很丑……"
+is_ghost = true
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2026/GhostBlackboard"]
+shape = SubResource("SubResource_SphereShape3D_obj")
+
+[node name="GhostBikeShed" type="Area3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 1.0, 6.5)
+script = ExtResource("2")
+object_id = "bike_shed"
+object_name = "自行车棚"
+presence_mode = "single_vanish"
+visible_in_eras = ["2008"]
+ghost_text = "曾经这里有一排自行车棚，挤满凤凰永久……"
+is_ghost = true
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2026/GhostBikeShed"]
+shape = SubResource("SubResource_SphereShape3D_obj")
+
+[node name="SharedProps" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="SharedProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SharedProps/Ground"]
+shape = SubResource("SubResource_BoxShape3D_ground")
+
+[node name="EnvShared" parent="SharedProps" instance=ExtResource("10")]
+
+[node name="ExitToHome" type="Area3D" parent="SharedProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 1.2, -17.5)
+script = ExtResource("3")
+target_scene_id = "tianliu_village"
+prompt_text = "按 E 回到田六村"
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SharedProps/ExitToHome"]
+shape = SubResource("SubResource_BoxShape3D_exit")
+
+[node name="Sign" type="Label3D" parent="SharedProps/ExitToHome"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+text = "回到田六村 (按 E)"
+font_size = 48
+pixel_size = 0.012
+outline_size = 12
+billboard = 1
+modulate = Color(1, 0.93, 0.62, 1)
+
+[node name="ExitToMarket" type="Area3D" parent="SharedProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.2, 20.5)
+script = ExtResource("3")
+target_scene_id = "qiaodong_market"
+prompt_text = "按 E 回到桥东市场"
+collision_layer = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SharedProps/ExitToMarket"]
+shape = SubResource("SubResource_BoxShape3D_exit")
+
+[node name="Sign" type="Label3D" parent="SharedProps/ExitToMarket"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+text = "回到桥东市场 (按 E)"
+font_size = 48
+pixel_size = 0.012
+outline_size = 12
+billboard = 1
+modulate = Color(1, 0.93, 0.62, 1)
+
+[node name="Player" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.02, 13.0)
+
+[node name="TransitionOverlay" parent="." instance=ExtResource("6")]
+
+[node name="HUD" parent="." instance=ExtResource("7")]
+
+[node name="PostProcessLayer" parent="." instance=ExtResource("8")]
+visible = false

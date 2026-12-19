@@ -1,99 +1,194 @@
-## 场景抽象基类
+## 场景抽象基类（所有 3 个地点共用）
 ##
-## 所有核心场景继承此类，提供 Era2008/Era2026/SharedProps 三个子节点容器。[br]
-## 设计理由：方案 A——原地切换两个时点的可见性，玩家位置不变。[br]
-## 切换时点时翻转 Era2008.visible 与 Era2026.visible，并切换天空盒/光照/环境音。[br]
-## [br]
-## 节点结构要求：[br]
-##   - Era2008 (Node3D)：2008 时点内容容器[br]
-##   - Era2026 (Node3D)：2026 时点内容容器[br]
-##   - SharedProps (Node3D)：两个时点共享的物件容器[br]
-##   - WorldEnvironment (WorldEnvironment，可选)：用于切换环境资源[br]
-##   - TransitionOverlay (ColorRect，可选)：穿越过渡覆盖层
+## 负责 Era2008 / Era2026 / SharedProps 切换、碰撞同步、自动挂载 PauseMenu/DebugKeys、
+## 首访开场旁白、结局补检与后处理滤镜同步。
 extends Node3D
 
-## 2008 时点内容容器
 @onready var era_2008: Node3D = $Era2008
-
-## 2026 时点内容容器
 @onready var era_2026: Node3D = $Era2026
-
-## 两个时点共享的物件容器（如老物件触发器）
 @onready var shared_props: Node3D = $SharedProps
-
-## WorldEnvironment 节点引用（可选，用于切换环境资源）
 @onready var world_env: WorldEnvironment = $WorldEnvironment
-
-## 穿越过渡覆盖层引用（可选，用于播放过渡动画）
 @onready var transition_overlay: ColorRect = $TransitionOverlay
-
-## HUD 引用（可选，用于交互提示和字幕）
 @onready var hud: Node = $HUD
 
-## 2008 环境资源（暖黄胶片感）
 var _env_2008: Environment = null
-
-## 2026 环境资源（冷白数字感）
 var _env_2026: Environment = null
 
-## 测试键 T 的输入映射名（阶段 2 临时用，阶段 3 后由物件触发替代）
-const TEST_TRAVEL_KEY := "ui_text_toggle_era"
+@export var scene_id: String = ""
 
 
 func _ready() -> void:
-	# 加载两套环境资源
+	if not scene_id.is_empty():
+		SceneManager.current_scene_id = scene_id
+
 	_env_2008 = load("res://assets/era_2008_environment.tres")
 	_env_2026 = load("res://assets/era_2026_environment.tres")
 
-	# 初始显示 2008，隐藏 2026
+	# 确保 TransitionOverlay 处于高渲染层级（不遮挡后处理、覆盖 HUD）
+	_ensure_transition_layer()
+
+	# 自动挂载 PauseMenu 与 DebugKeys（三个地点自动继承，无需改各场景 .tscn）
+	_mount_shared_ui()
+
+	# 为 3P 镜头补充轻量屋檐/大树主干相机阻挡体（仅物理层 4，不影响人物通行）
+	_build_camera_blockers()
+
+	# 初始化年代可见性、碰撞与天空
 	toggle_era(EraController.current_era)
 
-	# 注册 TransitionOverlay 到 EraController（用于穿越过渡动画）
 	if transition_overlay != null:
 		EraController.register_transition_overlay(transition_overlay)
 
-	# 注册 HUD 到 NarrationSystem（用于字幕显示）
 	if hud != null:
 		NarrationSystem.register_hud(hud)
+		if hud.has_method("set_location_and_era"):
+			hud.call("set_location_and_era", scene_id, EraController.current_era)
+
+	# 同步复古后处理滤镜开关
+	_sync_post_process_visibility()
+	GameState.settings_changed.connect(_sync_post_process_visibility)
 
 	# 监听时点切换信号
 	EraController.era_changed.connect(_on_era_changed)
 
+	# 启动对应年代的环境音与轻柔钢琴背景音
+	if AudioBus != null and AudioBus.has_method("ensure_era_audio"):
+		AudioBus.call("ensure_era_audio", EraController.current_era)
+
+	# 通知 GameState 进入场景（自动存档 + 回到田六村时补检结局条件！）
+	GameState.on_scene_entered(scene_id)
+
+	# 首次进入田六村播放开场旁白 intro_tianliu_2008
+	if scene_id == "tianliu_village" and not GameState.intro_played and EraController.current_era == "2008":
+		GameState.intro_played = true
+		GameState.save_game()
+		_play_intro_deferred()
+
+
+func _ensure_transition_layer() -> void:
+	if transition_overlay == null:
+		return
+	if transition_overlay.get_parent() == self:
+		var layer := CanvasLayer.new()
+		layer.name = "TransitionLayer"
+		layer.layer = 30
+		add_child(layer)
+		remove_child(transition_overlay)
+		layer.add_child(transition_overlay)
+
+
+func _mount_shared_ui() -> void:
+	if get_node_or_null("PauseMenu") == null:
+		var pm_packed := load("res://scenes/ui/pause_menu.tscn") as PackedScene
+		if pm_packed != null:
+			add_child(pm_packed.instantiate())
+	if get_node_or_null("DebugKeys") == null:
+		var dk_packed := load("res://scenes/ui/debug_keys.tscn") as PackedScene
+		if dk_packed != null:
+			add_child(dk_packed.instantiate())
+
+
+func _sync_post_process_visibility() -> void:
+	var pp := get_node_or_null("PostProcessLayer")
+	if pp != null:
+		pp.visible = GameState.retro_filter_enabled
+		if pp is CanvasLayer:
+			(pp as CanvasLayer).layer = 1
+
+
+func _play_intro_deferred() -> void:
+	await get_tree().create_timer(1.0).timeout
+	if is_inside_tree() and not NarrationSystem.is_playing and not EraController.is_transitioning:
+		NarrationSystem.play("intro_tianliu_2008")
+
 
 func _unhandled_input(event: InputEvent) -> void:
-	# 阶段 2 临时：按 T 键测试穿越切换（阶段 3 后由物件触发替代）
-	# 使用物理键 T 的 keycode 84（避免依赖未注册的 input action）
-	if event is InputEventKey and event.pressed and event.keycode == 84:
+	# 按 T 键或 F3 键切换年代（兼容中文输入法下 physical_keycode）
+	var trigger_era := false
+	if event.is_action_pressed("debug_switch_era"):
+		trigger_era = true
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_T or event.physical_keycode == KEY_T:
+			trigger_era = true
+	if trigger_era:
 		var target_era := "2026" if EraController.current_era == "2008" else "2008"
-		GameLogger.info("测试键 T 触发穿越到 %s" % target_era)
+		GameLogger.info("按键触发穿越到 %s" % target_era)
 		EraController.travel_to(target_era)
 
 
-## 切换显示指定时点的内容
-## 包括：翻转 Era2008/Era2026 可见性 + 切换 WorldEnvironment 环境资源
-## [param era] 时点（"2008" 或 "2026"）
 func toggle_era(era: String) -> void:
 	if era == "2008":
 		era_2008.visible = true
 		era_2026.visible = false
+		_set_era_static_collisions(era_2008, true)
+		_set_era_static_collisions(era_2026, false)
 		if world_env != null and _env_2008 != null:
 			world_env.environment = _env_2008
 	elif era == "2026":
 		era_2008.visible = false
 		era_2026.visible = true
+		_set_era_static_collisions(era_2008, false)
+		_set_era_static_collisions(era_2026, true)
 		if world_env != null and _env_2026 != null:
 			world_env.environment = _env_2026
+	if hud != null and hud.has_method("set_location_and_era"):
+		hud.call("set_location_and_era", scene_id, era)
 	GameLogger.debug("场景 %s 切换到时点 %s" % [name, era])
 
 
-## 获取场景内所有 MemoryObject
-## [return] MemoryObject 节点数组
+func _set_era_static_collisions(root: Node, enabled: bool) -> void:
+	for child in root.get_children():
+		if child is StaticBody3D:
+			for sub in child.get_children():
+				if sub is CollisionShape3D:
+					sub.disabled = not enabled
+		_set_era_static_collisions(child, enabled)
+
+
+## 为 3P SpringArm3D 补充轻量屋檐/悬枝相机阻挡体（仅 collision_layer = 8，不阻挡角色移动）
+func _build_camera_blockers() -> void:
+	if scene_id != "tianliu_village":
+		return
+	var root_blockers := Node3D.new()
+	root_blockers.name = "CameraBlockers"
+	shared_props.add_child(root_blockers)
+	# 村口大树倾斜主干/低枝区域（防 3P 镜头穿入大树主干）
+	_add_cam_blocker(root_blockers, "CamBlock_HeroTreeUpper", Vector3(-4.6, 2.8, -13.1), Vector3(3.4, 2.8, 3.0))
+	# 2008 中左/中右低屋檐（y=2.05m 悬挑区）
+	if era_2008 != null:
+		_add_cam_blocker(era_2008, "CamBlock_PastEaveML", Vector3(-1.35, 2.35, -24.8), Vector3(1.1, 0.7, 9.0))
+		_add_cam_blocker(era_2008, "CamBlock_PastEaveMR", Vector3(3.55, 2.35, -21.1), Vector3(1.1, 0.7, 11.0))
+	if era_2026 != null:
+		_add_cam_blocker(era_2026, "CamBlock_PresentEaveMR", Vector3(3.55, 2.35, -21.2), Vector3(1.1, 0.7, 11.2))
+
+
+func _add_cam_blocker(parent: Node, node_name: String, center: Vector3, sz: Vector3) -> void:
+	if parent.get_node_or_null(node_name) != null:
+		return
+	var sb := StaticBody3D.new()
+	sb.name = node_name
+	sb.collision_layer = 8
+	sb.collision_mask = 0
+	sb.position = center
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = sz
+	cs.shape = box
+	sb.add_child(cs)
+	parent.add_child(sb)
+
+
+## 遍历 Era2008 / Era2026 / SharedProps 下的所有 MemoryObject
 func get_objects() -> Array:
-	# TODO: 阶段 3 实现——遍历 Era2008/Era2026/SharedProps 下的 MemoryObject
-	return []
+	var result: Array = []
+	for container in [era_2008, era_2026, shared_props]:
+		if container == null:
+			continue
+		for child in container.get_children():
+			if child.has_method("on_pickup") and child.get("object_id") != null:
+				result.append(child)
+	return result
 
 
-## 时点切换信号回调
-## [param new_era] 新时点（"2008" 或 "2026"）
 func _on_era_changed(new_era: String) -> void:
 	toggle_era(new_era)

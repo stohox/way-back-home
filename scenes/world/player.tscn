@@ -1,32 +1,70 @@
-[gd_scene load_steps=4 format=3 uid="uid://bplayer0001"]
+[gd_scene load_steps=9 format=3 uid="uid://bplayer0001"]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/protagonist_2008.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/protagonist_2026.glb" id="3"]
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_1"]
-radius = 0.3
-height = 1.7
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.24
+height = 1.38
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_1"]
-radius = 0.3
+[sub_resource type="SphereShape3D" id="SphereShape3D_cam"]
+radius = 0.18
 
-[node name="Player" type="CharacterBody3D"]
+[sub_resource type="SphereShape3D" id="SubResource_SphereShape3D_interact"]
+radius = 2.1
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ceiling"]
+radius = 0.20
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
+floor_max_angle = 0.802851
+floor_snap_length = 0.22
 script = ExtResource("1")
-groups = ["player"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-shape = SubResource("SphereShape3D_1")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.69, 0)
+shape = SubResource("CapsuleShape3D_body")
 
 [node name="Head" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, 0)
 
-[node name="Camera3D" type="Camera3D" parent="Head"]
+[node name="CameraSpringArm" type="SpringArm3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.14)
+collision_mask = 9
+shape = SubResource("SphereShape3D_cam")
+spring_length = 0.0
+margin = 0.12
+
+[node name="Camera3D" type="Camera3D" parent="Head/CameraSpringArm"]
 fov = 70.0
+near = 0.05
 
 [node name="InteractionRayCast" type="RayCast3D" parent="Head"]
-target_position = Vector3(0, 0, -2.5)
+target_position = Vector3(0, 0, -3.5)
 collision_mask = 2
+collide_with_areas = true
+collide_with_bodies = false
+hit_from_inside = true
 
 [node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
-shape = SubResource("SphereShape3D_1")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("SubResource_SphereShape3D_interact")
+
+[node name="CeilingCheck" type="ShapeCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("SphereShape3D_ceiling")
+target_position = Vector3(0, 0.72, 0)
+collision_mask = 1
+
+[node name="VisualPivot" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
+
+[node name="Model2008" parent="VisualPivot" instance=ExtResource("2")]
+
+[node name="Model2026" parent="VisualPivot" instance=ExtResource("3")]
+visible = false

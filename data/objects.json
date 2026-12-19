@@ -7,7 +7,7 @@
       "presence_mode": "single_vanish",
       "visible_in_eras": ["2008"],
       "ghost_text": "曾经这里有一台相机……",
-      "model": "res://assets/models/old_camera.glb",
+      "model": "res://assets/models/objects/old_camera.glb",
       "interaction_range": 2.5,
       "narration_on_trigger": {
         "2008": "tianliu_camera_2008",
@@ -21,7 +21,7 @@
       "presence_mode": "single_vanish",
       "visible_in_eras": ["2008"],
       "ghost_text": "曾经这里有一口井，奶奶每天摇辘轳打水……",
-      "model": "res://assets/models/water_well.glb",
+      "model": "res://assets/models/objects/water_well.glb",
       "interaction_range": 2.5,
       "narration_on_trigger": {
         "2008": "tianliu_well_2008",
@@ -35,7 +35,7 @@
       "presence_mode": "single_vanish",
       "visible_in_eras": ["2008"],
       "ghost_text": "曾经这里挂着一本挂历，停在2008年8月……",
-      "model": "res://assets/models/calendar_2008.glb",
+      "model": "res://assets/models/objects/calendar_2008.glb",
       "interaction_range": 2.5,
       "narration_on_trigger": {
         "2008": "tianliu_calendar_2008",
@@ -49,7 +49,7 @@
       "presence_mode": "single_vanish",
       "visible_in_eras": ["2008"],
       "ghost_text": "曾经这里有一台收音机，傍晚爷爷听广播……",
-      "model": "res://assets/models/radio.glb",
+      "model": "res://assets/models/objects/radio.glb",
       "interaction_range": 2.5,
       "narration_on_trigger": {
         "2008": "tianliu_radio_2008",
@@ -63,7 +63,7 @@
       "presence_mode": "single_vanish",
       "visible_in_eras": ["2008"],
       "ghost_text": "曾经这里有一把算盘，老板娘算账噼里啪啦……",
-      "model": "res://assets/models/abacus.glb",
+      "model": "res://assets/models/objects/abacus.glb",
       "interaction_range": 2.5,
       "narration_on_trigger": {
         "2008": "market_abacus_2008",
@@ -77,7 +77,7 @@
       "presence_mode": "both_present",
       "visible_in_eras": ["2008", "2026"],
       "ghost_text": "",
-      "model": "res://assets/models/old_freezer.glb",
+      "model": "res://assets/models/objects/old_freezer.glb",
       "interaction_range": 2.5,
       "narration_on_trigger": {
         "2008": "market_freezer_2008",
@@ -91,7 +91,7 @@
       "presence_mode": "single_vanish",
       "visible_in_eras": ["2008"],
       "ghost_text": "曾经这里停着一辆自行车，我爸骑车带我过桥……",
-      "model": "res://assets/models/bike.glb",
+      "model": "res://assets/models/objects/riverside_bike.glb",
       "interaction_range": 2.5,
       "narration_on_trigger": {
         "2008": "market_bike_2008",
@@ -105,7 +105,7 @@
       "presence_mode": "single_vanish",
       "visible_in_eras": ["2008"],
       "ghost_text": "曾经这里是铁栅栏门，放学挤在这里等爸妈……",
-      "model": "res://assets/models/iron_gate.glb",
+      "model": "res://assets/models/objects/iron_gate.glb",
       "interaction_range": 2.5,
       "narration_on_trigger": {
         "2008": "school_gate_2008",
@@ -119,7 +119,7 @@
       "presence_mode": "single_vanish",
       "visible_in_eras": ["2008"],
       "ghost_text": "曾经这里有一块黑板报，我画过一次，画得很丑……",
-      "model": "res://assets/models/blackboard.glb",
+      "model": "res://assets/models/objects/blackboard.glb",
       "interaction_range": 2.5,
       "narration_on_trigger": {
         "2008": "school_blackboard_2008",
@@ -133,7 +133,7 @@
       "presence_mode": "single_vanish",
       "visible_in_eras": ["2008"],
       "ghost_text": "曾经这里有一排自行车棚，挤满凤凰永久……",
-      "model": "res://assets/models/bike_shed.glb",
+      "model": "res://assets/models/objects/bike_shed.glb",
       "interaction_range": 2.5,
       "narration_on_trigger": {
         "2008": "school_bikeshed_2008",

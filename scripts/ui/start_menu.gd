@@ -1,43 +1,65 @@
-## 开始菜单脚本
-##
-## 提供"新游戏 / 继续 / 设置 / 退出"选项。[br]
-## "继续"按钮根据存档状态启用或禁用。[br]
-## "新游戏"覆盖存档前弹出二次确认。
+## 开始菜单脚本（双时代动态背景 + 存档摘要 + 设置面板接入）
 extends Control
 
-## 继续按钮
-@onready var continue_button: Button = $VBoxContainer/ContinueButton
+@onready var continue_button: Button = $CenterBox/VBoxContainer/ContinueButton
+@onready var new_game_button: Button = $CenterBox/VBoxContainer/NewGameButton
+@onready var save_info_label: Label = $CenterBox/SaveInfoLabel
+@onready var bg_2026: TextureRect = $Bg2026
+@onready var era_caption: Label = $EraCaption
 
-## 新游戏按钮
-@onready var new_game_button: Button = $VBoxContainer/NewGameButton
-
-## 确认对话框
 var _confirm_dialog: ConfirmationDialog = null
+var _settings_instance: Node = null
+var _bg_tween: Tween = null
+var _showing_2026: bool = false
+
+const SCENE_NAMES := {
+	"tianliu_village": "田六村",
+	"qiaodong_market": "桥东市场",
+	"central_school": "中心小学 / 华毅学校",
+}
 
 
 func _ready() -> void:
 	_update_continue_button_state()
-	# 释放鼠标
 	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if AudioBus != null and AudioBus.has_method("ensure_menu_music"):
+		AudioBus.call("ensure_menu_music")
+	_start_dual_era_cycle()
 
 
-## 根据存档状态更新"继续"按钮
+func _start_dual_era_cycle() -> void:
+	_bg_tween = create_tween().set_loops()
+	_bg_tween.tween_interval(5.0)
+	_bg_tween.tween_callback(func(): era_caption.text = "田六村 · 2026")
+	_bg_tween.tween_property(bg_2026, "modulate:a", 1.0, 2.2).set_trans(Tween.TRANS_SINE)
+	_bg_tween.tween_interval(5.0)
+	_bg_tween.tween_callback(func(): era_caption.text = "田六村 · 2008")
+	_bg_tween.tween_property(bg_2026, "modulate:a", 0.0, 2.2).set_trans(Tween.TRANS_SINE)
+
+
 func _update_continue_button_state() -> void:
 	var status := GameState.check_save_status()
 	match status:
 		0:
 			continue_button.disabled = true
+			save_info_label.text = "十八年光阴，从村口出发"
 			GameLogger.info("无存档，继续按钮禁用")
 		1:
 			continue_button.disabled = false
+			var preview := GameState.get_save_preview()
+			var loc: String = SCENE_NAMES.get(preview.get("current_scene_id", "tianliu_village"), "田六村")
+			var era: String = str(preview.get("current_era", "2008"))
+			var cnt: int = int(preview.get("triggered_count", 0))
+			var tot: int = int(preview.get("total_count", 10))
+			save_info_label.text = "上次进度：%s · %s · 已找回 %d/%d 段记忆" % [loc, era, cnt, tot]
 			GameLogger.info("存档有效，继续按钮启用")
 		2:
 			continue_button.disabled = true
+			save_info_label.text = "存档文件异常，请开始新游戏"
 			GameLogger.warning("存档损坏，继续按钮禁用")
 
 
-## "继续"按钮点击——读取存档并进入游戏
 func _on_continue_pressed() -> void:
 	if GameState.load_game():
 		GameLogger.info("继续游戏：场景=%s 时点=%s" % [GameState.current_scene_id, GameState.current_era])
@@ -46,70 +68,58 @@ func _on_continue_pressed() -> void:
 		GameLogger.error("读档失败")
 
 
-## "新游戏"按钮点击——重置状态并覆盖存档（带二次确认）
 func _on_new_game_pressed() -> void:
-	# 检查是否有现有存档
-	var has_save := GameState.check_save_status() > 0
-	if has_save:
+	if GameState.check_save_status() > 0:
 		_show_confirm_dialog()
 	else:
 		_start_new_game()
 
 
-## 显示二次确认对话框
 func _show_confirm_dialog() -> void:
 	if _confirm_dialog == null:
 		_confirm_dialog = ConfirmationDialog.new()
-		_confirm_dialog.dialog_text = "将覆盖现有存档，确认？"
+		_confirm_dialog.title = "开始新游戏"
+		_confirm_dialog.dialog_text = "将覆盖现有存档，确认重新开始归乡之旅？"
+		_confirm_dialog.ok_button_text = "确认"
+		_confirm_dialog.cancel_button_text = "取消"
 		_confirm_dialog.confirmed.connect(_start_new_game)
 		add_child(_confirm_dialog)
 	_confirm_dialog.popup_centered()
 
 
-## 开始新游戏
 func _start_new_game() -> void:
 	GameState.reset_to_initial()
 	GameLogger.info("开始新游戏")
 	_load_game_scene()
 
 
-## 加载游戏场景
 func _load_game_scene() -> void:
-	# 根据存档中的场景 ID 加载对应场景
 	var scene_id: String = GameState.current_scene_id
 	var scene_meta := _find_scene_by_id(scene_id)
-	if scene_meta.is_empty():
-		GameLogger.error("存档场景 ID 无效: " + scene_id + "，加载默认田六村")
-		get_tree().change_scene_to_file("res://scenes/locations/tianliu_village.tscn")
-		return
-
-	var scene_file: String = scene_meta.get("scene_file", "")
+	var scene_file: String = scene_meta.get("scene_file", "res://scenes/locations/tianliu_village.tscn")
 	if scene_file.is_empty():
-		GameLogger.error("场景文件路径为空，加载默认田六村")
-		get_tree().change_scene_to_file("res://scenes/locations/tianliu_village.tscn")
-		return
-
-	# 设置 EraController 时点（在场景加载前）
+		scene_file = "res://scenes/locations/tianliu_village.tscn"
 	EraController.current_era = GameState.current_era
 	get_tree().change_scene_to_file(scene_file)
 
 
-## 按 ID 查找场景元数据
-## [param scene_id] 场景 ID
-## [return] 场景元数据字典
 func _find_scene_by_id(scene_id: String) -> Dictionary:
-	# SceneManager 已加载 scenes.json，直接查询
 	if SceneManager != null:
 		return SceneManager._find_scene_by_id(scene_id)
 	return {}
 
 
-## "设置"按钮点击——打开设置面板
 func _on_settings_pressed() -> void:
-	# TODO: 阶段 5 后续实现设置面板（音量调节）
-	pass
+	if _settings_instance != null and is_instance_valid(_settings_instance):
+		return
+	var packed := load("res://scenes/ui/settings_menu.tscn") as PackedScene
+	if packed == null:
+		return
+	_settings_instance = packed.instantiate()
+	add_child(_settings_instance)
+	if _settings_instance.has_signal("closed"):
+		_settings_instance.closed.connect(func(): _settings_instance = null)
 
 
-## "退出"按钮点击——退出游戏
 func _on_quit_pressed() -> void:
 	get_tree().quit()

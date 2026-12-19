@@ -1,59 +1,94 @@
-## 暂停菜单脚本
-##
-## 提供暂停时"继续 / 保存并退出"选项。[br]
-## 设计理由：步行模拟器无死亡，暂停主要用于休息或退出。[br]
-## 暂停时游戏时间停止，鼠标释放。
-extends Control
+## 暂停菜单脚本（CanvasLayer + PROCESS_MODE_ALWAYS）
+extends CanvasLayer
 
-## 暂停状态
 var _is_paused: bool = false
+var _settings_instance: Node = null
+
+@onready var root_control: Control = $Root
+@onready var status_label: Label = $Root/Panel/Margin/VBoxContainer/StatusLabel
+
+const SCENE_NAMES := {
+	"tianliu_village": "田六村",
+	"qiaodong_market": "桥东市场",
+	"central_school": "中心小学 / 华毅学校",
+}
 
 
 func _ready() -> void:
-	visible = false
-	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	root_control.visible = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
+		# 若设置面板打开中，按 ESC 优先关闭设置面板
+		if _settings_instance != null and is_instance_valid(_settings_instance):
+			_settings_instance.call("close_menu")
+			get_viewport().set_input_as_handled()
+			return
+		# 若记忆手账打开中，交由 HUD 优先关闭
+		var scene := get_tree().current_scene
+		if scene != null and scene.has_node("HUD"):
+			var hud := scene.get_node("HUD")
+			if hud.has_method("is_journal_open") and hud.call("is_journal_open"):
+				hud.call("close_journal")
+				get_viewport().set_input_as_handled()
+				return
 		if _is_paused:
 			resume_game()
 		else:
 			pause_game()
+		get_viewport().set_input_as_handled()
 
 
-## 暂停游戏
 func pause_game() -> void:
 	_is_paused = true
 	get_tree().paused = true
-	visible = true
+	var loc: String = SCENE_NAMES.get(GameState.current_scene_id, GameState.current_scene_id)
+	status_label.text = "%s · %s · 记忆 %d/%d" % [
+		loc, EraController.current_era,
+		GameState.triggered_objects.size(), GameState.ALL_OBJECTS.size()
+	]
+	root_control.visible = true
 	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameLogger.info("游戏暂停")
 
 
-## 继续游戏
 func resume_game() -> void:
 	_is_paused = false
 	get_tree().paused = false
-	visible = false
+	root_control.visible = false
 	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	GameLogger.info("游戏继续")
 
 
-## "继续"按钮
 func _on_resume_pressed() -> void:
 	resume_game()
 
 
-## "保存并退出"按钮
+func _on_settings_pressed() -> void:
+	if _settings_instance != null and is_instance_valid(_settings_instance):
+		return
+	var packed := load("res://scenes/ui/settings_menu.tscn") as PackedScene
+	if packed == null:
+		return
+	_settings_instance = packed.instantiate()
+	add_child(_settings_instance)
+	root_control.visible = false
+	if _settings_instance.has_signal("closed"):
+		_settings_instance.closed.connect(_on_settings_closed)
+
+
+func _on_settings_closed() -> void:
+	_settings_instance = null
+	if _is_paused:
+		root_control.visible = true
+
+
 func _on_save_quit_pressed() -> void:
-	var success := GameState.save_game()
-	if success:
-		GameLogger.info("保存成功，退出到主菜单")
-	else:
-		GameLogger.error("保存失败，仍将退出")
-	# 切换到开始菜单
+	GameState.save_game()
+	_is_paused = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/ui/start_menu.tscn")

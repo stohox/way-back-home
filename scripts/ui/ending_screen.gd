@@ -1,44 +1,44 @@
 ## 结局画面脚本
-##
-## 结局旁白播放完成后显示，提供"继续探索 / 回到主菜单"选项。[br]
-## 设计理由：MVP 单结局，玩家可选择继续在田六村自由探索或退出。[br]
-## 由 EndingManager 在结局旁白播放完成后实例化并显示。
 extends Control
 
-## 结局标题（可被外部设置）
 @onready var title_label: Label = $VBoxContainer/TitleLabel
-
-## 结局副标题（可被外部设置）
 @onready var subtitle_label: Label = $VBoxContainer/SubtitleLabel
+@onready var spacer_label: Label = $VBoxContainer/SpacerLabel
 
 
 func _ready() -> void:
-	# 释放鼠标
 	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	# 从 narration.json 读取结局文案
 	_load_ending_text()
+	modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(self, "modulate:a", 1.0, 0.8)
 
 
-## 从 narration.json 加载结局文案
 func _load_ending_text() -> void:
 	var ending_meta := NarrationSystem.get_narration_meta("ending_tianliu")
 	if not ending_meta.is_empty():
-		var title: String = ending_meta.get("title", "归途")
-		var subtitle: String = ending_meta.get("subtitle", "你回到了家。")
-		title_label.text = title
-		subtitle_label.text = subtitle
+		title_label.text = ending_meta.get("title", "归途")
+		subtitle_label.text = ending_meta.get("subtitle", "十八年了。变的是桥，是学校，是算盘。没变的是，这里是我的家。")
+	subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	spacer_label.text = "已找回 %d / %d 段记忆 · 穿越时空 %d 次" % [
+		GameState.triggered_objects.size(),
+		GameState.ALL_OBJECTS.size(),
+		GameState.travel_count,
+	]
+	spacer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
-## "继续探索"按钮——关闭结局画面，玩家回到游戏世界
 func _on_continue_pressed() -> void:
-	queue_free()
-	# 恢复鼠标锁定
+	var p := get_parent()
+	if p is CanvasLayer and p.name == "EndingLayer":
+		p.queue_free()
+	else:
+		queue_free()
 	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## "回到主菜单"按钮——保存进度并切换到开始菜单
 func _on_return_menu_pressed() -> void:
 	GameState.save_game()
 	get_tree().change_scene_to_file("res://scenes/ui/start_menu.tscn")

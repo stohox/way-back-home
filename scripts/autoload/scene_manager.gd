@@ -56,10 +56,14 @@ func load_scene(scene_id: String) -> bool:
 		GameLogger.error("场景文件不存在: " + scene_file)
 		return false
 
-	# TODO: 阶段 2 实现实际的场景切换（get_tree().change_scene_to_file）
-	# 当前仅记录状态
+	# 实际切换场景（Godot 会在当前帧结束后完成切换）
 	current_scene_id = scene_id
-	GameLogger.info("场景加载请求: " + scene_id + "（占位实现，待阶段 2 完善）")
+	GameState.current_scene_id = scene_id
+	var err := get_tree().change_scene_to_file(scene_file)
+	if err != OK:
+		GameLogger.error("场景切换失败: %s (错误码 %d)" % [scene_file, err])
+		return false
+	GameLogger.info("场景切换: %s -> %s" % [scene_id, scene_file])
 	return true
 
 

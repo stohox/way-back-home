@@ -13,30 +13,30 @@ extends CanvasLayer
 ## 后处理 ColorRect（挂载 shader）
 @onready var post_process: ColorRect = $PostProcess
 
-## 2008 后处理参数
+## 2008 后处理参数（温和暖黄胶片质感，不刺眼不糊字）
 const PARAMS_2008 := {
-	"grain_intensity": 0.12,
+	"grain_intensity": 0.045,
 	"grain_size": 2.0,
-	"vignette_intensity": 0.4,
-	"vignette_radius": 0.7,
-	"color_tint": Vector3(1.08, 1.02, 0.92),
-	"scanline_intensity": 0.2,
-	"scanline_frequency": 800.0,
-	"soft_focus": 0.08,
-	"saturation": 1.1,
+	"vignette_intensity": 0.24,
+	"vignette_radius": 0.80,
+	"color_tint": Vector3(1.05, 1.01, 0.94),
+	"scanline_intensity": 0.05,
+	"scanline_frequency": 720.0,
+	"soft_focus": 0.05,
+	"saturation": 1.06,
 }
 
-## 2026 后处理参数
+## 2026 后处理参数（清澈微冷现代数字感）
 const PARAMS_2026 := {
-	"grain_intensity": 0.04,
+	"grain_intensity": 0.015,
 	"grain_size": 1.0,
-	"vignette_intensity": 0.15,
-	"vignette_radius": 0.9,
-	"color_tint": Vector3(0.96, 0.99, 1.04),
+	"vignette_intensity": 0.12,
+	"vignette_radius": 0.88,
+	"color_tint": Vector3(0.97, 0.99, 1.04),
 	"scanline_intensity": 0.0,
 	"scanline_frequency": 0.0,
 	"soft_focus": 0.0,
-	"saturation": 0.95,
+	"saturation": 0.96,
 }
 
 ## 移动端降级参数（覆盖关键参数）
@@ -105,7 +105,7 @@ func _apply_era_params(era: String) -> void:
 		GameLogger.warning("PostProcess material 未找到")
 		return
 
-	var params: Dictionary = PARAMS_2008 if era == "2008" else PARAMS_2026
+	var params: Dictionary = (PARAMS_2008 if era == "2008" else PARAMS_2026).duplicate()
 
 	# 移动端降级
 	if _is_mobile:
