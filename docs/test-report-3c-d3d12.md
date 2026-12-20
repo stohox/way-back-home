@@ -53,3 +53,31 @@
 | **T5 探索操作集合** | `Shift` 轻跑、`Ctrl/C` 下蹲、右键凝视、`E` 交互、`P` 拍照 | 轻跑 `4.55 m/s (Run)`、下蹲 `h=0.92 m (Crouch)`、凝视 `FOV=42.1°`、拍照成功保存 PNG | **PASS** |
 | **T6 Intel Iris Xe D3D12 帧率** | `1280×720` 关闭 VSync 同屏 A/B 基准（要求降幅 `≤ 10%`） | 2008：`106.2 → 127.2 (1P) / 128.2 (3P) fps`；2026：`131.1 → 128.5 (1P, -2.0%) / 131.2 (3P, 0.0%) fps` | **PASS** |
 | **T7 GUT 单元与集成回归** | 运行 `tests/unit/` 与 `tests/integration/` 全 9 份脚本（含新增 `test_player_3c.gd`） | **38 / 38 通过（194 / 194 断言通过，0 失败）** | **PASS** |
+
+---
+
+## 四、Godot 4.7.1 D3D12 实机多视角验收截图
+
+> 完整 Phase 1 灰盒实验过程报告与 17 张过程截图见：[3c-greybox-report.md](3c-greybox-report.md)。
+
+### 1. 1P 低头见身（头部 `SHADOWS_ONLY`，无衣领/脖颈穿模）
+
+| 2008 田六村 · 1P 低头见身 | 2026 田六村 · 1P 低头见身 |
+|---|---|
+| ![2008 1P 低头见身](images/final_d3d12/final_01_1p_lookdown_2008.png) | ![2026 1P 低头见身](images/final_d3d12/final_02_1p_lookdown_2026.png) |
+
+### 2. 3P 双年代对比与交互动作实机帧
+
+| 2008 田六村 · 3P 孩童形态 | 2026 田六村 · 3P 成年形态 |
+|---|---|
+| ![2008 3P 田六村](images/final_d3d12/final_03_3p_2008_tianliu.png) | ![2026 3P 田六村](images/final_d3d12/final_04_3p_2026_tianliu.png) |
+
+| 2008 井边正面交互提示 | 2008 伸手拾取（Interact）动作 | 2026 暮色正面特写 |
+|---|---|---|
+| ![2008 井边交互](images/final_d3d12/final_05_front_2008_well.png) | ![2008 拾取动作](images/final_d3d12/final_07_interact_2008.png) | ![2026 正面特写](images/final_d3d12/final_06_front_2026_dusk.png) |
+
+### 3. 共用 `player.tscn` 的另外两处实景场景
+
+| 2026 桥东市场 · 3P | 2008 中心小学 · 3P |
+|---|---|
+| ![2026 桥东市场](images/final_d3d12/final_08_3p_qiaodong_2026.png) | ![2008 中心小学](images/final_d3d12/final_09_3p_school_2008.png) |

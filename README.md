@@ -106,4 +106,6 @@ blender -b --factory-startup --python tools/blender_scripts/build_protagonists.p
 
 - [完整游戏设计规范](docs/superpowers/specs/2026-07-18-hometown-2008-2026-design.md)
 - [3C 操作体验与双年代风格化主角设计文档](docs/3c-and-protagonist-design.md)
+- [3C 基线盘点与灰盒实机实验报告（Phase 1）](docs/3c-greybox-report.md)
 - [3C 灰盒实验与 Godot 4.7.1 D3D12 终版验收测试报告](docs/test-report-3c-d3d12.md)
+- [角色设定参考图、Blender 渲染与 D3D12 实机截图归档](docs/images/)

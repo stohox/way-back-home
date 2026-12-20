@@ -54,7 +54,15 @@
 
 ## 三、Blender 角色资产与动画生产规范
 
-构建脚本：[tools/blender_scripts/build_protagonists.py](file:///D:/devkit/Godot/way-back-home/tools/blender_scripts/build_protagonists.py)（基于 Blender 5.3.1，顶部集中参数化配置，可一键重跑校验）：
+### 主角双年代设定参考图与 Blender 成品渲染
+
+![主角双年代参考设定图](images/design/protagonist_reference_sheet.jpg)
+
+| 2008 杀马特孩童 · 正面 | 2008 杀马特孩童 · 背面 | 2026 都市成年 · 正面 | 2026 都市成年 · 背面 |
+|---|---|---|---|
+| ![2008 正面](images/blender_previews/protag_2008_front.png) | ![2008 背面](images/blender_previews/protag_2008_back.png) | ![2026 正面](images/blender_previews/protag_2026_front.png) | ![2026 背面](images/blender_previews/protag_2026_back.png) |
+
+构建脚本：[tools/blender_scripts/build_protagonists.py](../tools/blender_scripts/build_protagonists.py)（基于 Blender 5.3.1，顶部集中参数化配置，可一键重跑校验）：
 
 - **网格分层**：每套模型严格拆分 `SM_Char_Head` 与 `SM_Char_Body` 两个流形闭壳对象，挂载同一 19 骨轻量人形骨架（`Root / Hips / Spine / Chest / Neck / Head` + 双侧 `Shoulder / UpperArm / LowerArm / Hand` + 双侧 `UpperLeg / LowerLeg / Foot`）。
 - **1K PBR 图集**：单套模型共用 1 套 `1024×1024` 打包贴图（`Albedo` sRGB + `Roughness` Non-Color + `Normal` Non-Color），按 9 语义 UV 分区排布，接缝严格落于背面边缘无拉伸串色，全角色仅 2 个 Draw Call。

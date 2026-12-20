@@ -1,0 +1,26 @@
+{
+  "2008": {
+    "era": "2008",
+    "total_verts": 1970,
+    "total_triangles": 3736,
+    "non_manifold_edges": 0,
+    "degenerate_faces": 0,
+    "unweighted_verts": 0,
+    "min_z": 0.0,
+    "max_z": 1.3864,
+    "height": 1.3864,
+    "passed": true
+  },
+  "2026": {
+    "era": "2026",
+    "total_verts": 1856,
+    "total_triangles": 3532,
+    "non_manifold_edges": 0,
+    "degenerate_faces": 0,
+    "unweighted_verts": 0,
+    "min_z": 0.0,
+    "max_z": 1.6862,
+    "height": 1.6862,
+    "passed": true
+  }
+}
