@@ -1,8 +1,8 @@
 [gd_scene load_steps=9 format=3 uid="uid://bplayer0001"]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/protagonist_2008.glb" id="2"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/protagonist_2026.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/protagonist_custom_2008.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/protagonist_custom_2026.glb" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.24

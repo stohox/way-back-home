@@ -33,11 +33,24 @@ const OBJECT_CATALOG := [
 	{"id": "bike_shed", "name": "自行车棚", "scene": "central_school", "narr": "school_bikeshed_2008"},
 ]
 
+const CharacterPreview3D := preload("res://scripts/ui/character_preview_3d.gd")
+
 var _subtitle_tween: Tween = null
 var _journal_open: bool = false
+var _backpack_open: bool = false
+var _photo_mode_active: bool = false
 var _toast_label: Label = null
 var _toast_tween: Tween = null
 var _flash_rect: ColorRect = null
+var _photo_bar: PanelContainer = null
+var _backpack_overlay: Control = null
+var _backpack_char_preview: SubViewportContainer = null
+var _backpack_item_preview: SubViewportContainer = null
+var _backpack_list_box: VBoxContainer = null
+var _backpack_detail_title: Label = null
+var _backpack_detail_desc: RichTextLabel = null
+var _backpack_count_label: Label = null
+var _selected_backpack_id: String = ""
 
 
 func _ready() -> void:
@@ -50,10 +63,13 @@ func _ready() -> void:
 
 	_refresh_memory_badge()
 	GameState.state_changed.connect(_refresh_memory_badge)
+	GameState.backpack_updated.connect(_refresh_backpack_ui)
 
 	# 7 秒后温和淡出左下角操作指引
 	_fade_controls_hint()
 	_create_toast_and_flash()
+	_create_photo_mode_bar()
+	_create_backpack_overlay()
 
 
 func _create_toast_and_flash() -> void:
@@ -123,10 +139,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_TAB or event.physical_keycode == KEY_TAB:
+			if _backpack_open:
+				close_backpack()
 			if _journal_open:
 				close_journal()
 			else:
 				open_journal()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("backpack") or event.keycode == KEY_B or event.physical_keycode == KEY_B:
+			if _photo_mode_active:
+				return
+			if _journal_open:
+				close_journal()
+			if _backpack_open:
+				close_backpack()
+			else:
+				open_backpack()
 			get_viewport().set_input_as_handled()
 
 
@@ -144,13 +172,24 @@ func set_location_and_era(scene_id: String, era: String) -> void:
 func _refresh_memory_badge() -> void:
 	var cnt := GameState.triggered_objects.size()
 	var tot := GameState.ALL_OBJECTS.size()
-	memory_badge.text = "记忆 %d / %d   [Tab 手账]" % [cnt, tot]
+	var bp_cnt := GameState.get_backpack_count()
+	memory_badge.text = "记忆 %d/%d · 背包 %d/%d  [B 背包] [Tab 手账]" % [cnt, tot, bp_cnt, tot]
 	if _journal_open:
 		_rebuild_journal_content()
+	if _backpack_open:
+		_refresh_backpack_ui()
 
 
 func is_journal_open() -> bool:
 	return _journal_open
+
+
+func is_backpack_open() -> bool:
+	return _backpack_open
+
+
+func is_any_overlay_open() -> bool:
+	return _journal_open or _backpack_open or _photo_mode_active
 
 
 func open_journal() -> void:
@@ -237,3 +276,283 @@ func hide_subtitle() -> void:
 		subtitle_label.visible = false
 		subtitle_background.visible = false
 	)
+
+
+func _create_photo_mode_bar() -> void:
+	var root_ctrl := get_node_or_null("Root")
+	if root_ctrl == null:
+		return
+	_photo_bar = PanelContainer.new()
+	_photo_bar.name = "PhotoModeBar"
+	_photo_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_photo_bar.offset_left = -360.0
+	_photo_bar.offset_top = -92.0
+	_photo_bar.offset_right = 360.0
+	_photo_bar.offset_bottom = -28.0
+	_photo_bar.visible = false
+	root_ctrl.add_child(_photo_bar)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_right", 18)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	_photo_bar.add_child(margin)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 14)
+	margin.add_child(hbox)
+
+	var hint := Label.new()
+	hint.text = "拍照观察视角 · 左键拖拽旋转 · 滚轮缩放"
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.add_theme_font_size_override("font_size", 15)
+	hbox.add_child(hint)
+
+	var snap_btn := Button.new()
+	snap_btn.text = "快门留念 (P / Space)"
+	snap_btn.custom_minimum_size = Vector2(165, 36)
+	snap_btn.pressed.connect(func():
+		var player := get_tree().get_first_node_in_group("player")
+		if player != null and player.has_method("take_photo"):
+			await player.call("take_photo")
+			if player.has_method("exit_photo_mode"):
+				player.call("exit_photo_mode")
+	)
+	hbox.add_child(snap_btn)
+
+	var exit_btn := Button.new()
+	exit_btn.text = "退出 (ESC)"
+	exit_btn.custom_minimum_size = Vector2(105, 36)
+	exit_btn.pressed.connect(func():
+		var player := get_tree().get_first_node_in_group("player")
+		if player != null and player.has_method("exit_photo_mode"):
+			player.call("exit_photo_mode")
+	)
+	hbox.add_child(exit_btn)
+
+
+func set_photo_mode_ui(active: bool) -> void:
+	_photo_mode_active = active
+	if _photo_bar != null:
+		_photo_bar.visible = active
+	if crosshair != null:
+		crosshair.visible = not active and not _journal_open and not _backpack_open
+
+
+func _create_backpack_overlay() -> void:
+	var root_ctrl := get_node_or_null("Root")
+	if root_ctrl == null:
+		return
+	_backpack_overlay = Control.new()
+	_backpack_overlay.name = "BackpackOverlay"
+	_backpack_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_backpack_overlay.visible = false
+	root_ctrl.add_child(_backpack_overlay)
+
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.03, 0.03, 0.05, 0.80)
+	_backpack_overlay.add_child(dim)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.offset_left = -460.0
+	panel.offset_top = -290.0
+	panel.offset_right = 460.0
+	panel.offset_bottom = 290.0
+	_backpack_overlay.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	panel.add_child(margin)
+
+	var main_vbox := VBoxContainer.new()
+	main_vbox.add_theme_constant_override("separation", 12)
+	margin.add_child(main_vbox)
+
+	var header_hbox := HBoxContainer.new()
+	main_vbox.add_child(header_hbox)
+
+	var title := Label.new()
+	title.text = "主角随身背包"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 24)
+	header_hbox.add_child(title)
+
+	_backpack_count_label = Label.new()
+	_backpack_count_label.text = "已收集 0 / 10"
+	_backpack_count_label.add_theme_color_override("font_color", Color(0.96, 0.86, 0.58, 1.0))
+	_backpack_count_label.add_theme_font_size_override("font_size", 18)
+	header_hbox.add_child(_backpack_count_label)
+
+	var body_hbox := HBoxContainer.new()
+	body_hbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_hbox.add_theme_constant_override("separation", 18)
+	main_vbox.add_child(body_hbox)
+
+	# 左侧：主角 3D 建模展示
+	var left_vbox := VBoxContainer.new()
+	left_vbox.custom_minimum_size = Vector2(300, 0)
+	left_vbox.add_theme_constant_override("separation", 6)
+	body_hbox.add_child(left_vbox)
+
+	var char_title := Label.new()
+	char_title.text = "主角模型（左键拖拽旋转 · 滚轮缩放）"
+	char_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	char_title.add_theme_font_size_override("font_size", 14)
+	char_title.add_theme_color_override("font_color", Color(0.84, 0.82, 0.76, 0.95))
+	left_vbox.add_child(char_title)
+
+	_backpack_char_preview = CharacterPreview3D.new()
+	_backpack_char_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_vbox.add_child(_backpack_char_preview)
+
+	# 右侧：收集物品列表 + 选中物件详情与 3D 预览
+	var right_vbox := VBoxContainer.new()
+	right_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_vbox.add_theme_constant_override("separation", 10)
+	body_hbox.add_child(right_vbox)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_vbox.add_child(scroll)
+
+	_backpack_list_box = VBoxContainer.new()
+	_backpack_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_backpack_list_box.add_theme_constant_override("separation", 6)
+	scroll.add_child(_backpack_list_box)
+
+	var detail_panel := PanelContainer.new()
+	detail_panel.custom_minimum_size = Vector2(0, 155)
+	right_vbox.add_child(detail_panel)
+
+	var detail_margin := MarginContainer.new()
+	detail_margin.add_theme_constant_override("margin_left", 12)
+	detail_margin.add_theme_constant_override("margin_right", 12)
+	detail_margin.add_theme_constant_override("margin_top", 10)
+	detail_margin.add_theme_constant_override("margin_bottom", 10)
+	detail_panel.add_child(detail_margin)
+
+	var detail_hbox := HBoxContainer.new()
+	detail_hbox.add_theme_constant_override("separation", 12)
+	detail_margin.add_child(detail_hbox)
+
+	_backpack_item_preview = CharacterPreview3D.new()
+	_backpack_item_preview.default_model_path = ""
+	_backpack_item_preview.target_model_height = 0.9
+	_backpack_item_preview.custom_minimum_size = Vector2(130, 130)
+	detail_hbox.add_child(_backpack_item_preview)
+
+	var detail_text_vbox := VBoxContainer.new()
+	detail_text_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_text_vbox.add_theme_constant_override("separation", 4)
+	detail_hbox.add_child(detail_text_vbox)
+
+	_backpack_detail_title = Label.new()
+	_backpack_detail_title.text = "点击左侧列表查看已收集物件"
+	_backpack_detail_title.add_theme_font_size_override("font_size", 17)
+	_backpack_detail_title.add_theme_color_override("font_color", Color(0.98, 0.88, 0.62, 1.0))
+	detail_text_vbox.add_child(_backpack_detail_title)
+
+	_backpack_detail_desc = RichTextLabel.new()
+	_backpack_detail_desc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_backpack_detail_desc.bbcode_enabled = true
+	_backpack_detail_desc.text = "在张塝镇各处探索并按 [E] 拾起记忆物件，它们将自动收入主角背包。"
+	detail_text_vbox.add_child(_backpack_detail_desc)
+
+	var close_btn := Button.new()
+	close_btn.text = "收起背包 (B / ESC)"
+	close_btn.custom_minimum_size = Vector2(200, 38)
+	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_btn.pressed.connect(close_backpack)
+	main_vbox.add_child(close_btn)
+
+
+func open_backpack() -> void:
+	if _backpack_overlay == null:
+		return
+	_backpack_open = true
+	AudioBus.play_sfx("ui_click", -6.0)
+	_refresh_backpack_ui()
+	_backpack_overlay.visible = true
+	if _backpack_char_preview != null:
+		if _backpack_char_preview.has_method("load_model"):
+			var era_model := "res://assets/models/characters/protagonist_custom_2026.glb" if EraController.current_era == "2026" else "res://assets/models/characters/protagonist_custom_2008.glb"
+			_backpack_char_preview.call("load_model", era_model)
+		if _backpack_char_preview.has_method("reset_view"):
+			_backpack_char_preview.call("reset_view")
+	crosshair.visible = false
+	if not OS.has_feature("android"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func close_backpack() -> void:
+	_backpack_open = false
+	if _backpack_overlay != null:
+		_backpack_overlay.visible = false
+	crosshair.visible = not _journal_open and not _photo_mode_active
+	if not OS.has_feature("android") and not get_tree().paused and not _journal_open and not _photo_mode_active:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _refresh_backpack_ui() -> void:
+	if _backpack_list_box == null:
+		return
+	for child in _backpack_list_box.get_children():
+		child.queue_free()
+
+	var bp_count := GameState.get_backpack_count()
+	if _backpack_count_label != null:
+		_backpack_count_label.text = "已收集 %d / %d" % [bp_count, GameState.ALL_OBJECTS.size()]
+
+	var first_collected := ""
+	for item in OBJECT_CATALOG:
+		var oid: String = item["id"]
+		var oname: String = item["name"]
+		var loc_name: String = SCENE_TITLES.get(item["scene"], item["scene"])
+		var collected := GameState.has_backpack_item(oid)
+		if collected and first_collected.is_empty():
+			first_collected = oid
+
+		var btn := Button.new()
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.custom_minimum_size = Vector2(0, 36)
+		if collected:
+			btn.text = "✦ %s  [%s]" % [oname, loc_name]
+			btn.pressed.connect(_select_backpack_item.bind(oid))
+		else:
+			btn.text = "○ ？？？  [%s · 未收集]" % loc_name
+			btn.disabled = true
+		_backpack_list_box.add_child(btn)
+
+	if not _selected_backpack_id.is_empty() and GameState.has_backpack_item(_selected_backpack_id):
+		_select_backpack_item(_selected_backpack_id)
+	elif not first_collected.is_empty():
+		_select_backpack_item(first_collected)
+
+
+func _select_backpack_item(item_id: String) -> void:
+	_selected_backpack_id = item_id
+	var catalog := GameState.get_object_catalog()
+	var meta: Dictionary = catalog.get(item_id, {})
+	var oname := str(meta.get("name", item_id))
+	var scene_name: String = SCENE_TITLES.get(str(meta.get("scene_id", "")), "")
+
+	var narr_text := ""
+	for cat_item in OBJECT_CATALOG:
+		if cat_item["id"] == item_id:
+			var narr := NarrationSystem.get_narration(cat_item["narr"])
+			narr_text = str(narr.get("text", ""))
+			break
+
+	if _backpack_detail_title != null:
+		_backpack_detail_title.text = "%s · %s" % [oname, scene_name]
+	if _backpack_detail_desc != null:
+		_backpack_detail_desc.text = narr_text if not narr_text.is_empty() else "已收入主角背包的珍贵记忆物件。"
+	if _backpack_item_preview != null and _backpack_item_preview.has_method("load_model"):
+		var model_path := str(meta.get("model", ""))
+		_backpack_item_preview.call("load_model", model_path)

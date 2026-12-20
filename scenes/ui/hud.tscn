@@ -62,7 +62,7 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 18
-text = "记忆 0 / 10   [Tab 手账]"
+text = "记忆 0 / 10   [B 背包] [Tab 手账]"
 horizontal_alignment = 2
 
 [node name="ControlsHint" type="Label" parent="Root"]
@@ -80,7 +80,7 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
 theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 15
-text = "WASD 移动 · Shift 轻跑 · Ctrl/C 下蹲 · V 切视角 · 右键 凝视 · E 交互 · P 拍照 · T 切年代 · Tab 手账"
+text = "WASD 移动 · Space 跳跃 · Shift 轻跑 · Ctrl/C 下蹲 · V 切视角 · O 环绕观察 · P 拍照 · B 背包 · E 交互 · T 切年代 · Tab 手账"
 
 [node name="InteractionPrompt" type="Label" parent="Root"]
 layout_mode = 1

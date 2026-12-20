@@ -29,6 +29,15 @@ user://logs/
 
 # 大文件 / 临时模型文件
 assets/models/raw/
+assets/models/characters/protagonist_custom.glb
+assets/models/characters/protagonist_custom.glb.import
+assets/models/characters/protagonist_custom_0.png
+assets/models/characters/protagonist_custom_0.png.import
+assets/models/characters/protagonist_custom_1.png
+assets/models/characters/protagonist_custom_1.png.import
+assets/models/characters/protagonist_custom_2.png
+assets/models/characters/protagonist_custom_2.png.import
+.agents/
 *.blend1
 *.blend2
 

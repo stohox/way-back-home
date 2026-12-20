@@ -134,6 +134,11 @@ custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
 text = "继 续 归 途"
 
+[node name="CombatModeButton" type="Button" parent="CenterBox/VBoxContainer"]
+custom_minimum_size = Vector2(260, 44)
+layout_mode = 2
+text = "生 存 战 斗（田六村）"
+
 [node name="SettingsButton" type="Button" parent="CenterBox/VBoxContainer"]
 custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
@@ -146,5 +151,6 @@ text = "退 出"
 
 [connection signal="pressed" from="CenterBox/VBoxContainer/NewGameButton" to="." method="_on_new_game_pressed"]
 [connection signal="pressed" from="CenterBox/VBoxContainer/ContinueButton" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="CenterBox/VBoxContainer/CombatModeButton" to="." method="_on_combat_mode_pressed"]
 [connection signal="pressed" from="CenterBox/VBoxContainer/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="CenterBox/VBoxContainer/QuitButton" to="." method="_on_quit_pressed"]

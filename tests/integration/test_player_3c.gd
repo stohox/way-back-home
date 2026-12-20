@@ -67,3 +67,39 @@ func test_step_phase_crossing_helper() -> void:
 	assert_true(_player._crossed_phase(0.20, 0.27, 0.25), "应检测左脚 0.25 触地相位")
 	assert_true(_player._crossed_phase(0.70, 0.78, 0.75), "应检测右脚 0.75 触地相位")
 	assert_false(_player._crossed_phase(0.30, 0.45, 0.25), "非落脚区间不应误触发")
+
+
+func test_custom_rigged_models_have_animations_and_head_split() -> void:
+	var m08 := _player.get_node("VisualPivot/Model2008") as Node3D
+	var m26 := _player.get_node("VisualPivot/Model2026") as Node3D
+	assert_not_null(m08.find_child("SM_Char_Head", true, false), "2008 模型应包含 SM_Char_Head")
+	assert_not_null(m08.find_child("SM_Char_Body", true, false), "2008 模型应包含 SM_Char_Body")
+	assert_not_null(m26.find_child("SM_Char_Head", true, false), "2026 模型应包含 SM_Char_Head")
+	assert_not_null(m26.find_child("SM_Char_Body", true, false), "2026 模型应包含 SM_Char_Body")
+
+	var ap08 := m08.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var ap26 := m26.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	assert_not_null(ap08, "2008 模型应包含 AnimationPlayer")
+	assert_not_null(ap26, "2026 模型应包含 AnimationPlayer")
+	for anim_name in ["Idle", "Walk", "Run", "Crouch", "CrouchWalk", "Interact"]:
+		assert_true(ap08.has_animation(anim_name), "2008 模型应包含动作: " + anim_name)
+		assert_true(ap26.has_animation(anim_name), "2026 模型应包含动作: " + anim_name)
+
+
+func test_inspect_and_photo_mode_camera() -> void:
+	_player.set_inspect_camera(true)
+	assert_true(_player.is_inspect_camera, "应支持开启全身环绕观察视角")
+	_player.set_inspect_camera(false)
+	assert_false(_player.is_inspect_camera, "应支持关闭全身环绕观察视角")
+
+	_player.enter_photo_mode()
+	assert_true(_player.is_photo_mode, "应支持进入拍照观察模式")
+	_player.exit_photo_mode()
+	assert_false(_player.is_photo_mode, "应支持退出拍照观察模式")
+
+
+func test_space_jump_action_and_velocity() -> void:
+	assert_true(InputMap.has_action("jump"), "InputMap 应注册 jump 动作")
+	_player.velocity.y = 0.0
+	assert_true(_player.try_jump(), "try_jump 应成功起跳")
+	assert_almost_eq(_player.velocity.y, _player.jump_velocity, 0.01, "起跳后纵向速度应等于 jump_velocity")

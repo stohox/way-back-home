@@ -1,0 +1,57 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/combat_arena_scene.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/world/player.tscn" id="2"]
+[ext_resource type="Environment" path="res://assets/era_2026_environment.tres" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/tianliu_homecoming_shared.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/tianliu_homecoming_2008.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/tianliu_homecoming_2026.glb" id="6"]
+
+[sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_ground"]
+size = Vector3(200, 0.2, 200)
+
+[node name="TianliuCombatArena" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("3")
+
+[node name="Era2008" type="Node3D" parent="."]
+visible = false
+
+[node name="Sun2008" type="DirectionalLight3D" parent="Era2008"]
+transform = Transform3D(0.559, -0.320, -0.765, 0.0, 0.922, -0.386, 0.829, 0.216, 0.515, -18, 16, -20)
+light_color = Color(1.0, 0.84, 0.56, 1)
+light_energy = 1.55
+shadow_enabled = true
+
+[node name="Env2008" parent="Era2008" instance=ExtResource("5")]
+
+[node name="Era2026" type="Node3D" parent="."]
+
+[node name="Sun2026" type="DirectionalLight3D" parent="Era2026"]
+transform = Transform3D(0.500, -0.258, -0.827, 0.0, 0.955, -0.298, 0.866, 0.149, 0.477, -22, 12, -22)
+light_color = Color(0.92, 0.66, 0.50, 1)
+light_energy = 1.05
+shadow_enabled = true
+
+[node name="Lamp2026_01" type="OmniLight3D" parent="Era2026"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 5.2, -17.3)
+light_color = Color(1.0, 0.80, 0.48, 1)
+light_energy = 3.0
+omni_range = 14.0
+
+[node name="Env2026" parent="Era2026" instance=ExtResource("6")]
+
+[node name="SharedProps" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="SharedProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SharedProps/Ground"]
+shape = SubResource("SubResource_BoxShape3D_ground")
+
+[node name="EnvShared" parent="SharedProps" instance=ExtResource("4")]
+
+[node name="Player" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 4.0)

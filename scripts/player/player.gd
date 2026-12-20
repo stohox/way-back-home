@@ -13,6 +13,7 @@ extends CharacterBody3D
 @export var walk_speed: float = 2.85
 @export var sprint_speed: float = 4.55
 @export var crouch_speed: float = 1.55
+@export var jump_velocity: float = 4.55
 
 ## 平滑加减速（m/s²）
 @export var ground_accel: float = 11.0
@@ -64,11 +65,20 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 ## 输入锁定（穿越过渡 / 旁白播放 / 拍照瞬间锁定）
 var input_locked: bool = false
 
+## 战斗模式扩展钩子（仅在独立战斗模式启用，默认 false 不影响探索模式与现有 3C 测试）
+var combat_mode_active: bool = false
+var external_cam_shake: Vector3 = Vector3.ZERO
+var external_velocity_override: Vector3 = Vector3.ZERO
+var has_external_velocity: bool = false
+var combat_move_speed_scale: float = 1.0
+
 ## 当前可交互目标（MemoryObject 或 SceneExit）
 var pending_object: Node = null
 
 ## 镜头与动作状态（可供外部/自动化测试读取）
 var is_third_person: bool = false
+var is_inspect_camera: bool = false
+var is_photo_mode: bool = false
 var is_crouching: bool = false
 var is_sprinting: bool = false
 var is_focus_zooming: bool = false
@@ -91,6 +101,12 @@ var _prev_anim_phase: float = 0.0
 var _fallback_step_dist: float = 0.0
 var _bob_offset: Vector3 = Vector3.ZERO
 var _visual_step_offset_y: float = 0.0
+var _coyote_timer: float = 0.0
+var _jump_key_held: bool = false
+var _orbit_yaw: float = 0.0
+var _orbit_pitch: float = deg_to_rad(-8.0)
+var _orbit_distance: float = 2.15
+var _is_orbit_dragging: bool = false
 
 ## 节点引用
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
@@ -257,27 +273,70 @@ func _input(event: InputEvent) -> void:
 	if input_locked:
 		return
 
+	# 拍照模式下的环绕拖拽与滚轮缩放
+	if is_photo_mode:
+		if event is InputEventMouseButton:
+			var mb := event as InputEventMouseButton
+			if mb.button_index == MOUSE_BUTTON_LEFT:
+				_is_orbit_dragging = mb.pressed
+			elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+				exit_photo_mode()
+				get_viewport().set_input_as_handled()
+			elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+				_orbit_distance = clampf(_orbit_distance - 0.18, 0.9, 4.0)
+			elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+				_orbit_distance = clampf(_orbit_distance + 0.18, 0.9, 4.0)
+		elif event is InputEventMouseMotion and _is_orbit_dragging:
+			var mm := event as InputEventMouseMotion
+			_orbit_yaw -= mm.relative.x * 0.0065
+			_orbit_pitch = clampf(_orbit_pitch - mm.relative.y * 0.0055, deg_to_rad(-45.0), deg_to_rad(35.0))
+		return
+
 	# 桌面端鼠标视角
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var zoom_scale := clampf(camera.fov / base_fov, 0.35, 1.0)
-		var sens := mouse_sensitivity * zoom_scale
-		rotate_y(-event.relative.x * sens)
-		head.rotate_x(-event.relative.y * sens)
-		if is_third_person:
-			head.rotation.x = clampf(head.rotation.x, look_limit_3p_down, look_limit_3p_up)
+		if is_inspect_camera:
+			_orbit_yaw -= event.relative.x * mouse_sensitivity * 1.4
+			_orbit_pitch = clampf(_orbit_pitch - event.relative.y * mouse_sensitivity * 1.2, deg_to_rad(-45.0), deg_to_rad(35.0))
 		else:
-			head.rotation.x = clampf(head.rotation.x, -look_limit_1p, look_limit_1p)
+			var zoom_scale := clampf(camera.fov / base_fov, 0.35, 1.0)
+			var sens := mouse_sensitivity * zoom_scale
+			rotate_y(-event.relative.x * sens)
+			head.rotate_x(-event.relative.y * sens)
+			if is_third_person:
+				head.rotation.x = clampf(head.rotation.x, look_limit_3p_down, look_limit_3p_up)
+			else:
+				head.rotation.x = clampf(head.rotation.x, -look_limit_1p, look_limit_1p)
+
+	if is_inspect_camera and event is InputEventMouseButton and event.pressed:
+		var mb_ins := event as InputEventMouseButton
+		if mb_ins.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_orbit_distance = clampf(_orbit_distance - 0.18, 0.9, 4.0)
+		elif mb_ins.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_orbit_distance = clampf(_orbit_distance + 0.18, 0.9, 4.0)
 
 	# 切窗口后点击画面重新捕获鼠标
 	if event is InputEventMouseButton and event.pressed and not get_tree().paused and not OS.has_feature("android"):
 		var hud := _get_hud()
-		var journal_open: bool = hud != null and hud.has_method("is_journal_open") and hud.call("is_journal_open")
-		if not journal_open and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		var ui_open: bool = (hud != null and hud.has_method("is_any_overlay_open") and hud.call("is_any_overlay_open")) or (hud != null and hud.has_method("is_journal_open") and hud.call("is_journal_open"))
+		if not ui_open and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if input_locked or _is_taking_photo:
+		return
+
+	if is_photo_mode:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.physical_keycode == KEY_P or event.physical_keycode == KEY_SPACE or event.physical_keycode == KEY_ENTER:
+				await take_photo()
+				exit_photo_mode()
+				get_viewport().set_input_as_handled()
+				return
+			elif event.physical_keycode == KEY_ESCAPE:
+				exit_photo_mode()
+				get_viewport().set_input_as_handled()
+				return
 		return
 
 	# V 键平滑切换 1P ↔ 3P（兼容中文输入法 physical_keycode）
@@ -286,9 +345,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	# P 键拍照留念
+	# O 键切换主角全身环绕观察视角
+	if event.is_action_pressed("inspect_camera") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_O):
+		toggle_inspect_camera()
+		get_viewport().set_input_as_handled()
+		return
+
+	# P 键进入拍照观察模式（再次按 P 拍照留念）
 	if event.is_action_pressed("photo_mode") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_P):
-		take_photo()
+		enter_photo_mode()
 		get_viewport().set_input_as_handled()
 		return
 
@@ -310,6 +375,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func toggle_camera_mode() -> void:
+	if is_inspect_camera:
+		set_inspect_camera(false)
 	set_third_person(not is_third_person)
 	var hud := _get_hud()
 	if hud != null and hud.has_method("show_toast"):
@@ -323,6 +390,53 @@ func set_third_person(enabled: bool) -> void:
 	_update_head_visibility_mode()
 
 
+func toggle_inspect_camera() -> void:
+	set_inspect_camera(not is_inspect_camera)
+	var hud := _get_hud()
+	if hud != null and hud.has_method("show_toast"):
+		hud.call("show_toast", "已开启主角全身观察视角（移动鼠标环绕 · 滚轮缩放 · 按 O 退出）" if is_inspect_camera else "已退出全身观察视角", 2.2)
+
+
+func set_inspect_camera(enabled: bool) -> void:
+	is_inspect_camera = enabled
+	if enabled:
+		_orbit_yaw = 0.0
+		_orbit_pitch = deg_to_rad(-8.0)
+		_orbit_distance = 2.15
+	_update_head_visibility_mode()
+
+
+func enter_photo_mode() -> void:
+	if is_photo_mode:
+		return
+	is_photo_mode = true
+	_is_orbit_dragging = false
+	_orbit_yaw = 0.28
+	_orbit_pitch = deg_to_rad(-8.0)
+	_orbit_distance = 2.15
+	if not OS.has_feature("android"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var hud := _get_hud()
+	if hud != null and hud.has_method("set_photo_mode_ui"):
+		hud.call("set_photo_mode_ui", true)
+	_update_head_visibility_mode()
+
+
+func exit_photo_mode() -> void:
+	if not is_photo_mode:
+		return
+	is_photo_mode = false
+	_is_orbit_dragging = false
+	var hud := _get_hud()
+	if hud != null and hud.has_method("set_photo_mode_ui"):
+		hud.call("set_photo_mode_ui", false)
+	if not OS.has_feature("android") and not get_tree().paused:
+		var ui_open: bool = hud != null and hud.has_method("is_any_overlay_open") and hud.call("is_any_overlay_open")
+		if not ui_open:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_update_head_visibility_mode()
+
+
 func _physics_process(delta: float) -> void:
 	if input_locked:
 		velocity.x = move_toward(velocity.x, 0.0, ground_decel * delta)
@@ -333,9 +447,28 @@ func _physics_process(delta: float) -> void:
 		_update_animation_and_footsteps(delta, 0.0)
 		return
 
-	# 重力
-	if not is_on_floor():
+	if is_photo_mode:
+		velocity.x = move_toward(velocity.x, 0.0, ground_decel * delta)
+		velocity.z = move_toward(velocity.z, 0.0, ground_decel * delta)
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		move_and_slide()
+		_update_animation_and_footsteps(delta, 0.0)
+		return
+
+	# 重力与土狼时间（Coyote Time）
+	if is_on_floor():
+		_coyote_timer = 0.10
+	else:
+		_coyote_timer = maxf(0.0, _coyote_timer - delta)
 		velocity.y -= gravity * delta
+
+	# 空格跳跃（支持 InputMap "jump" 及物理 KEY_SPACE 兼容中文输入法；战斗模式下空格交由 CombatComponent 执行闪避）
+	var space_now := Input.is_key_pressed(KEY_SPACE)
+	var wants_jump := Input.is_action_just_pressed("jump") or (space_now and not _jump_key_held)
+	_jump_key_held = space_now
+	if wants_jump and _coyote_timer > 0.0 and not _is_interacting and not combat_mode_active:
+		try_jump()
 
 	# Ctrl 按住下蹲支持（兼容 C 键切换）
 	if Input.is_key_pressed(KEY_CTRL):
@@ -362,8 +495,12 @@ func _physics_process(delta: float) -> void:
 		target_speed = sprint_speed
 	elif is_focus_zooming:
 		target_speed = walk_speed * 0.65
+	target_speed *= combat_move_speed_scale
 
-	if direction != Vector3.ZERO and not _is_interacting:
+	if has_external_velocity:
+		velocity.x = external_velocity_override.x
+		velocity.z = external_velocity_override.z
+	elif direction != Vector3.ZERO and not _is_interacting:
 		velocity.x = move_toward(velocity.x, direction.x * target_speed, ground_accel * delta)
 		velocity.z = move_toward(velocity.z, direction.z * target_speed, ground_accel * delta)
 	else:
@@ -425,6 +562,18 @@ func _apply_step_up_assist(delta: float) -> void:
 							global_position.y += lift
 
 
+func try_jump() -> bool:
+	if is_crouching:
+		if not _can_stand_up():
+			return false
+		is_crouching = false
+	velocity.y = jump_velocity
+	_coyote_timer = 0.0
+	var step_sfx := "step_dirt" if EraController.current_era == "2008" else "step_concrete"
+	AudioBus.play_sfx(step_sfx, -11.0, 1.18)
+	return true
+
+
 func _can_stand_up() -> bool:
 	if ceiling_check == null:
 		return true
@@ -453,25 +602,45 @@ func _update_posture_height(delta: float) -> void:
 
 
 func _update_camera_rig(delta: float) -> void:
-	var target_blend := 1.0 if is_third_person else 0.0
+	var orbit_active := is_inspect_camera or is_photo_mode
+	var target_blend := 1.0 if (is_third_person or orbit_active) else 0.0
 	_cam_blend = move_toward(_cam_blend, target_blend, delta * 4.5)
 	var smooth_t := _cam_blend * _cam_blend * (3.0 - 2.0 * _cam_blend)
 
-	# 头部位置 = 眼高 + 过坎视觉平滑 + 1P 步态微晃 + 1P 低头时水平微前移（在 Player 水平坐标系下前移，绝不随俯仰钻入胸口）
-	var bob := _bob_offset * (1.0 - smooth_t)
-	var look_down_t := clampf(-head.rotation.x / deg_to_rad(70.0), 0.0, 1.0)
-	var fp_horiz_z := lerpf(-0.10, -0.22, look_down_t) * (1.0 - smooth_t)
-	head.position = Vector3(bob.x, _current_eye_y + _visual_step_offset_y + bob.y, bob.z + fp_horiz_z)
+	if orbit_active:
+		var target_head_pos := Vector3(0.0, _current_eye_y * 0.65 + _visual_step_offset_y, 0.0)
+		head.position = head.position.lerp(target_head_pos, minf(1.0, delta * 10.0))
+		head.rotation.x = lerpf(head.rotation.x, 0.0, minf(1.0, delta * 10.0))
+		if spring_arm != null:
+			spring_arm.spring_length = lerpf(spring_arm.spring_length, _orbit_distance, minf(1.0, delta * 10.0))
+			spring_arm.position = spring_arm.position.lerp(Vector3.ZERO, minf(1.0, delta * 10.0))
+			var target_rot := Vector3(_orbit_pitch, _orbit_yaw + PI, 0.0)
+			spring_arm.rotation = Vector3(
+				lerp_angle(spring_arm.rotation.x, target_rot.x, minf(1.0, delta * 12.0)),
+				lerp_angle(spring_arm.rotation.y, target_rot.y, minf(1.0, delta * 12.0)),
+				0.0
+			)
+	else:
+		# 头部位置 = 眼高 + 过坎视觉平滑 + 1P 步态微晃 + 1P 低头时水平微前移（在 Player 水平坐标系下前移，绝不随俯仰钻入胸口）
+		var bob := _bob_offset * (1.0 - smooth_t)
+		var look_down_t := clampf(-head.rotation.x / deg_to_rad(70.0), 0.0, 1.0)
+		var fp_horiz_z := lerpf(-0.10, -0.22, look_down_t) * (1.0 - smooth_t)
+		head.position = Vector3(bob.x, _current_eye_y + _visual_step_offset_y + bob.y, bob.z + fp_horiz_z) + external_cam_shake
 
-	if spring_arm != null:
-		spring_arm.spring_length = lerpf(0.0, third_person_arm_length, smooth_t)
-		spring_arm.position = Vector3.ZERO.lerp(third_person_shoulder_offset, smooth_t)
+		if spring_arm != null:
+			spring_arm.spring_length = lerpf(0.0, third_person_arm_length, smooth_t)
+			spring_arm.position = Vector3.ZERO.lerp(third_person_shoulder_offset, smooth_t)
+			spring_arm.rotation = Vector3(
+				lerp_angle(spring_arm.rotation.x, 0.0, minf(1.0, delta * 12.0)),
+				lerp_angle(spring_arm.rotation.y, 0.0, minf(1.0, delta * 12.0)),
+				0.0
+			)
 
 	# FOV 平滑过渡（右键凝视缩放 + 轻跑微增）
 	var target_fov := base_fov
-	if is_focus_zooming:
+	if is_focus_zooming and not orbit_active:
 		target_fov = focus_zoom_fov
-	elif is_sprinting:
+	elif is_sprinting and not orbit_active:
 		target_fov = base_fov + sprint_fov_bonus
 	if camera != null:
 		camera.fov = lerpf(camera.fov, target_fov, minf(1.0, delta * 9.0))
@@ -481,8 +650,9 @@ func _update_camera_rig(delta: float) -> void:
 
 ## 1P 下头部设为 SHADOWS_ONLY（低头见身+完整地面阴影）；3P 近墙回缩 <0.52m 自动隐藏头部防穿颅
 func _update_head_visibility_mode() -> void:
-	var show_head := _cam_blend > 0.25
-	if show_head and spring_arm != null and spring_arm.get_hit_length() < 0.52:
+	var orbit_active := is_inspect_camera or is_photo_mode
+	var show_head := _cam_blend > 0.25 or orbit_active
+	if show_head and not orbit_active and spring_arm != null and spring_arm.get_hit_length() < 0.52:
 		show_head = false
 	var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if show_head else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	var rig: Dictionary = _rigs.get(_current_era, {})

@@ -26,10 +26,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			_settings_instance.call("close_menu")
 			get_viewport().set_input_as_handled()
 			return
-		# 若记忆手账打开中，交由 HUD 优先关闭
+		# 若记忆手账或背包打开中，交由 HUD 优先关闭
 		var scene := get_tree().current_scene
 		if scene != null and scene.has_node("HUD"):
 			var hud := scene.get_node("HUD")
+			if hud.has_method("is_backpack_open") and hud.call("is_backpack_open"):
+				hud.call("close_backpack")
+				get_viewport().set_input_as_handled()
+				return
 			if hud.has_method("is_journal_open") and hud.call("is_journal_open"):
 				hud.call("close_journal")
 				get_viewport().set_input_as_handled()
@@ -44,12 +48,23 @@ func _unhandled_input(event: InputEvent) -> void:
 func pause_game() -> void:
 	_is_paused = true
 	get_tree().paused = true
-	var loc: String = SCENE_NAMES.get(GameState.current_scene_id, GameState.current_scene_id)
-	status_label.text = "%s · %s · 记忆 %d/%d" % [
-		loc, EraController.current_era,
-		GameState.triggered_objects.size(), GameState.ALL_OBJECTS.size()
-	]
+	if GameState.is_combat_session:
+		status_label.text = "独立生存战斗模式 · 田六村（不影响归乡探索存档）"
+	else:
+		var loc: String = SCENE_NAMES.get(GameState.current_scene_id, GameState.current_scene_id)
+		status_label.text = "%s · %s · 记忆 %d/%d · 背包 %d/%d" % [
+			loc, EraController.current_era,
+			GameState.triggered_objects.size(), GameState.ALL_OBJECTS.size(),
+			GameState.get_backpack_count(), GameState.ALL_OBJECTS.size()
+		]
 	root_control.visible = true
+	var preview := get_node_or_null("Root/PreviewPanel/Margin/VBox/CharacterPreview")
+	if preview != null:
+		if preview.has_method("load_model"):
+			var era_model := "res://assets/models/characters/protagonist_custom_2026.glb" if EraController.current_era == "2026" else "res://assets/models/characters/protagonist_custom_2008.glb"
+			preview.call("load_model", era_model)
+		if preview.has_method("reset_view"):
+			preview.call("reset_view")
 	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameLogger.info("游戏暂停")
@@ -66,6 +81,15 @@ func resume_game() -> void:
 
 func _on_resume_pressed() -> void:
 	resume_game()
+
+
+func _on_backpack_pressed() -> void:
+	resume_game()
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_node("HUD"):
+		var hud := scene.get_node("HUD")
+		if hud.has_method("open_backpack"):
+			hud.call("open_backpack")
 
 
 func _on_settings_pressed() -> void:
@@ -88,7 +112,10 @@ func _on_settings_closed() -> void:
 
 
 func _on_save_quit_pressed() -> void:
-	GameState.save_game()
+	if not GameState.is_combat_session:
+		GameState.save_game()
+	else:
+		GameState.is_combat_session = false
 	_is_paused = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/ui/start_menu.tscn")

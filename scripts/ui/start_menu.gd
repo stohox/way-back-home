@@ -68,6 +68,12 @@ func _on_continue_pressed() -> void:
 		GameLogger.error("读档失败")
 
 
+func _on_combat_mode_pressed() -> void:
+	GameLogger.info("进入独立生存战斗模式（田六村，零存档污染）")
+	GameState.is_combat_session = true
+	get_tree().change_scene_to_file("res://scenes/combat/tianliu_combat.tscn")
+
+
 func _on_new_game_pressed() -> void:
 	if GameState.check_save_status() > 0:
 		_show_confirm_dialog()

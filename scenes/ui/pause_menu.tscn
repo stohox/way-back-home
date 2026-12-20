@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/default_theme.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/character_preview_3d.gd" id="3"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 layer = 20
@@ -33,10 +34,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -175.0
-offset_right = 180.0
-offset_bottom = 175.0
+offset_left = -380.0
+offset_top = -215.0
+offset_right = -20.0
+offset_bottom = 215.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -69,6 +70,11 @@ layout_mode = 2
 custom_minimum_size = Vector2(260, 42)
 text = "继续探索"
 
+[node name="BackpackButton" type="Button" parent="Root/Panel/Margin/VBoxContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(260, 42)
+text = "主角背包 (B)"
+
 [node name="SettingsButton" type="Button" parent="Root/Panel/Margin/VBoxContainer"]
 layout_mode = 2
 custom_minimum_size = Vector2(260, 42)
@@ -80,5 +86,49 @@ custom_minimum_size = Vector2(260, 42)
 text = "保存并返回主菜单"
 
 [connection signal="pressed" from="Root/Panel/Margin/VBoxContainer/ResumeButton" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="Root/Panel/Margin/VBoxContainer/BackpackButton" to="." method="_on_backpack_pressed"]
 [connection signal="pressed" from="Root/Panel/Margin/VBoxContainer/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="Root/Panel/Margin/VBoxContainer/SaveQuitButton" to="." method="_on_save_quit_pressed"]
+
+[node name="PreviewPanel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 10.0
+offset_top = -215.0
+offset_right = 390.0
+offset_bottom = 215.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Root/PreviewPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Root/PreviewPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PreviewTitle" type="Label" parent="Root/PreviewPanel/Margin/VBox"]
+layout_mode = 2
+text = "主角造型预览"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+
+[node name="CharacterPreview" type="SubViewportContainer" parent="Root/PreviewPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("3")
+
+[node name="PreviewHint" type="Label" parent="Root/PreviewPanel/Margin/VBox"]
+layout_mode = 2
+text = "左键拖拽 360° 旋转 · 滚轮缩放"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.80, 0.78, 0.72, 0.9)

@@ -138,4 +138,27 @@ func test_reset_to_initial() -> void:
 	assert_eq(GameState.current_scene_id, "tianliu_village", "重置后场景应为田六村")
 	assert_eq(GameState.current_era, "2008", "重置后时点应为 2008")
 	assert_eq(GameState.triggered_objects.size(), 0, "重置后触发物件应为 0")
+	assert_eq(GameState.get_backpack_count(), 0, "重置后背包应为 0")
 	assert_false(GameState.ending_triggered, "重置后结局不应触发")
+
+
+## 测试背包收集与存档持久化
+func test_backpack_collection_and_persistence() -> void:
+	_delete_save_file()
+	GameState.reset_to_initial()
+
+	assert_true(GameState.collect_item("old_camera", "2008"), "首次收集旧相机应返回 true")
+	assert_false(GameState.collect_item("old_camera", "2008"), "重复收集应幂等返回 false")
+	assert_true(GameState.has_backpack_item("old_camera"), "背包应包含 old_camera")
+	assert_eq(GameState.get_backpack_count(), 1, "背包数量应为 1")
+
+	GameState.mark_object_triggered("abacus")
+	assert_true(GameState.has_backpack_item("abacus"), "触发记忆物件应自动收入背包")
+	assert_eq(GameState.get_backpack_count(), 2, "背包数量应为 2")
+
+	GameState.reset_to_initial()
+	assert_eq(GameState.get_backpack_count(), 0, "重置后内存背包应清空")
+	assert_true(GameState.load_game(), "应成功读取背包存档")
+	assert_eq(GameState.get_backpack_count(), 2, "读档后应恢复 2 件背包物品")
+	assert_true(GameState.has_backpack_item("old_camera"), "读档后应包含 old_camera")
+	assert_true(GameState.has_backpack_item("abacus"), "读档后应包含 abacus")
