@@ -67,10 +67,8 @@
 
 ### 移动端（Android）
 
-- 左下虚拟摇杆：移动
-- 右半屏拖动：视角控制
-- 屏幕中央按钮：交互
-- 右上角按钮：暂停
+- **探索模式**：左下虚拟摇杆移动（全推自动轻跑）、右半屏滑动控制视角、右侧动态「交互」按钮、凝视（切换）、下蹲、`1P/3P` 切换，右上角「手账 / 背包 / 拍照 / 时空 / 暂停」快捷按钮。
+- **生存战斗模式（田六村）**：左下虚拟摇杆移动、右半屏滑动瞄准、右下「攻击 / 瞄准 / 闪避 / 时空闪切」拇指按键簇，右上角「换弹 / 切武器 / `1P/3P` / 暂停」快捷按钮。
 
 ---
 
@@ -114,8 +112,11 @@ godot --path . --rendering-driver d3d12
 # 运行全套 GUT 单元测试与集成测试
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
 
-# （可选）重新生成双年代风格化主角 GLB
-blender -b --factory-startup --python tools/blender_scripts/build_protagonists.py
+# 导出 Windows 64-bit 发布包
+godot --headless --path . --export-release "Windows Desktop" "builds/way-back-home-v1.1.0-win64/way-back-home.exe"
+
+# 导出 Android APK（arm64-v8a）
+godot --headless --path . --export-release "Android" "builds/way-back-home-v1.1.0-android/way-back-home-v1.1.0.apk"
 ```
 
 ---

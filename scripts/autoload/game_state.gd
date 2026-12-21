@@ -11,6 +11,8 @@ var travel_count: int = 0
 var ending_triggered: bool = false
 var intro_played: bool = false
 var retro_filter_enabled: bool = true
+## 默认视角偏好（true = 第三人称越肩视角，false = 第一人称见身视角），跨场景与重启保持不变
+var prefer_third_person: bool = true
 ## 独立战斗模式会话隔离标记：为 true 时严禁读写原版探索存档或触发归乡结局
 var is_combat_session: bool = false
 
@@ -268,10 +270,19 @@ func load_user_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
 		retro_filter_enabled = bool(cfg.get_value("visual", "retro_filter_enabled", true))
+		prefer_third_person = bool(cfg.get_value("camera", "prefer_third_person", true))
 		_apply_bus_vol("Master", float(cfg.get_value("audio", "volume_master", 0.0)))
 		_apply_bus_vol("Narration", float(cfg.get_value("audio", "volume_narration", 0.0)))
 		_apply_bus_vol("Ambience", float(cfg.get_value("audio", "volume_ambience", -4.0)))
 		_apply_bus_vol("Music", float(cfg.get_value("audio", "volume_music", -6.0)))
+
+
+func set_prefer_third_person(enabled: bool) -> void:
+	prefer_third_person = enabled
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("camera", "prefer_third_person", enabled)
+	cfg.save(SETTINGS_PATH)
 
 
 func save_user_settings(vol_master: float, vol_narration: float, vol_ambience: float, vol_music: float, retro_enabled: bool) -> void:
@@ -281,11 +292,13 @@ func save_user_settings(vol_master: float, vol_narration: float, vol_ambience: f
 	_apply_bus_vol("Ambience", vol_ambience)
 	_apply_bus_vol("Music", vol_music)
 	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
 	cfg.set_value("audio", "volume_master", vol_master)
 	cfg.set_value("audio", "volume_narration", vol_narration)
 	cfg.set_value("audio", "volume_ambience", vol_ambience)
 	cfg.set_value("audio", "volume_music", vol_music)
 	cfg.set_value("visual", "retro_filter_enabled", retro_enabled)
+	cfg.set_value("camera", "prefer_third_person", prefer_third_person)
 	cfg.save(SETTINGS_PATH)
 	settings_changed.emit()
 

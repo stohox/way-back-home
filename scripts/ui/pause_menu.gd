@@ -3,6 +3,7 @@ extends CanvasLayer
 
 var _is_paused: bool = false
 var _settings_instance: Node = null
+var _touch_layout_btn: Button = null
 
 @onready var root_control: Control = $Root
 @onready var status_label: Label = $Root/Panel/Margin/VBoxContainer/StatusLabel
@@ -17,6 +18,7 @@ const SCENE_NAMES := {
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	root_control.visible = false
+	_ensure_touch_layout_button()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -107,6 +109,37 @@ func _on_settings_pressed() -> void:
 
 func _on_settings_closed() -> void:
 	_settings_instance = null
+	if _is_paused:
+		root_control.visible = true
+
+
+func _ensure_touch_layout_button() -> void:
+	if not OS.has_feature("android"):
+		return
+	var vbox := get_node_or_null("Root/Panel/Margin/VBoxContainer") as VBoxContainer
+	if vbox == null or _touch_layout_btn != null:
+		return
+	_touch_layout_btn = Button.new()
+	_touch_layout_btn.name = "TouchLayoutButton"
+	_touch_layout_btn.custom_minimum_size = Vector2(260, 42)
+	_touch_layout_btn.text = "自定义触控布局"
+	_touch_layout_btn.pressed.connect(_on_touch_layout_pressed)
+	vbox.add_child(_touch_layout_btn)
+	var sq_idx := vbox.get_node("SaveQuitButton").get_index()
+	vbox.move_child(_touch_layout_btn, sq_idx)
+
+
+func _on_touch_layout_pressed() -> void:
+	var mc := get_tree().get_first_node_in_group("mobile_controls")
+	if mc == null or not mc.has_method("enter_layout_editor"):
+		return
+	root_control.visible = false
+	if not mc.is_connected("layout_editor_closed", _on_touch_layout_closed):
+		mc.connect("layout_editor_closed", _on_touch_layout_closed)
+	mc.call("enter_layout_editor")
+
+
+func _on_touch_layout_closed() -> void:
 	if _is_paused:
 		root_control.visible = true
 

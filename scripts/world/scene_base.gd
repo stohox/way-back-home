@@ -86,6 +86,13 @@ func _mount_shared_ui() -> void:
 		var dk_packed := load("res://scenes/ui/debug_keys.tscn") as PackedScene
 		if dk_packed != null:
 			add_child(dk_packed.instantiate())
+	if get_node_or_null("MobileControls") == null:
+		var mc_packed := load("res://scenes/ui/mobile_controls.tscn") as PackedScene
+		if mc_packed != null:
+			var mc := mc_packed.instantiate()
+			add_child(mc)
+			if mc.has_method("set_combat_mode"):
+				mc.call("set_combat_mode", false)
 
 
 func _sync_post_process_visibility() -> void:

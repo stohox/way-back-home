@@ -13,6 +13,7 @@ func before_each() -> void:
 	EraController.is_transitioning = false
 	EraController.current_era = "2008"
 	NarrationSystem.is_playing = false
+	GameState.prefer_third_person = true
 	_player = PLAYER_SCENE.instantiate() as CharacterBody3D
 	add_child(_player)
 	await get_tree().process_frame
@@ -56,11 +57,20 @@ func test_animation_trees_built_for_both_eras() -> void:
 
 
 func test_camera_mode_toggle_and_head_shadow_mode() -> void:
-	assert_false(_player.is_third_person, "默认应为第一人称见身视角")
-	_player.set_third_person(true)
-	assert_true(_player.is_third_person, "应支持切换至第三人称")
+	assert_true(_player.is_third_person, "默认应为第三人称越肩视角")
 	_player.set_third_person(false)
-	assert_false(_player.is_third_person, "应支持切回第一人称")
+	assert_false(_player.is_third_person, "应支持切换至第一人称")
+	assert_false(GameState.prefer_third_person, "切换视角应同步记录到 GameState")
+
+	# 模拟切换场景重新实例化玩家，视角应保持上次选择（1P）
+	var player2 := PLAYER_SCENE.instantiate() as CharacterBody3D
+	add_child_autofree(player2)
+	await get_tree().process_frame
+	assert_false(player2.is_third_person, "切换场景后应保持用户上次选择的 1P 视角")
+
+	player2.set_third_person(true)
+	assert_true(player2.is_third_person, "应支持切回第三人称")
+	assert_true(GameState.prefer_third_person, "切回 3P 应同步记录到 GameState")
 
 
 func test_step_phase_crossing_helper() -> void:

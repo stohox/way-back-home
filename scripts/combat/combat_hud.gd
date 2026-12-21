@@ -182,13 +182,14 @@ func _build_ui() -> void:
 	_callout_label.visible = false
 	_root.add_child(_callout_label)
 
-	# 左下：生命条 + 按键提示
+	# 左下：生命条 + 按键提示（Android 下上移并精简，避开虚拟摇杆）
+	var is_mobile := OS.has_feature("android")
 	var left_box := VBoxContainer.new()
-	left_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	left_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT if not is_mobile else Control.PRESET_TOP_LEFT)
 	left_box.offset_left = 28
-	left_box.offset_top = -128
+	left_box.offset_top = 20 if is_mobile else -128
 	left_box.offset_right = 420
-	left_box.offset_bottom = -22
+	left_box.offset_bottom = 110 if is_mobile else -22
 	left_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(left_box)
 
@@ -202,16 +203,17 @@ func _build_ui() -> void:
 	_hp_bar.show_percentage = false
 	left_box.add_child(_hp_bar)
 
-	var hint := _make_label("左键 攻击 | 右键 聚焦瞄准 | 1/2 切武器 | R 换弹 | Space/F 闪避推开 | Q 2008时空闪切 | V 1P/3P", 13, Color(0.86, 0.88, 0.84, 0.88))
+	var hint_text := "左摇杆移动 | 右屏滑动瞄准 | 右侧按键攻击/闪避/时空闪切" if is_mobile else "左键 攻击 | 右键 聚焦瞄准 | 1/2 切武器 | R 换弹 | Space/F 闪避推开 | Q 2008时空闪切 | V 1P/3P"
+	var hint := _make_label(hint_text, 13, Color(0.86, 0.88, 0.84, 0.88))
 	left_box.add_child(hint)
 
-	# 右下：武器、弹药与双技能冷却
+	# 右下：武器、弹药与双技能冷却（Android 下移至右上暂停键下方，避开触控按钮区）
 	var right_box := VBoxContainer.new()
-	right_box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	right_box.set_anchors_preset(Control.PRESET_TOP_RIGHT if is_mobile else Control.PRESET_BOTTOM_RIGHT)
 	right_box.offset_left = -350
-	right_box.offset_top = -150
+	right_box.offset_top = 88 if is_mobile else -150
 	right_box.offset_right = -28
-	right_box.offset_bottom = -22
+	right_box.offset_bottom = 220 if is_mobile else -22
 	right_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(right_box)
 
@@ -337,21 +339,23 @@ func _on_hit_confirmed(zone: DamageEvent.HitZone, final_dmg: float, broke_poise:
 
 
 func _on_skill_state_changed(evade_r: float, chrono_r: float, chrono_active_r: float) -> void:
+	var p_tag := "" if OS.has_feature("android") else "[Space/F] "
+	var q_tag := "" if OS.has_feature("android") else "[Q] "
 	if evade_r <= 0.001:
-		_evade_label.text = "[Space/F] 紧急闪避推开 · 就绪"
+		_evade_label.text = "%s紧急闪避推开 · 就绪" % p_tag
 		_evade_label.add_theme_color_override("font_color", Color(0.60, 0.96, 0.82))
 	else:
-		_evade_label.text = "[Space/F] 闪避冷却 %.1fs" % (_combat_comp.evade_cd_timer if _combat_comp != null else 0.0)
+		_evade_label.text = "%s闪避冷却 %.1fs" % [p_tag, _combat_comp.evade_cd_timer if _combat_comp != null else 0.0]
 		_evade_label.add_theme_color_override("font_color", Color(0.70, 0.72, 0.70))
 
 	if chrono_active_r > 0.001:
-		_chrono_label.text = "[Q] 2008 异位面激活中 %.1fs" % (_combat_comp.chrono_active_timer if _combat_comp != null else 0.0)
+		_chrono_label.text = "%s2008 异位面激活中 %.1fs" % [q_tag, _combat_comp.chrono_active_timer if _combat_comp != null else 0.0]
 		_chrono_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.40))
 	elif chrono_r <= 0.001:
-		_chrono_label.text = "[Q] 2008 时空闪切 · 就绪"
+		_chrono_label.text = "%s2008 时空闪切 · 就绪" % q_tag
 		_chrono_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.55))
 	else:
-		_chrono_label.text = "[Q] 时空闪切冷却 %.1fs" % (_combat_comp.chrono_cd_timer if _combat_comp != null else 0.0)
+		_chrono_label.text = "%s时空闪切冷却 %.1fs" % [q_tag, _combat_comp.chrono_cd_timer if _combat_comp != null else 0.0]
 		_chrono_label.add_theme_color_override("font_color", Color(0.70, 0.72, 0.70))
 
 

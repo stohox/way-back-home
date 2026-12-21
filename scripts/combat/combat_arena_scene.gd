@@ -45,6 +45,13 @@ func _ready() -> void:
 		var pm := load("res://scenes/ui/pause_menu.tscn") as PackedScene
 		if pm != null:
 			add_child(pm.instantiate())
+	if get_node_or_null("MobileControls") == null:
+		var mc_packed := load("res://scenes/ui/mobile_controls.tscn") as PackedScene
+		if mc_packed != null:
+			var mc := mc_packed.instantiate()
+			add_child(mc)
+			if mc.has_method("set_combat_mode"):
+				mc.call("set_combat_mode", true)
 
 	# 1. 构建双年代运行时 NavMesh（实验 A 验证方案：~44ms 总耗时，零精度警告）
 	nav_builder = DualEraNavBuilder.new()

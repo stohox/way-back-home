@@ -65,8 +65,20 @@ func _ready() -> void:
 	GameState.state_changed.connect(_refresh_memory_badge)
 	GameState.backpack_updated.connect(_refresh_backpack_ui)
 
-	# 7 秒后温和淡出左下角操作指引
-	_fade_controls_hint()
+	if OS.has_feature("android"):
+		# Android 上将记忆计数移至左上角年代下方，彻底避开右上角触控快捷栏；并隐藏桌面键鼠提示
+		if memory_badge != null:
+			memory_badge.set_anchors_preset(Control.PRESET_TOP_LEFT)
+			memory_badge.offset_left = 26.0
+			memory_badge.offset_top = 60.0
+			memory_badge.offset_right = 380.0
+			memory_badge.offset_bottom = 90.0
+			memory_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if controls_hint != null:
+			controls_hint.visible = false
+	else:
+		# 7 秒后温和淡出左下角操作指引
+		_fade_controls_hint()
 	_create_toast_and_flash()
 	_create_photo_mode_bar()
 	_create_backpack_overlay()
@@ -173,7 +185,10 @@ func _refresh_memory_badge() -> void:
 	var cnt := GameState.triggered_objects.size()
 	var tot := GameState.ALL_OBJECTS.size()
 	var bp_cnt := GameState.get_backpack_count()
-	memory_badge.text = "记忆 %d/%d · 背包 %d/%d  [B 背包] [Tab 手账]" % [cnt, tot, bp_cnt, tot]
+	if OS.has_feature("android"):
+		memory_badge.text = "记忆 %d/%d · 背包 %d/%d" % [cnt, tot, bp_cnt, tot]
+	else:
+		memory_badge.text = "记忆 %d/%d · 背包 %d/%d  [B 背包] [Tab 手账]" % [cnt, tot, bp_cnt, tot]
 	if _journal_open:
 		_rebuild_journal_content()
 	if _backpack_open:

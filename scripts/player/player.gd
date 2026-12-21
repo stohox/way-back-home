@@ -67,6 +67,7 @@ var input_locked: bool = false
 
 ## 战斗模式扩展钩子（仅在独立战斗模式启用，默认 false 不影响探索模式与现有 3C 测试）
 var combat_mode_active: bool = false
+var mobile_focus_zoom: bool = false
 var external_cam_shake: Vector3 = Vector3.ZERO
 var external_velocity_override: Vector3 = Vector3.ZERO
 var has_external_velocity: bool = false
@@ -75,8 +76,8 @@ var combat_move_speed_scale: float = 1.0
 ## 当前可交互目标（MemoryObject 或 SceneExit）
 var pending_object: Node = null
 
-## 镜头与动作状态（可供外部/自动化测试读取）
-var is_third_person: bool = false
+## 镜头与动作状态（默认第三人称越肩视角，跨场景保持用户选择）
+var is_third_person: bool = true
 var is_inspect_camera: bool = false
 var is_photo_mode: bool = false
 var is_crouching: bool = false
@@ -89,7 +90,7 @@ var footstep_count: int = 0
 var last_footstep_anim_phase: float = -1.0
 
 ## 内部状态
-var _cam_blend: float = 0.0
+var _cam_blend: float = 1.0
 var _current_era: String = "2008"
 var _current_eye_y: float = 1.24
 var _current_cap_h: float = 1.38
@@ -137,6 +138,14 @@ func _ready() -> void:
 	# 初始化两套主角的 AnimationTree 与头部/身体网格引用
 	_rigs["2008"] = _setup_character_rig(model_2008, "2008")
 	_rigs["2026"] = _setup_character_rig(model_2026, "2026")
+
+	# 从 GameState 同步用户视角偏好（默认 3P，切换场景后视角保持不变）
+	if GameState != null:
+		is_third_person = GameState.prefer_third_person
+	_cam_blend = 1.0 if is_third_person else 0.0
+	if spring_arm != null:
+		spring_arm.spring_length = third_person_arm_length if is_third_person else 0.0
+		spring_arm.position = third_person_shoulder_offset if is_third_person else Vector3.ZERO
 
 	# 按当前年代立即同步体型与模型可见性
 	_apply_era_profile(EraController.current_era, true)
@@ -385,6 +394,8 @@ func toggle_camera_mode() -> void:
 
 func set_third_person(enabled: bool) -> void:
 	is_third_person = enabled
+	if GameState != null and GameState.has_method("set_prefer_third_person"):
+		GameState.set_prefer_third_person(enabled)
 	if is_third_person:
 		head.rotation.x = clampf(head.rotation.x, look_limit_3p_down, look_limit_3p_up)
 	_update_head_visibility_mode()
@@ -477,15 +488,21 @@ func _physics_process(delta: float) -> void:
 		if _can_stand_up():
 			is_crouching = false
 
-	# 右键凝视缩放
-	is_focus_zooming = Input.is_action_pressed("focus_zoom") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	# 右键凝视缩放（支持移动端触控瞄准按钮）
+	is_focus_zooming = Input.is_action_pressed("focus_zoom") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or mobile_focus_zoom
 
-	# 移动输入
+	# 移动输入（合并桌面键鼠与移动端虚拟摇杆）
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var joy_dir := Vector2.ZERO
+	var mc := get_tree().get_first_node_in_group("mobile_controls")
+	if mc != null and mc.visible and mc.has_method("get_joystick_vector"):
+		joy_dir = mc.call("get_joystick_vector")
+		if joy_dir.length() > 0.08:
+			input_dir = joy_dir
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
-	# Shift 轻跑（下蹲或凝视时不轻跑）
-	var wants_sprint := (Input.is_action_pressed("sprint") or Input.is_key_pressed(KEY_SHIFT)) and input_dir.y < -0.1
+	# Shift 轻跑（移动端摇杆前推 >85% 自动轻跑；下蹲或凝视时不轻跑）
+	var wants_sprint := (Input.is_action_pressed("sprint") or Input.is_key_pressed(KEY_SHIFT) or (joy_dir.length() > 0.85 and joy_dir.y < -0.5)) and input_dir.y < -0.1
 	is_sprinting = wants_sprint and not is_crouching and not is_focus_zooming and direction != Vector3.ZERO
 
 	var target_speed := walk_speed
@@ -767,14 +784,19 @@ func _update_interaction_detection() -> void:
 					best_dist = d
 					target = area
 
+	var mc_ui := get_tree().get_first_node_in_group("mobile_controls")
 	if target != null:
 		pending_object = target
 		if hud != null and hud.has_method("show_interaction_prompt"):
 			hud.call("show_interaction_prompt", _get_interaction_prompt(target))
+		if mc_ui != null and mc_ui.has_method("show_interact_button"):
+			mc_ui.call("show_interact_button")
 	else:
 		pending_object = null
 		if hud != null and hud.has_method("hide_interaction_prompt"):
 			hud.call("hide_interaction_prompt")
+		if mc_ui != null and mc_ui.has_method("hide_interact_button"):
+			mc_ui.call("hide_interact_button")
 
 	# 按 E 交互
 	if pending_object != null and not _is_interacting and Input.is_action_just_pressed("interact"):
