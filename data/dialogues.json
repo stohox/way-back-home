@@ -1,0 +1,216 @@
+{
+  "dialogues": {
+    "dlg_alimu_2026": {
+      "npc_id": "npc_uyghur_uncle",
+      "entry_rules": [
+        {"if": {"quest_status": "story_a_cumin:COMPLETED"}, "node": "reunion"},
+        {"if": {"quest_step": "story_a_cumin:3"}, "node": "deliver_keepsake"},
+        {"if": {"quest_status": "story_a_cumin:ACTIVE"}, "node": "active_hint"}
+      ],
+      "start_node": "intro",
+      "nodes": {
+        "intro": {
+          "speaker": "阿力木大叔 · 2026",
+          "text": "小伙子回来啦？你看这新换的无烟烤炉干干净净，可大伙儿都忙着刷手机点外卖，老王当年那股围着炭炉抢串的热闹劲儿，好久没见着咯……我琢磨着过完这阵就回喀什老家了。",
+          "choices": [
+            {
+              "label": "先别急着走，我记得 2008 年那会儿整条街就数您和王叔最火！",
+              "next": "accept_story",
+              "actions": [{"type": "start_quest", "quest_id": "story_a_cumin"}]
+            },
+            {
+              "label": "大叔，先给我来两串羊肉串解解馋！",
+              "next": "order_skewer",
+              "actions": [{"type": "trigger_stall", "stall_id": "stall_xinjiang_kebab", "dish": "lamb_skewer_2026"}]
+            },
+            {
+              "label": "我再四处逛逛",
+              "next": "end"
+            }
+          ]
+        },
+        "accept_story": {
+          "speaker": "阿力木大叔 · 2026",
+          "text": "哈哈，当年老王还老跑我这儿借孜然，嘴上硬说不输我，转头又帮我照看摊子。你要是能找回点那年的念想，咱老街坊今晚就在这儿再整一顿！",
+          "choices": [
+            {"label": "包在我身上（切回 2008 年看看老王）", "next": "end"}
+          ]
+        },
+        "active_hint": {
+          "speaker": "阿力木大叔 · 2026",
+          "text": "老王那脾气我清楚，2008 年那阵他总把秘制孜然罐藏在烧烤摊车边上。切回 2008 年去桥东老摊子找他唠唠吧。",
+          "choices": [
+            {
+              "label": "顺便来串羊肉串",
+              "next": "order_skewer",
+              "actions": [{"type": "trigger_stall", "stall_id": "stall_xinjiang_kebab", "dish": "lamb_skewer_2026"}]
+            },
+            {"label": "好，我这就去 2008 年看看", "next": "end"}
+          ]
+        },
+        "deliver_keepsake": {
+          "speaker": "阿力木大叔 · 2026",
+          "text": "哎哟！这不是十八年前咱几个在炭炉边上的欠条和合影吗？老王那家伙当年死活不肯承认赊了半斤孜然……行！今天这摊我不收了，晚上叫上大伙儿接着烤！",
+          "choices": [
+            {
+              "label": "把「老夜市合照片」收进纪念背包，干杯！",
+              "next": "reunion",
+              "actions": [
+                {"type": "set_flag", "flag": "story_a_reunion", "value": true},
+                {"type": "complete_quest", "quest_id": "story_a_cumin"}
+              ]
+            }
+          ]
+        },
+        "reunion": {
+          "speaker": "阿力木大叔 · 2026",
+          "text": "欢迎随时回来吃串！炉子一直给你留着火，想吃辣的还是多放孜然尽管开口！",
+          "choices": [
+            {
+              "label": "来两串正宗红柳羊肉串！",
+              "next": "order_skewer",
+              "actions": [{"type": "trigger_stall", "stall_id": "stall_xinjiang_kebab", "dish": "lamb_skewer_2026"}]
+            },
+            {"label": "待会儿再聊", "next": "end"}
+          ]
+        },
+        "order_skewer": {
+          "speaker": "阿力木大叔 · 2026",
+          "text": "滋啦——趁热吃！肥瘦相间烤得外焦里嫩，味道跟十八年前一模一样吧？",
+          "choices": [
+            {"label": "太香了，地道！", "next": "end"}
+          ]
+        }
+      }
+    },
+    "dlg_alimu_2008": {
+      "npc_id": "npc_uyghur_uncle",
+      "entry_rules": [
+        {"if": {"quest_step": "story_a_cumin:2"}, "node": "receive_jar"}
+      ],
+      "start_node": "intro",
+      "nodes": {
+        "intro": {
+          "speaker": "阿力木大叔 · 2008",
+          "text": "亚克西！小朋友放学啦？今天刚串的新鲜羊腿肉，一块钱一串，孜然辣面管够！",
+          "choices": [
+            {
+              "label": "老板，来两串羊肉串！",
+              "next": "order_2008",
+              "actions": [{"type": "trigger_stall", "stall_id": "stall_xinjiang_kebab", "dish": "lamb_skewer_2008"}]
+            },
+            {"label": "我先去那边转转", "next": "end"}
+          ]
+        },
+        "receive_jar": {
+          "speaker": "阿力木大叔 · 2008",
+          "text": "哈哈，老王这铁皮孜然罐果然让他藏起来了！来，这张咱俩站摊位前拍的拍立得小相片和老账本你先替我收好——等以后你长大了、夜市翻新了，别忘了带回来给我们瞧瞧！",
+          "choices": [
+            {
+              "label": "接过老照片，切回 2026 年交给大叔",
+              "next": "end",
+              "actions": [
+                {"type": "give_item", "item_id": "nightmarket_ledger_photo"},
+                {"type": "advance_quest", "quest_id": "story_a_cumin", "to_step": 3}
+              ]
+            }
+          ]
+        },
+        "order_2008": {
+          "speaker": "阿力木大叔 · 2008",
+          "text": "好嘞，拿稳别烫着嘴！",
+          "choices": [
+            {"label": "真香！", "next": "end"}
+          ]
+        }
+      }
+    },
+    "dlg_laowang_2008": {
+      "npc_id": "npc_bbq_boss",
+      "entry_rules": [
+        {"if": {"quest_step": "story_a_cumin:0"}, "node": "quest_step0"},
+        {"if": {"quest_step": "story_a_cumin:1"}, "node": "quest_step1"}
+      ],
+      "start_node": "intro",
+      "nodes": {
+        "intro": {
+          "speaker": "烧烤老王 · 2008",
+          "text": "小鬼头放学不回家写作业，跑我炭火炉边吸油烟来啦？韭菜、脆骨、烤面筋都有，要吃啥自己拿！",
+          "choices": [
+            {
+              "label": "王叔，给我整两串烤面筋和脆骨！",
+              "next": "order_bbq",
+              "actions": [{"type": "trigger_stall", "stall_id": "stall_bbq", "dish": "bbq_2008"}]
+            },
+            {"label": "我就在附近看看", "next": "end"}
+          ]
+        },
+        "quest_step0": {
+          "speaker": "烧烤老王 · 2008",
+          "text": "啥？你说十八年后阿力木那老小子想收摊不干了？！放屁，老子秘制孜然罐还放在摊车旁边呢——去，就摆在摊位左手边箱子上，你拿去给那小子醒醒神！",
+          "choices": [
+            {
+              "label": "好嘞，我这就去拿「2008 铁皮孜然罐」",
+              "next": "end",
+              "actions": [{"type": "advance_quest", "quest_id": "story_a_cumin", "to_step": 1}]
+            }
+          ]
+        },
+        "quest_step1": {
+          "speaker": "烧烤老王 · 2008",
+          "text": "就在我烧烤摊旁边摆着呢，圆铁皮罐子写着红字，眼神放亮些！",
+          "choices": [
+            {"label": "马上拿去", "next": "end"}
+          ]
+        },
+        "order_bbq": {
+          "speaker": "烧烤老王 · 2008",
+          "text": "刷上秘制蒜蓉辣酱，五毛一串，香得能把隔壁小学生馋哭！",
+          "choices": [
+            {"label": "太安逸了！", "next": "end"}
+          ]
+        }
+      }
+    },
+    "dlg_laowang_2026": {
+      "npc_id": "npc_bbq_boss",
+      "entry_rules": [
+        {"if": {"quest_status": "story_a_cumin:COMPLETED"}, "node": "reunion"}
+      ],
+      "start_node": "intro",
+      "nodes": {
+        "intro": {
+          "speaker": "烧烤老王 · 2026",
+          "text": "哎，年轻人回来啦？现在管得严，全换无烟电烤了，省事是省事，总觉得少点当年炭火熏出来的江湖气。对面阿力木最近也老念叨想回新疆呢。",
+          "choices": [
+            {
+              "label": "来几串新式无烟烧烤尝尝",
+              "next": "order_bbq_2026",
+              "actions": [{"type": "trigger_stall", "stall_id": "stall_bbq", "dish": "bbq_2026"}]
+            },
+            {"label": "我去找阿力木大叔聊聊", "next": "end"}
+          ]
+        },
+        "reunion": {
+          "speaker": "烧烤老王 · 2026",
+          "text": "哈哈，老阿力木被你一折腾又支棱起来了！今晚咱俩摊子拼一桌，老主顾全部打八折！",
+          "choices": [
+            {
+              "label": "王叔手艺还是这么稳，再来几串！",
+              "next": "order_bbq_2026",
+              "actions": [{"type": "trigger_stall", "stall_id": "stall_bbq", "dish": "bbq_2026"}]
+            },
+            {"label": "祝夜市红火！", "next": "end"}
+          ]
+        },
+        "order_bbq_2026": {
+          "speaker": "烧烤老王 · 2026",
+          "text": "接好咯！虽说是无烟炉子，我这秘制刷酱的手艺可一点没退步！",
+          "choices": [
+            {"label": "绝了！", "next": "end"}
+          ]
+        }
+      }
+    }
+  }
+}

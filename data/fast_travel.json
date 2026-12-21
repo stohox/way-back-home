@@ -1,0 +1,34 @@
+{
+  "landmarks": [
+    {
+      "id": "tianliu_village",
+      "name": "田六村",
+      "subtitle": "205省道西岸 · 老屋与水井",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "tianliu_village",
+      "position": {"x": -48.0, "y": 0.02, "z": -206.0, "rotation_y": 180.0},
+      "map_uv": {"x": 0.42, "y": 0.24},
+      "unlocked_by_default": true
+    },
+    {
+      "id": "qiaodong_market",
+      "name": "桥东市场",
+      "subtitle": "多岔路口广场 · 蜜雪与烧烤夜市",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "qiaodong_market",
+      "position": {"x": 20.0, "y": 0.05, "z": 42.0, "rotation_y": -148.0},
+      "map_uv": {"x": 0.62, "y": 0.62},
+      "unlocked_by_default": false
+    },
+    {
+      "id": "central_school",
+      "name": "中心小学 / 华一学校",
+      "subtitle": "236省道东南段 · 校门与操场",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "central_school",
+      "position": {"x": 122.0, "y": 0.02, "z": 151.0, "rotation_y": -145.0},
+      "map_uv": {"x": 0.82, "y": 0.84},
+      "unlocked_by_default": false
+    }
+  ]
+}

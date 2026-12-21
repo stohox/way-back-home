@@ -1,0 +1,145 @@
+{
+  "detail_cull_radius": 180.0,
+  "chunks": [
+    {
+      "id": "qiaodong_market",
+      "name": "桥东市场",
+      "scene_file": "res://scenes/locations/qiaodong_market.tscn",
+      "offset": {"x": 54.0, "y": 0.0, "z": 70.0},
+      "rotation_y": -145.0,
+      "bounds_center": {"x": 54.0, "y": 0.0, "z": 70.0},
+      "district_radius": 52.0
+    },
+    {
+      "id": "central_school",
+      "name": "中心小学 / 华一学校",
+      "scene_file": "res://scenes/locations/central_school.tscn",
+      "offset": {"x": 135.0, "y": 0.0, "z": 168.0},
+      "rotation_y": -145.0,
+      "bounds_center": {"x": 135.0, "y": 0.0, "z": 168.0},
+      "district_radius": 48.0
+    },
+    {
+      "id": "tianliu_village",
+      "name": "田六村",
+      "scene_file": "res://scenes/locations/tianliu_village.tscn",
+      "offset": {"x": -48.0, "y": 0.0, "z": -210.0},
+      "rotation_y": 180.0,
+      "bounds_center": {"x": -48.0, "y": 0.0, "z": -200.0},
+      "district_radius": 52.0
+    }
+  ],
+  "roads": [
+    {
+      "id": "s236_qiaodong_to_school",
+      "width": 11.0,
+      "points": [
+        {"x": 36.0, "z": 56.0},
+        {"x": 62.0, "z": 79.0},
+        {"x": 96.0, "z": 120.0},
+        {"x": 123.0, "z": 152.0}
+      ]
+    },
+    {
+      "id": "qiaodong_ne_river_street",
+      "width": 9.5,
+      "points": [
+        {"x": 40.0, "z": 19.0},
+        {"x": 74.0, "z": -6.0},
+        {"x": 118.0, "z": -42.0}
+      ]
+    },
+    {
+      "id": "qiaodong_east_avenue",
+      "width": 10.0,
+      "points": [
+        {"x": 52.0, "z": 40.0},
+        {"x": 82.0, "z": 38.0},
+        {"x": 126.0, "z": 34.0},
+        {"x": 180.0, "z": 28.0}
+      ]
+    },
+    {
+      "id": "qiaodong_sw_zhengfu_road",
+      "width": 8.5,
+      "points": [
+        {"x": 7.0, "z": 45.0},
+        {"x": -10.0, "z": 66.0},
+        {"x": -26.0, "z": 92.0},
+        {"x": -44.0, "z": 120.0}
+      ]
+    },
+    {
+      "id": "zhangbang_bridge_deck",
+      "width": 10.5,
+      "is_bridge": true,
+      "points": [
+        {"x": 16.0, "z": 26.0},
+        {"x": -16.0, "z": -14.0},
+        {"x": -48.0, "z": -55.0}
+      ]
+    },
+    {
+      "id": "s205_qiaoxi_to_tianliu",
+      "width": 9.5,
+      "points": [
+        {"x": -48.0, "z": -55.0},
+        {"x": -62.0, "z": -82.0},
+        {"x": -58.0, "z": -120.0},
+        {"x": -50.0, "z": -155.0},
+        {"x": -48.0, "z": -186.0}
+      ]
+    },
+    {
+      "id": "s205_tianliu_to_middle_school",
+      "width": 9.0,
+      "points": [
+        {"x": -48.0, "z": -222.0},
+        {"x": -52.0, "z": -252.0},
+        {"x": -74.0, "z": -278.0},
+        {"x": -118.0, "z": -310.0}
+      ]
+    },
+    {
+      "id": "road_future_driving_school",
+      "width": 8.5,
+      "points": [
+        {"x": -50.0, "z": -155.0},
+        {"x": -84.0, "z": -158.0},
+        {"x": -120.0, "z": -166.0}
+      ]
+    }
+  ],
+  "river": {
+    "from": {"x": 150.0, "z": -240.0},
+    "to": {"x": -150.0, "z": 220.0},
+    "width": 52.0
+  },
+  "plaza": {
+    "points": [
+      {"x": 20.0, "z": 27.0},
+      {"x": 38.0, "z": 31.0},
+      {"x": 29.0, "z": 45.0}
+    ]
+  },
+  "reserved_gates": [
+    {
+      "id": "gate_qiaoxi_riverbank",
+      "label": "桥西河滩 · 下河石阶在南侧 15 米\n（Phase 2 将解锁打水漂 / 钓鱼小游戏）",
+      "position": {"x": -62.0, "y": 0.0, "z": -38.0},
+      "rotation_y": -108.0
+    },
+    {
+      "id": "gate_dongsheng_driving_school",
+      "label": "前方施工 · Phase 3 开放\n东升驾校（田六村西侧 · 学车解锁载具）",
+      "position": {"x": -112.0, "y": 0.0, "z": -164.0},
+      "rotation_y": 78.0
+    },
+    {
+      "id": "gate_zhangbang_middle_school",
+      "label": "前方施工 · Phase 3 开放\n张塝初级中学（205省道西北支路）",
+      "position": {"x": -112.0, "y": 0.0, "z": -305.0},
+      "rotation_y": 54.0
+    }
+  ]
+}

@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/objects/abacus.glb" id="13"]
 [ext_resource type="PackedScene" path="res://assets/models/objects/old_freezer.glb" id="14"]
 [ext_resource type="PackedScene" path="res://assets/models/objects/riverside_bike.glb" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/world/qiaodong_nightmarket_addon.tscn" id="16"]
 
 [sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_ground"]
 size = Vector3(200, 0.2, 200)
@@ -160,6 +161,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("SubResource_SphereShape3D_obj")
 
 [node name="Model" parent="SharedProps/OldFreezer" instance=ExtResource("14")]
+
+[node name="QiaodongNightmarketAddon" parent="SharedProps" instance=ExtResource("16")]
 
 [node name="ExitToSchool" type="Area3D" parent="SharedProps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.2, -41.0)

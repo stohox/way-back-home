@@ -13,6 +13,7 @@ var _bg_tween: Tween = null
 var _showing_2026: bool = false
 
 const SCENE_NAMES := {
+	"zhangbang_town": "张塝镇",
 	"tianliu_village": "田六村",
 	"qiaodong_market": "桥东市场",
 	"central_school": "中心小学 / 华毅学校",
@@ -95,16 +96,22 @@ func _show_confirm_dialog() -> void:
 
 func _start_new_game() -> void:
 	GameState.reset_to_initial()
-	GameLogger.info("开始新游戏")
+	GameState.current_scene_id = "zhangbang_town"
+	GameLogger.info("开始新游戏（无缝张塝镇）")
 	_load_game_scene()
 
 
 func _load_game_scene() -> void:
 	var scene_id: String = GameState.current_scene_id
+	if scene_id in ["tianliu_village", "qiaodong_market", "central_school"]:
+		# 兼容 v1 旧存档或按区域进入无缝主世界并落在对应地标
+		if SceneManager != null:
+			SceneManager.pending_fast_travel_id = scene_id
+		scene_id = "zhangbang_town"
 	var scene_meta := _find_scene_by_id(scene_id)
-	var scene_file: String = scene_meta.get("scene_file", "res://scenes/locations/tianliu_village.tscn")
+	var scene_file: String = scene_meta.get("scene_file", "res://scenes/world/zhangbang_town.tscn")
 	if scene_file.is_empty():
-		scene_file = "res://scenes/locations/tianliu_village.tscn"
+		scene_file = "res://scenes/world/zhangbang_town.tscn"
 	EraController.current_era = GameState.current_era
 	get_tree().change_scene_to_file(scene_file)
 

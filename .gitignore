@@ -29,6 +29,14 @@ user://logs/
 
 # 大文件 / 临时模型文件
 assets/models/raw/
+assets/raw_tripo/**/*.glb
+assets/raw_tripo/**/*.gltf
+assets/raw_tripo/**/*.bin
+assets/raw_tripo/**/*.fbx
+assets/raw_tripo/**/*.obj
+assets/raw_tripo/**/*.png
+assets/raw_tripo/**/*.jpg
+assets/raw_tripo/**/*.import
 assets/models/characters/protagonist_custom.glb
 assets/models/characters/protagonist_custom.glb.import
 assets/models/characters/protagonist_custom_0.png

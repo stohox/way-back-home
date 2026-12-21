@@ -162,3 +162,72 @@ func test_backpack_collection_and_persistence() -> void:
 	assert_eq(GameState.get_backpack_count(), 2, "读档后应恢复 2 件背包物品")
 	assert_true(GameState.has_backpack_item("old_camera"), "读档后应包含 old_camera")
 	assert_true(GameState.has_backpack_item("abacus"), "读档后应包含 abacus")
+
+
+## 测试 v1 旧存档无损升级到 v2
+func test_v1_to_v2_save_migration() -> void:
+	_delete_save_file()
+	var dir := DirAccess.open("user://")
+	if dir != null and not dir.dir_exists("saves"):
+		dir.make_dir("saves")
+
+	var v1_data := {
+		"save_version": 1,
+		"saved_at": "2026-12-19T12:00:00",
+		"current_scene_id": "qiaodong_market",
+		"current_era": "2026",
+		"triggered_objects": ["old_camera", "abacus"],
+		"backpack_items": [
+			{"id": "old_camera", "name": "旧胶片相机", "scene_id": "tianliu_village", "era": "2008", "model": ""}
+		],
+		"travel_count": 3,
+		"ending_triggered": false,
+		"intro_played": true,
+	}
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	assert_not_null(file)
+	file.store_string(JSON.stringify(v1_data, "  "))
+	file.close()
+
+	GameState.reset_to_initial()
+	assert_true(GameState.load_game(), "v1 旧存档应能成功读取升级")
+	assert_eq(GameState.current_scene_id, "qiaodong_market")
+	assert_eq(GameState.current_era, "2026")
+	assert_eq(GameState.travel_count, 3)
+	assert_true(GameState.intro_played)
+	assert_true("old_camera" in GameState.triggered_objects)
+	assert_true("abacus" in GameState.triggered_objects)
+	assert_true(GameState.has_backpack_item("abacus"), "v1 缺失背包项应自动补入")
+	assert_eq(QuestManager.get_quest_status("story_a_cumin"), QuestManager.STATUS_AVAILABLE, "v1 升级后 Story A 应初始化为 AVAILABLE")
+	assert_true(GameState.is_landmark_unlocked("tianliu_village"), "v1 升级后默认解锁田六村传送点")
+	assert_false(GameState.vehicle_unlocked, "v1 升级后默认未解锁全镇载具")
+
+
+## 测试 v2 扩展字段 roundtrip 与独立战斗模式存档强隔离
+func test_v2_roundtrip_and_combat_isolation() -> void:
+	_delete_save_file()
+	GameState.reset_to_initial()
+	GameState.quest_states["story_a_cumin"] = {"status": "ACTIVE", "step_index": 1}
+	GameState.active_quest_id = "story_a_cumin"
+	GameState.set_npc_flag("met_alimu_2026", true, false)
+	GameState.unlock_landmark("qiaodong_market", false)
+	GameState.set_town_player_pos(Vector3(12.5, 0.02, -4.0), deg_to_rad(90.0))
+	assert_true(GameState.save_game(), "v2 存档应成功")
+
+	# 模拟进入独立战斗模式：任何写盘与状态变更必须被隔离
+	GameState.is_combat_session = true
+	assert_false(GameState.save_game(), "战斗会话严禁覆盖探索存档")
+	GameState.mark_object_triggered("radio")
+	GameState.unlock_landmark("central_school")
+	assert_false("radio" in GameState.triggered_objects, "战斗会话不得污染 triggered_objects")
+	assert_false(GameState.is_landmark_unlocked("central_school"), "战斗会话不得污染传送地标")
+	GameState.is_combat_session = false
+
+	GameState.reset_to_initial()
+	assert_true(GameState.load_game(), "v2 存档应成功读取")
+	assert_eq(GameState.active_quest_id, "story_a_cumin")
+	assert_eq(int(GameState.quest_states.get("story_a_cumin", {}).get("step_index", -1)), 1)
+	assert_true(bool(GameState.get_npc_flag("met_alimu_2026", false)))
+	assert_true(GameState.is_landmark_unlocked("qiaodong_market"))
+	assert_almost_eq(float(GameState.town_player_pos.get("x", 0.0)), 12.5, 0.02)
+	assert_false("radio" in GameState.triggered_objects)

@@ -33,6 +33,9 @@ func _ready() -> void:
 	# 为 3P 镜头补充轻量屋檐/大树主干相机阻挡体（仅物理层 4，不影响人物通行）
 	_build_camera_blockers()
 
+	# 若存在跨场景命名出生点，则在角色就绪后应用位置
+	_apply_pending_spawn_point()
+
 	# 初始化年代可见性、碰撞与天空
 	toggle_era(EraController.current_era)
 
@@ -93,6 +96,10 @@ func _mount_shared_ui() -> void:
 			add_child(mc)
 			if mc.has_method("set_combat_mode"):
 				mc.call("set_combat_mode", false)
+	if get_node_or_null("DialogueUI") == null:
+		var dlg_packed := load("res://scenes/ui/dialogue_ui.tscn") as PackedScene
+		if dlg_packed != null:
+			add_child(dlg_packed.instantiate())
 
 
 func _sync_post_process_visibility() -> void:
@@ -110,6 +117,10 @@ func _play_intro_deferred() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if DialogueManager != null and DialogueManager.is_active:
+		return
+	if hud != null and hud.has_method("is_any_overlay_open") and bool(hud.call("is_any_overlay_open")):
+		return
 	# 按 T 键或 F3 键切换年代（兼容中文输入法下 physical_keycode）
 	var trigger_era := false
 	if event.is_action_pressed("debug_switch_era"):
@@ -199,3 +210,20 @@ func get_objects() -> Array:
 
 func _on_era_changed(new_era: String) -> void:
 	toggle_era(new_era)
+
+
+func _apply_pending_spawn_point() -> void:
+	var spawn := SceneManager.consume_pending_spawn(scene_id)
+	if spawn.is_empty():
+		return
+	var player_node := get_node_or_null("Player") as Node3D
+	if player_node == null:
+		player_node = get_tree().get_first_node_in_group("player") as Node3D
+	if player_node != null:
+		player_node.global_position = Vector3(
+			float(spawn.get("x", player_node.global_position.x)),
+			float(spawn.get("y", player_node.global_position.y)),
+			float(spawn.get("z", player_node.global_position.z))
+		)
+		player_node.rotation.y = deg_to_rad(float(spawn.get("rotation_y", 0.0)))
+		GameLogger.info("应用命名出生点: %s -> %s" % [scene_id, str(spawn)])

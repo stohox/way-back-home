@@ -140,5 +140,28 @@
         "2026": "school_bikeshed_2026"
       }
     }
+  ],
+  "story_items": [
+    {
+      "id": "vintage_cumin_jar",
+      "name": "2008 铁皮孜然罐",
+      "scene_id": "qiaodong_market",
+      "description": "烧烤老王放在炭火摊旁的红字圆铁皮罐，里面装满现磨孜然和粗辣椒面，盖子上还沾着一点炭灰。",
+      "model": ""
+    },
+    {
+      "id": "nightmarket_ledger_photo",
+      "name": "老夜市合影与赊账本",
+      "scene_id": "qiaodong_market",
+      "description": "2008年夏天拍立得小相片和阿力木大叔的牛皮纸账本，上面歪歪扭扭写着老王赊半斤孜然的签名。",
+      "model": ""
+    },
+    {
+      "id": "cumin_keepsake",
+      "name": "桥东夜市纪念铜牌",
+      "scene_id": "qiaodong_market",
+      "description": "阿力木大叔和烧烤老王合送的夜市纪念牌：只要炉火不熄，十八年后再回来吃串也还算老主顾。",
+      "model": ""
+    }
   ]
 }

@@ -1,0 +1,60 @@
+[gd_scene load_steps=3 format=3 uid="uid://bdialogue001"]
+
+[ext_resource type="Script" path="res://scripts/ui/dialogue_ui.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/default_theme.tres" id="2"]
+
+[node name="DialogueUI" type="CanvasLayer"]
+layer = 25
+script = ExtResource("1")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2")
+
+[node name="BottomPanel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -480.0
+offset_top = -310.0
+offset_right = 480.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Margin" type="MarginContainer" parent="Root/BottomPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Root/BottomPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SpeakerLabel" type="Label" parent="Root/BottomPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.52, 1)
+theme_override_font_sizes/font_size = 20
+text = "阿力木大叔"
+
+[node name="BodyLabel" type="RichTextLabel" parent="Root/BottomPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 18
+bbcode_enabled = true
+text = ""
+
+[node name="ChoicesBox" type="VBoxContainer" parent="Root/BottomPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8

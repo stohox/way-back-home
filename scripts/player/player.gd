@@ -160,6 +160,9 @@ func _ready() -> void:
 	EraController.transition_ended.connect(_on_transition_ended)
 	NarrationSystem.playback_started.connect(_on_narration_started)
 	NarrationSystem.playback_ended.connect(_on_narration_ended)
+	if DialogueManager != null:
+		DialogueManager.dialogue_started.connect(_on_dialogue_started)
+		DialogueManager.dialogue_ended.connect(_on_dialogue_ended)
 
 
 ## 为导入的 GLB 角色构建 Godot AnimationTree（StateMachine：Idle/Walk/Run/Crouch/CrouchWalk/Interact）
@@ -333,6 +336,11 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if input_locked or _is_taking_photo:
+		return
+	if DialogueManager != null and DialogueManager.is_active:
+		return
+	var hud_ref := _get_hud()
+	if hud_ref != null and hud_ref.has_method("is_any_overlay_open") and bool(hud_ref.call("is_any_overlay_open")) and not is_photo_mode:
 		return
 
 	if is_photo_mode:
@@ -812,6 +820,16 @@ func _trigger_pending_object() -> void:
 
 func _play_interact_and_trigger(obj: Node) -> void:
 	_is_interacting = true
+	var is_non_pickup := obj.has_method("is_non_pickup_interactable") and bool(obj.call("is_non_pickup_interactable"))
+	if is_non_pickup:
+		if is_instance_valid(obj):
+			if obj.has_method("on_interact"):
+				obj.call("on_interact")
+			elif obj.has_method("on_pickup"):
+				obj.call("on_pickup")
+		_is_interacting = false
+		return
+
 	var rig: Dictionary = _rigs.get(_current_era, {})
 	var playback: AnimationNodeStateMachinePlayback = rig.get("playback")
 	if playback != null:
@@ -871,7 +889,7 @@ func take_photo() -> String:
 func _is_interactable(node: Object) -> bool:
 	if node == null or not (node is Node):
 		return false
-	if not (node.has_method("on_pickup") or node.has_method("on_ghost_trigger")):
+	if not (node.has_method("on_pickup") or node.has_method("on_interact") or node.has_method("on_ghost_trigger")):
 		return false
 	if node.has_method("is_active_ghost") and node.get("is_ghost") == true:
 		return node.call("is_active_ghost")
@@ -933,6 +951,15 @@ func _on_narration_started() -> void:
 
 func _on_narration_ended() -> void:
 	input_locked = false
+
+
+func _on_dialogue_started(_npc_id: String, _dlg_id: String) -> void:
+	input_locked = true
+
+
+func _on_dialogue_ended(_npc_id: String, _dlg_id: String) -> void:
+	if not EraController.is_transitioning and not NarrationSystem.is_playing:
+		input_locked = false
 
 
 func _respawn_at_entry() -> void:

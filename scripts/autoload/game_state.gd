@@ -18,9 +18,17 @@ var is_combat_session: bool = false
 
 var _object_catalog_cache: Dictionary = {}
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 const SAVE_PATH := "user://saves/save_slot_1.json"
 const SETTINGS_PATH := "user://settings.cfg"
+
+## Phase 1+ v2 扩展存档状态（向后兼容 v1）
+var quest_states: Dictionary = {}
+var active_quest_id: String = ""
+var npc_flags: Dictionary = {}
+var unlocked_landmarks: Array[String] = ["tianliu_village"]
+var town_player_pos: Dictionary = {}
+var vehicle_unlocked: bool = false
 
 const ALL_OBJECTS: Array[String] = [
 	"old_camera", "water_well", "calendar_2008", "radio",
@@ -62,6 +70,8 @@ func on_scene_entered(scene_id: String) -> void:
 
 
 func mark_object_triggered(object_id: String) -> void:
+	if is_combat_session:
+		return
 	var changed := false
 	if object_id not in triggered_objects:
 		triggered_objects.append(object_id)
@@ -78,6 +88,8 @@ func mark_object_triggered(object_id: String) -> void:
 
 ## 将物件收入主角背包（幂等，不重复添加）
 func collect_item(item_id: String, era: String = "") -> bool:
+	if is_combat_session:
+		return false
 	var target_era := era if not era.is_empty() else current_era
 	if _add_backpack_item_internal(item_id, target_era):
 		backpack_updated.emit()
@@ -86,6 +98,47 @@ func collect_item(item_id: String, era: String = "") -> bool:
 		GameLogger.info("背包收集新物件: %s（当前 %d 件）" % [item_id, backpack_items.size()])
 		return true
 	return false
+
+
+func set_npc_flag(flag_key: String, value: Variant = true, auto_save: bool = true) -> void:
+	if is_combat_session or flag_key.is_empty():
+		return
+	npc_flags[flag_key] = value
+	state_changed.emit()
+	if auto_save:
+		save_game()
+
+
+func get_npc_flag(flag_key: String, default_val: Variant = false) -> Variant:
+	return npc_flags.get(flag_key, default_val)
+
+
+func unlock_landmark(landmark_id: String, auto_save: bool = true) -> bool:
+	if is_combat_session or landmark_id.is_empty():
+		return false
+	if landmark_id in unlocked_landmarks:
+		return false
+	unlocked_landmarks.append(landmark_id)
+	state_changed.emit()
+	if auto_save:
+		save_game()
+	GameLogger.info("解锁快速传送地标: %s" % landmark_id)
+	return true
+
+
+func is_landmark_unlocked(landmark_id: String) -> bool:
+	return landmark_id in unlocked_landmarks
+
+
+func set_town_player_pos(pos: Vector3, rot_y: float) -> void:
+	if is_combat_session:
+		return
+	town_player_pos = {
+		"x": snappedf(pos.x, 0.01),
+		"y": snappedf(pos.y, 0.01),
+		"z": snappedf(pos.z, 0.01),
+		"rotation_y": snappedf(rad_to_deg(rot_y), 0.1),
+	}
 
 
 func has_backpack_item(item_id: String) -> bool:
@@ -112,10 +165,15 @@ func get_object_catalog() -> Dictionary:
 		if file != null:
 			var json := JSON.new()
 			if json.parse(file.get_as_text()) == OK and json.data is Dictionary:
-				for obj in (json.data as Dictionary).get("objects", []):
+				var root_dict := json.data as Dictionary
+				for obj in root_dict.get("objects", []):
 					var oid := str(obj.get("id", ""))
 					if not oid.is_empty():
 						_object_catalog_cache[oid] = obj
+				for sitem in root_dict.get("story_items", []):
+					var sid := str(sitem.get("id", ""))
+					if not sid.is_empty():
+						_object_catalog_cache[sid] = sitem
 	return _object_catalog_cache
 
 
@@ -146,6 +204,10 @@ func _check_ending_condition() -> void:
 
 
 func save_game() -> bool:
+	if is_combat_session:
+		GameLogger.debug("独立战斗会话隔离中，跳过探索存档写入")
+		return false
+
 	var save_data := {
 		"save_version": SAVE_VERSION,
 		"saved_at": Time.get_datetime_string_from_system(),
@@ -156,6 +218,12 @@ func save_game() -> bool:
 		"travel_count": travel_count,
 		"ending_triggered": ending_triggered,
 		"intro_played": intro_played,
+		"quest_states": quest_states,
+		"active_quest_id": active_quest_id,
+		"npc_flags": npc_flags,
+		"unlocked_landmarks": unlocked_landmarks,
+		"town_player_pos": town_player_pos,
+		"vehicle_unlocked": vehicle_unlocked,
 	}
 
 	var dir := DirAccess.open("user://")
@@ -207,6 +275,25 @@ func load_game() -> bool:
 	ending_triggered = bool(data.get("ending_triggered", false))
 	intro_played = bool(data.get("intro_played", false))
 
+	# v2 扩展字段（兼容 v1 旧档无损升级）
+	var raw_quests = data.get("quest_states", {})
+	quest_states = raw_quests.duplicate(true) if raw_quests is Dictionary else {}
+	active_quest_id = str(data.get("active_quest_id", ""))
+	var raw_flags = data.get("npc_flags", {})
+	npc_flags = raw_flags.duplicate(true) if raw_flags is Dictionary else {}
+	unlocked_landmarks.clear()
+	var raw_landmarks = data.get("unlocked_landmarks", ["tianliu_village"])
+	if raw_landmarks is Array and not (raw_landmarks as Array).is_empty():
+		for lm in raw_landmarks:
+			var lmid := str(lm)
+			if not lmid.is_empty() and lmid not in unlocked_landmarks:
+				unlocked_landmarks.append(lmid)
+	else:
+		unlocked_landmarks.append("tianliu_village")
+	var raw_tpos = data.get("town_player_pos", {})
+	town_player_pos = raw_tpos.duplicate(true) if raw_tpos is Dictionary else {}
+	vehicle_unlocked = bool(data.get("vehicle_unlocked", false))
+
 	if EraController != null:
 		EraController.current_era = current_era
 		EraController.travel_count = travel_count
@@ -256,6 +343,13 @@ func reset_to_initial() -> void:
 	travel_count = 0
 	ending_triggered = false
 	intro_played = false
+	quest_states.clear()
+	active_quest_id = ""
+	npc_flags.clear()
+	unlocked_landmarks.clear()
+	unlocked_landmarks.append("tianliu_village")
+	town_player_pos.clear()
+	vehicle_unlocked = false
 	if EraController != null:
 		EraController.current_era = "2008"
 		EraController.travel_count = 0

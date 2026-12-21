@@ -1,0 +1,40 @@
+{
+  "npcs": [
+    {
+      "id": "npc_uyghur_uncle",
+      "name": "阿力木大叔",
+      "verb": "聊聊",
+      "visible_in_eras": ["2008", "2026"],
+      "dialogues": {
+        "2008": "dlg_alimu_2008",
+        "2026": "dlg_alimu_2026"
+      },
+      "models": {
+        "2008": "res://assets/models/npcs/npc_uyghur_uncle_2008.glb",
+        "2026": "res://assets/models/npcs/npc_uyghur_uncle_2026.glb"
+      },
+      "placeholder_colors": {
+        "2008": "#d6b88e",
+        "2026": "#2c4260"
+      }
+    },
+    {
+      "id": "npc_bbq_boss",
+      "name": "烧烤老王",
+      "verb": "搭话",
+      "visible_in_eras": ["2008", "2026"],
+      "dialogues": {
+        "2008": "dlg_laowang_2008",
+        "2026": "dlg_laowang_2026"
+      },
+      "models": {
+        "2008": "res://assets/models/npcs/npc_bbq_boss_2008.glb",
+        "2026": "res://assets/models/npcs/npc_bbq_boss_2008.glb"
+      },
+      "placeholder_colors": {
+        "2008": "#e8e4dc",
+        "2026": "#495867"
+      }
+    }
+  ]
+}

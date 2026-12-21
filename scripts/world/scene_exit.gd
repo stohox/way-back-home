@@ -7,6 +7,9 @@ extends Area3D
 ## 目标场景 ID（对应 data/scenes.json 中的 id）
 @export var target_scene_id: String = ""
 
+## 目标场景中的命名出生点 ID（可选，留空使用目标场景默认 entry_point）
+@export var target_spawn_id: String = ""
+
 ## HUD 交互提示文本
 @export var prompt_text: String = "按 E 前往下一站"
 
@@ -27,5 +30,5 @@ func get_interaction_prompt() -> String:
 func on_pickup() -> void:
 	if target_scene_id.is_empty():
 		return
-	GameLogger.info("场景出口触发: %s -> %s" % [name, target_scene_id])
-	SceneManager.load_scene(target_scene_id)
+	GameLogger.info("场景出口触发: %s -> %s (spawn=%s)" % [name, target_scene_id, target_spawn_id])
+	SceneManager.load_scene(target_scene_id, target_spawn_id)

@@ -1,0 +1,50 @@
+[gd_scene load_steps=4 format=3 uid="uid://bqnightmarket01"]
+
+[ext_resource type="Script" path="res://scripts/world/nightmarket_stall.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/npc_base.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/world/story_item_pickup.gd" id="3"]
+
+[node name="QiaodongNightmarketAddon" type="Node3D"]
+
+[node name="StallBBQ" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -5.6, 0.0, -11.5)
+script = ExtResource("1")
+stall_id = "stall_bbq"
+stall_name = "老王烧烤摊"
+model_path_2008 = "res://assets/models/props/prop_bbq_stall_2008.glb"
+model_path_2026 = "res://assets/models/props/prop_bbq_stall_2026.glb"
+sign_text_2008 = "老王炭火烧烤 · 5毛一串"
+sign_text_2026 = "老王无烟烧烤 · 欢迎扫码"
+collider_size = Vector3(2.45, 1.35, 0.85)
+
+[node name="NpcBBQBozz" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -4.5, 0.0, -11.5)
+script = ExtResource("2")
+npc_id = "npc_bbq_boss"
+display_name = "烧烤老王"
+interaction_verb = "搭话"
+
+[node name="CuminJarPickup" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0.88, -9.8)
+script = ExtResource("3")
+item_id = "vintage_cumin_jar"
+item_name = "2008 铁皮孜然罐"
+visible_in_eras = ["2008"]
+
+[node name="StallXinjiangKebab" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 5.6, 0.0, -12.0)
+script = ExtResource("1")
+stall_id = "stall_xinjiang_kebab"
+stall_name = "新疆羊肉串摊"
+model_path_2008 = "res://assets/models/props/prop_xinjiang_kebab_stall.glb"
+model_path_2026 = "res://assets/models/props/prop_xinjiang_kebab_stall.glb"
+sign_text_2008 = "正宗新疆羊肉串 · 1元/串"
+sign_text_2026 = "正宗新疆红柳大串 · 欢迎扫码"
+collider_size = Vector3(2.60, 1.35, 0.85)
+
+[node name="NpcAlimu" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 4.5, 0.0, -12.0)
+script = ExtResource("2")
+npc_id = "npc_uyghur_uncle"
+display_name = "阿力木大叔"
+interaction_verb = "聊聊"

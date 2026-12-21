@@ -1,0 +1,51 @@
+{
+  "quests": [
+    {
+      "id": "story_a_cumin",
+      "title": "一串孜然的十八年",
+      "description": "2026年的桥东夜市冷清了不少，新疆羊肉串摊的阿力木大叔正琢磨收摊。回一趟2008年的盛夏夜市，帮老街坊找回那份热气腾腾的烟火气。",
+      "initial_status": "AVAILABLE",
+      "giver_npc": "npc_uyghur_uncle",
+      "giver_era": "2026",
+      "giver_landmark": "qiaodong_market",
+      "giver_pos": {"x": 5.4, "y": 0.0, "z": -12.0},
+      "available_hint": "在 2026 年的桥东市场夜市，找新疆羊肉串摊的阿力木大叔聊聊",
+      "reward_item": "cumin_keepsake",
+      "steps": [
+        {
+          "id": "talk_laowang_2008",
+          "summary": "切回 2008 年（按 T 或触碰老物件），去桥东烧烤摊找老王打听当年的秘制孜然",
+          "required_era": "2008",
+          "target_landmark": "qiaodong_market",
+          "target_pos": {"x": -5.4, "y": 0.0, "z": -11.5},
+          "turnin_npc": "npc_bbq_boss"
+        },
+        {
+          "id": "collect_cumin_jar",
+          "summary": "在 2008 年桥东烧烤摊旁找回「2008 铁皮孜然罐」",
+          "required_era": "2008",
+          "target_landmark": "qiaodong_market",
+          "target_pos": {"x": -6.8, "y": 0.0, "z": -9.8},
+          "auto_trigger_type": "has_item",
+          "auto_trigger_value": "vintage_cumin_jar"
+        },
+        {
+          "id": "talk_alimu_2008",
+          "summary": "把铁皮孜然罐带给 2008 年年轻时的阿力木大叔，顺便帮他记下一笔老街坊的赊账单",
+          "required_era": "2008",
+          "target_landmark": "qiaodong_market",
+          "target_pos": {"x": 5.4, "y": 0.0, "z": -12.0},
+          "turnin_npc": "npc_uyghur_uncle"
+        },
+        {
+          "id": "return_alimu_2026",
+          "summary": "回到 2026 年的桥东夜市，把老照片与故事转交阿力木大叔",
+          "required_era": "2026",
+          "target_landmark": "qiaodong_market",
+          "target_pos": {"x": 5.4, "y": 0.0, "z": -12.0},
+          "turnin_npc": "npc_uyghur_uncle"
+        }
+      ]
+    }
+  ]
+}

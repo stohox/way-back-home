@@ -1,0 +1,405 @@
+## 小镇载具控制器（汽车 / 摩托车 / 自行车）
+##
+## 挂载于张塝镇主世界，支持：
+##   - 物理层 2 靠近交互（按 E 上车/骑行，再次按 E 或 F 下车）
+##   - 摩托/自行车骑行时主角可见并坐在车座上随车身压弯倾斜，告别“无人幽灵车”
+##   - W/S 油门与倒车、A/D 转向、Shift 加速、Space 刹车/鸣笛、V 切换车外3P/车内1P视角
+class_name TownVehicle
+extends CharacterBody3D
+
+@export var vehicle_id: String = "car_school"
+@export var vehicle_name: String = "东升教练车"
+@export var vehicle_type: String = "car"
+@export var model_path: String = "res://assets/models/vehicles/veh_driving_school_car_2026.glb"
+@export var model_yaw_offset_deg: float = 0.0
+@export var max_forward_speed: float = 18.0
+@export var max_reverse_speed: float = 5.5
+@export var accel_rate: float = 12.0
+@export var brake_rate: float = 22.0
+@export var turn_speed_deg: float = 68.0
+@export var collider_size: Vector3 = Vector3(1.75, 1.42, 4.30)
+@export var cam_distance_3p: float = 5.8
+@export var cam_height_3p: float = 2.35
+@export var cam_offset_1p: Vector3 = Vector3(-0.32, 1.25, -0.20)
+@export var seat_offset: Vector3 = Vector3(0.0, 0.56, 0.16)
+
+var is_occupied: bool = false
+var current_speed: float = 0.0
+var is_third_person: bool = true
+
+var _driver: CharacterBody3D = null
+var _driver_orig_parent: Node = null
+var _visual_root: Node3D = null
+var _seat_mount: Node3D = null
+var _interact_area: Area3D = null
+var _cam_pivot: Node3D = null
+var _spring_arm: SpringArm3D = null
+var _camera: Camera3D = null
+var _cam_yaw: float = 0.0
+var _cam_pitch: float = deg_to_rad(-12.0)
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _horn_cooldown: float = 0.0
+var _dismount_cooldown: float = 0.0
+var _lean_roll: float = 0.0
+var _pitch_tilt: float = 0.0
+var _ride_phase: float = 0.0
+
+
+func _ready() -> void:
+	collision_layer = 1
+	collision_mask = 1
+	floor_max_angle = deg_to_rad(35.0)
+	add_to_group("town_vehicles")
+
+	_ensure_body_collider()
+	_ensure_visual_model()
+	_ensure_seat_mount()
+	_ensure_interact_area()
+	_ensure_camera_rig()
+
+
+func _ensure_body_collider() -> void:
+	if get_node_or_null("BodyCollision") != null:
+		return
+	var cs := CollisionShape3D.new()
+	cs.name = "BodyCollision"
+	var box := BoxShape3D.new()
+	box.size = collider_size
+	cs.shape = box
+	cs.position = Vector3(0.0, collider_size.y * 0.5 + 0.04, 0.0)
+	add_child(cs)
+
+
+func _ensure_visual_model() -> void:
+	_visual_root = get_node_or_null("VisualRoot") as Node3D
+	if _visual_root == null:
+		_visual_root = Node3D.new()
+		_visual_root.name = "VisualRoot"
+		add_child(_visual_root)
+
+	if _visual_root.get_child_count() > 0:
+		return
+
+	var mesh_holder := Node3D.new()
+	mesh_holder.name = "ModelHolder"
+	mesh_holder.rotation.y = deg_to_rad(model_yaw_offset_deg)
+	_visual_root.add_child(mesh_holder)
+
+	if not model_path.is_empty() and ResourceLoader.exists(model_path):
+		var packed := load(model_path) as PackedScene
+		if packed != null:
+			var inst := packed.instantiate() as Node3D
+			if inst != null:
+				mesh_holder.add_child(inst)
+				return
+
+	var fallback := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = collider_size
+	fallback.mesh = bm
+	fallback.position = Vector3(0.0, collider_size.y * 0.5, 0.0)
+	mesh_holder.add_child(fallback)
+
+
+func _ensure_seat_mount() -> void:
+	_seat_mount = get_node_or_null("VisualRoot/SeatMount") as Node3D
+	if _seat_mount == null and _visual_root != null:
+		_seat_mount = Node3D.new()
+		_seat_mount.name = "SeatMount"
+		_seat_mount.position = seat_offset
+		_visual_root.add_child(_seat_mount)
+
+
+func _ensure_interact_area() -> void:
+	_interact_area = get_node_or_null("InteractArea") as Area3D
+	if _interact_area != null:
+		return
+	_interact_area = Area3D.new()
+	_interact_area.name = "InteractArea"
+	_interact_area.collision_layer = 2
+	_interact_area.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(collider_size.x + 1.8, 2.0, collider_size.z + 1.6)
+	cs.shape = box
+	cs.position = Vector3(0.0, 1.0, 0.0)
+	_interact_area.add_child(cs)
+
+	var proxy_script := GDScript.new()
+	proxy_script.source_code = """extends Area3D
+func is_non_pickup_interactable() -> bool:
+	return true
+func get_interaction_prompt() -> String:
+	var p = get_parent()
+	return p.get_interaction_prompt() if p != null and p.has_method("get_interaction_prompt") else "按 E 驾驶载具"
+func on_interact() -> void:
+	var p = get_parent()
+	if p != null and p.has_method("on_interact"):
+		p.on_interact()
+func on_pickup() -> void:
+	on_interact()
+"""
+	proxy_script.reload()
+	_interact_area.set_script(proxy_script)
+	add_child(_interact_area)
+
+
+func _ensure_camera_rig() -> void:
+	_cam_pivot = Node3D.new()
+	_cam_pivot.name = "CamPivot"
+	_cam_pivot.position = Vector3(0.0, cam_height_3p, 0.0)
+	add_child(_cam_pivot)
+
+	_spring_arm = SpringArm3D.new()
+	_spring_arm.name = "VehicleSpringArm"
+	_spring_arm.spring_length = cam_distance_3p
+	_spring_arm.collision_mask = 9
+	_spring_arm.add_excluded_object(get_rid())
+	_cam_pivot.add_child(_spring_arm)
+
+	_camera = Camera3D.new()
+	_camera.name = "VehicleCamera"
+	_camera.fov = 74.0
+	_camera.current = false
+	_spring_arm.add_child(_camera)
+
+
+func get_interaction_prompt() -> String:
+	var verb := "骑上" if vehicle_type in ["moto", "bike"] else "驾驶"
+	return "按 E %s %s" % [verb, vehicle_name]
+
+
+func on_interact() -> void:
+	if is_occupied or _dismount_cooldown > 0.0:
+		return
+	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
+	if player != null:
+		mount_driver(player)
+
+
+func mount_driver(player: CharacterBody3D) -> void:
+	if is_occupied or player == null:
+		return
+	_driver = player
+	_driver_orig_parent = player.get_parent()
+	is_occupied = true
+	current_speed = 0.0
+	_cam_yaw = 0.0
+	_cam_pitch = deg_to_rad(-12.0)
+
+	_driver.set("input_locked", true)
+	var p_col := _driver.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if p_col != null:
+		p_col.disabled = true
+	_driver.process_mode = Node.PROCESS_MODE_DISABLED
+
+	# 摩托与自行车骑行时保持主角可见并坐上车座，汽车内隐藏
+	if vehicle_type in ["moto", "bike"] and _seat_mount != null:
+		_driver.visible = true
+		if _driver_orig_parent != null:
+			_driver_orig_parent.remove_child(_driver)
+		_seat_mount.add_child(_driver)
+		_driver.position = Vector3.ZERO
+		_driver.rotation = Vector3(deg_to_rad(-15.0), 0.0, 0.0)
+	else:
+		_driver.visible = false
+		_driver.global_position = global_position
+
+	if _interact_area != null:
+		_interact_area.monitorable = false
+		_interact_area.monitoring = false
+
+	_apply_camera_mode()
+	if _camera != null:
+		_camera.make_current()
+
+	var hud := _find_hud()
+	if hud != null and hud.has_method("show_toast"):
+		hud.call("show_toast", "已上车：%s（W/S 加减速 · A/D 转向 · Shift 加速 · V 切视角 · E/F 下车）" % vehicle_name, 3.6)
+
+
+func dismount_driver() -> void:
+	if not is_occupied or _driver == null:
+		return
+	is_occupied = false
+	_dismount_cooldown = 0.45
+
+	var exit_offset := -global_transform.basis.x * (collider_size.x * 0.5 + 0.95)
+	var exit_pos := global_position + exit_offset
+	exit_pos.y = maxf(0.02, global_position.y)
+
+	if _driver.get_parent() == _seat_mount and _driver_orig_parent != null and is_instance_valid(_driver_orig_parent):
+		_seat_mount.remove_child(_driver)
+		_driver_orig_parent.add_child(_driver)
+
+	_driver.global_position = exit_pos
+	_driver.rotation = Vector3(0.0, rotation.y, 0.0)
+	var p_col := _driver.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if p_col != null:
+		p_col.disabled = false
+	_driver.process_mode = Node.PROCESS_MODE_INHERIT
+	_driver.visible = true
+	_driver.set("input_locked", false)
+
+	var p_cam := _driver.get_node_or_null("Head/CameraSpringArm/Camera3D") as Camera3D
+	if p_cam != null:
+		p_cam.make_current()
+
+	if _camera != null:
+		_camera.current = false
+	if _interact_area != null:
+		_interact_area.monitorable = true
+		_interact_area.monitoring = true
+
+	_driver = null
+	_driver_orig_parent = null
+	var hud := _find_hud()
+	if hud != null and hud.has_method("hide_interaction_prompt"):
+		hud.call("hide_interaction_prompt")
+
+
+func _apply_camera_mode() -> void:
+	if _cam_pivot == null or _spring_arm == null or _camera == null:
+		return
+	if is_third_person:
+		_cam_pivot.position = Vector3(0.0, cam_height_3p, 0.0)
+		_spring_arm.spring_length = cam_distance_3p
+		_camera.fov = 75.0
+	else:
+		_cam_pivot.position = cam_offset_1p
+		_spring_arm.spring_length = 0.0
+		_camera.fov = 72.0
+	if _driver != null and vehicle_type in ["moto", "bike"]:
+		_driver.visible = is_third_person
+
+
+func _input(event: InputEvent) -> void:
+	if not is_occupied:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var mm := event as InputEventMouseMotion
+		_cam_yaw -= mm.relative.x * 0.0026
+		_cam_pitch = clampf(_cam_pitch - mm.relative.y * 0.0022, deg_to_rad(-35.0), deg_to_rad(18.0))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_occupied:
+		return
+	var hud := _find_hud()
+	if hud != null and hud.has_method("is_any_overlay_open") and bool(hud.call("is_any_overlay_open")):
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var kev := event as InputEventKey
+		if kev.physical_keycode == KEY_E or kev.physical_keycode == KEY_F:
+			dismount_driver()
+			get_viewport().set_input_as_handled()
+		elif kev.physical_keycode == KEY_V:
+			is_third_person = not is_third_person
+			_apply_camera_mode()
+			get_viewport().set_input_as_handled()
+
+
+func _physics_process(delta: float) -> void:
+	if _horn_cooldown > 0.0:
+		_horn_cooldown = maxf(0.0, _horn_cooldown - delta)
+	if _dismount_cooldown > 0.0:
+		_dismount_cooldown = maxf(0.0, _dismount_cooldown - delta)
+
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+	else:
+		velocity.y = 0.0
+
+	if not is_occupied:
+		current_speed = move_toward(current_speed, 0.0, brake_rate * delta)
+		var idle_fwd := -global_transform.basis.z * current_speed
+		velocity.x = idle_fwd.x
+		velocity.z = idle_fwd.z
+		_lean_roll = lerpf(_lean_roll, 0.0, minf(1.0, delta * 8.0))
+		_pitch_tilt = lerpf(_pitch_tilt, 0.0, minf(1.0, delta * 8.0))
+		if _visual_root != null:
+			_visual_root.rotation = Vector3(_pitch_tilt, 0.0, _lean_roll)
+		move_and_slide()
+		return
+
+	var hud := _find_hud()
+	var blocked := get_tree().paused or (hud != null and hud.has_method("is_any_overlay_open") and bool(hud.call("is_any_overlay_open")))
+
+	var throttle := 0.0
+	var steer := 0.0
+	var turbo := false
+	if not blocked:
+		var inp := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		var mc := get_tree().get_first_node_in_group("mobile_controls")
+		if mc != null and mc.visible and mc.has_method("get_joystick_vector"):
+			var joy: Vector2 = mc.call("get_joystick_vector")
+			if joy.length() > 0.08:
+				inp = joy
+		throttle = -inp.y
+		steer = -inp.x
+		turbo = Input.is_action_pressed("sprint") or Input.is_key_pressed(KEY_SHIFT)
+
+		if Input.is_key_pressed(KEY_SPACE):
+			current_speed = move_toward(current_speed, 0.0, brake_rate * 1.5 * delta)
+			if _horn_cooldown <= 0.0 and vehicle_type == "car":
+				_horn_cooldown = 0.45
+				if AudioBus != null:
+					AudioBus.play_sfx("ui_click", -2.0, 0.72)
+
+	var top_spd := max_forward_speed * (1.35 if turbo else 1.0)
+	var prev_speed := current_speed
+	if throttle > 0.05:
+		current_speed = move_toward(current_speed, top_spd * throttle, accel_rate * delta)
+	elif throttle < -0.05:
+		if current_speed > 0.5:
+			current_speed = move_toward(current_speed, 0.0, brake_rate * delta)
+		else:
+			current_speed = move_toward(current_speed, -max_reverse_speed * absf(throttle), accel_rate * 0.8 * delta)
+	else:
+		current_speed = move_toward(current_speed, 0.0, accel_rate * 0.65 * delta)
+
+	# 转向曲线：低速稳、高速不“打转漂移”
+	var speed_ratio := clampf(absf(current_speed) / maxf(1.0, max_forward_speed), 0.0, 1.0)
+	if absf(current_speed) > 0.35 and absf(steer) > 0.05:
+		var dir_sign := 1.0 if current_speed >= 0.0 else -1.0
+		var turn_scale := lerpf(0.95, 0.62, speed_ratio)
+		rotation.y += steer * deg_to_rad(turn_speed_deg) * dir_sign * turn_scale * delta
+
+	var fwd_vec := -global_transform.basis.z * current_speed
+	velocity.x = fwd_vec.x
+	velocity.z = fwd_vec.z
+	move_and_slide()
+
+	# 真实压弯倾斜与加减速俯仰质感
+	var target_roll := 0.0
+	if vehicle_type in ["moto", "bike"]:
+		target_roll = steer * speed_ratio * deg_to_rad(19.0)
+		_ride_phase += absf(current_speed) * delta * 1.4
+	else:
+		target_roll = -steer * speed_ratio * deg_to_rad(3.2)
+	var accel_delta := clampf((current_speed - prev_speed) / maxf(0.001, delta), -20.0, 20.0)
+	var target_pitch := clampf(accel_delta * 0.0022, deg_to_rad(-3.5), deg_to_rad(3.5))
+	var ride_bob := sin(_ride_phase * 2.0) * 0.015 * speed_ratio if vehicle_type == "bike" else 0.0
+
+	_lean_roll = lerpf(_lean_roll, target_roll, minf(1.0, delta * 9.0))
+	_pitch_tilt = lerpf(_pitch_tilt, target_pitch, minf(1.0, delta * 8.0))
+	if _visual_root != null:
+		_visual_root.rotation = Vector3(_pitch_tilt, 0.0, _lean_roll)
+		_visual_root.position.y = ride_bob
+
+	if _cam_pivot != null:
+		if absf(current_speed) > 1.5:
+			_cam_yaw = lerp_angle(_cam_yaw, 0.0, minf(1.0, delta * 2.8))
+		_cam_pivot.rotation = Vector3(_cam_pitch, _cam_yaw, 0.0)
+
+	# 汽车状态下同步隐藏玩家坐标，摩托/自行车挂载在 _seat_mount 下自动随车移动
+	if _driver != null and is_instance_valid(_driver) and _driver.get_parent() != _seat_mount:
+		_driver.global_position = global_position
+		_driver.rotation.y = rotation.y
+
+
+func _find_hud() -> Node:
+	var cur := get_tree().current_scene
+	if cur != null:
+		return cur.get_node_or_null("HUD")
+	return null

@@ -18,6 +18,7 @@ const SCENE_TITLES := {
 	"tianliu_village": "田六村",
 	"qiaodong_market": "桥东市场",
 	"central_school": "中心小学 / 华毅学校",
+	"zhangbang_town": "张塝镇",
 }
 
 const OBJECT_CATALOG := [
@@ -51,6 +52,18 @@ var _backpack_detail_title: Label = null
 var _backpack_detail_desc: RichTextLabel = null
 var _backpack_count_label: Label = null
 var _selected_backpack_id: String = ""
+var _town_map_open: bool = false
+var _town_map_ui: Node = null
+var _quest_panel: PanelContainer = null
+var _quest_title_lbl: Label = null
+var _quest_step_lbl: Label = null
+var _compass_panel: PanelContainer = null
+var _compass_lbl: Label = null
+var _tracked_world_pos: Vector3 = Vector3.ZERO
+var _has_tracked_pos: bool = false
+var _has_custom_waypoint: bool = false
+var _custom_waypoint_pos: Vector3 = Vector3.ZERO
+var _custom_waypoint_label: String = "导航点"
 
 
 func _ready() -> void:
@@ -82,6 +95,8 @@ func _ready() -> void:
 	_create_toast_and_flash()
 	_create_photo_mode_bar()
 	_create_backpack_overlay()
+	_create_quest_and_compass_ui()
+	_connect_quest_signals()
 
 
 func _create_toast_and_flash() -> void:
@@ -149,10 +164,16 @@ func _fade_controls_hint() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().paused:
 		return
+	if DialogueManager != null and DialogueManager.is_active:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_TAB or event.physical_keycode == KEY_TAB:
+			if _photo_mode_active:
+				return
 			if _backpack_open:
 				close_backpack()
+			if _town_map_open:
+				close_town_map()
 			if _journal_open:
 				close_journal()
 			else:
@@ -163,10 +184,24 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			if _journal_open:
 				close_journal()
+			if _town_map_open:
+				close_town_map()
 			if _backpack_open:
 				close_backpack()
 			else:
 				open_backpack()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("open_map") or event.keycode == KEY_M or event.physical_keycode == KEY_M:
+			if _photo_mode_active or EraController.is_transitioning or NarrationSystem.is_playing:
+				return
+			if _journal_open:
+				close_journal()
+			if _backpack_open:
+				close_backpack()
+			if _town_map_open:
+				close_town_map()
+			else:
+				open_town_map()
 			get_viewport().set_input_as_handled()
 
 
@@ -204,7 +239,30 @@ func is_backpack_open() -> bool:
 
 
 func is_any_overlay_open() -> bool:
-	return _journal_open or _backpack_open or _photo_mode_active
+	var dlg_open := DialogueManager != null and DialogueManager.is_active
+	return _journal_open or _backpack_open or _photo_mode_active or _town_map_open or dlg_open
+
+
+func register_town_map_ui(map_ui: Node) -> void:
+	_town_map_ui = map_ui
+
+
+func open_town_map() -> void:
+	if _town_map_ui != null and _town_map_ui.has_method("open_map"):
+		_town_map_open = true
+		crosshair.visible = false
+		_town_map_ui.call("open_map")
+	else:
+		show_toast("当前仅在张塝镇主世界支持 M 键快速传送地图", 2.0)
+
+
+func close_town_map() -> void:
+	_town_map_open = false
+	if _town_map_ui != null and _town_map_ui.has_method("close_map"):
+		_town_map_ui.call("close_map")
+	crosshair.visible = not is_any_overlay_open()
+	if not OS.has_feature("android") and not get_tree().paused and not is_any_overlay_open():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func open_journal() -> void:
@@ -352,7 +410,8 @@ func set_photo_mode_ui(active: bool) -> void:
 	if _photo_bar != null:
 		_photo_bar.visible = active
 	if crosshair != null:
-		crosshair.visible = not active and not _journal_open and not _backpack_open
+		crosshair.visible = not is_any_overlay_open()
+	_sync_quest_hud_visibility()
 
 
 func _create_backpack_overlay() -> void:
@@ -549,6 +608,214 @@ func _refresh_backpack_ui() -> void:
 	elif not first_collected.is_empty():
 		_select_backpack_item(first_collected)
 
+	# 附加展示故事线纪念信物（如 2008 铁皮孜然罐、夜市老照片等）
+	var core_ids: Array[String] = []
+	for ci in OBJECT_CATALOG:
+		core_ids.append(str(ci["id"]))
+	var story_items: Array[Dictionary] = []
+	for bp in GameState.get_backpack_items():
+		var bid := str(bp.get("id", ""))
+		if not bid.is_empty() and bid not in core_ids:
+			story_items.append(bp)
+	if not story_items.is_empty():
+		var sep := Label.new()
+		sep.text = "—— 小镇故事信物 ——"
+		sep.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sep.add_theme_color_override("font_color", Color(0.95, 0.84, 0.56, 0.9))
+		sep.add_theme_font_size_override("font_size", 14)
+		_backpack_list_box.add_child(sep)
+		for sbp in story_items:
+			var sid := str(sbp.get("id", ""))
+			var sname := str(sbp.get("name", sid))
+			var sbtn := Button.new()
+			sbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			sbtn.custom_minimum_size = Vector2(0, 34)
+			sbtn.text = "★ %s  [%s]" % [sname, str(sbp.get("era", ""))]
+			sbtn.pressed.connect(_select_backpack_item.bind(sid))
+			_backpack_list_box.add_child(sbtn)
+
+
+func _create_quest_and_compass_ui() -> void:
+	var root_ctrl := get_node_or_null("Root")
+	if root_ctrl == null:
+		return
+
+	_quest_panel = PanelContainer.new()
+	_quest_panel.name = "QuestTrackerPanel"
+	_quest_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_quest_panel.offset_left = 24.0
+	_quest_panel.offset_top = 96.0 if OS.has_feature("android") else 66.0
+	_quest_panel.offset_right = 370.0
+	_quest_panel.offset_bottom = _quest_panel.offset_top + 78.0
+	_quest_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quest_panel.visible = false
+	root_ctrl.add_child(_quest_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quest_panel.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 3)
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(vbox)
+
+	_quest_title_lbl = Label.new()
+	_quest_title_lbl.add_theme_font_size_override("font_size", 15)
+	_quest_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45, 1.0))
+	vbox.add_child(_quest_title_lbl)
+
+	_quest_step_lbl = Label.new()
+	_quest_step_lbl.add_theme_font_size_override("font_size", 13)
+	_quest_step_lbl.add_theme_color_override("font_color", Color(0.94, 0.94, 0.90, 0.95))
+	_quest_step_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(_quest_step_lbl)
+
+	_compass_panel = PanelContainer.new()
+	_compass_panel.name = "CompassPanel"
+	_compass_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_compass_panel.offset_left = -180.0
+	_compass_panel.offset_top = 18.0
+	_compass_panel.offset_right = 180.0
+	_compass_panel.offset_bottom = 52.0
+	_compass_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_compass_panel.visible = false
+	root_ctrl.add_child(_compass_panel)
+
+	_compass_lbl = Label.new()
+	_compass_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_compass_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_compass_lbl.add_theme_font_size_override("font_size", 15)
+	_compass_lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.56, 1.0))
+	_compass_panel.add_child(_compass_lbl)
+
+
+func _connect_quest_signals() -> void:
+	if QuestManager != null:
+		QuestManager.quest_updated.connect(_on_quest_changed)
+		QuestManager.tracked_quest_changed.connect(_on_quest_changed)
+		QuestManager.quest_completed.connect(_on_quest_completed)
+	if DialogueManager != null:
+		DialogueManager.dialogue_started.connect(func(_a, _b): _sync_quest_hud_visibility())
+		DialogueManager.dialogue_ended.connect(func(_a, _b): _sync_quest_hud_visibility())
+	if EraController != null:
+		EraController.era_changed.connect(func(_e): _refresh_quest_tracker())
+	_refresh_quest_tracker()
+
+
+func _on_quest_changed(_quest_id: String) -> void:
+	_refresh_quest_tracker()
+
+
+func _on_quest_completed(quest_id: String) -> void:
+	var def := QuestManager.get_quest_def(quest_id) if QuestManager != null else {}
+	var title := str(def.get("title", quest_id))
+	show_toast("✦ 故事线完成：%s" % title, 3.0)
+	_refresh_quest_tracker()
+
+
+func _refresh_quest_tracker() -> void:
+	if _quest_panel == null or QuestManager == null:
+		return
+	var obj := QuestManager.get_tracked_objective()
+	if obj.is_empty():
+		_quest_panel.visible = false
+		if _compass_panel != null:
+			_compass_panel.visible = false
+		_has_tracked_pos = false
+		return
+
+	var st := str(obj.get("status", ""))
+	var prefix := "【可接】" if st == QuestManager.STATUS_AVAILABLE else "【追踪】"
+	_quest_title_lbl.text = "%s%s" % [prefix, str(obj.get("title", ""))]
+	_quest_step_lbl.text = str(obj.get("summary", ""))
+
+	var pos_dict: Variant = obj.get("target_pos", {})
+	if pos_dict is Dictionary and not (pos_dict as Dictionary).is_empty():
+		var pd := pos_dict as Dictionary
+		_tracked_world_pos = Vector3(float(pd.get("x", 0.0)), float(pd.get("y", 0.0)), float(pd.get("z", 0.0)))
+		var scene_root := get_tree().current_scene
+		if scene_root != null and scene_root.has_method("resolve_landmark_world_pos"):
+			var landmark := str(obj.get("target_landmark", ""))
+			_tracked_world_pos = scene_root.call("resolve_landmark_world_pos", landmark, _tracked_world_pos)
+		_has_tracked_pos = true
+	else:
+		_has_tracked_pos = false
+
+	_sync_quest_hud_visibility()
+
+
+func _sync_quest_hud_visibility() -> void:
+	var hide_hud := _photo_mode_active or (DialogueManager != null and DialogueManager.is_active)
+	if _quest_panel != null:
+		_quest_panel.visible = not hide_hud and QuestManager != null and not QuestManager.get_tracked_objective().is_empty()
+	if _compass_panel != null:
+		_compass_panel.visible = not hide_hud and (_has_tracked_pos or _has_custom_waypoint)
+
+
+func set_custom_waypoint(world_pos: Vector3, label: String = "导航点") -> void:
+	_has_custom_waypoint = true
+	_custom_waypoint_pos = world_pos
+	_custom_waypoint_label = label
+	_sync_quest_hud_visibility()
+	show_toast("🧭 已设置导航：%s" % label, 2.2)
+
+
+func clear_custom_waypoint(silent: bool = false) -> void:
+	if not _has_custom_waypoint:
+		return
+	_has_custom_waypoint = false
+	_sync_quest_hud_visibility()
+	if not silent:
+		show_toast("已清除地图导航标记", 1.8)
+
+
+func _process(_delta: float) -> void:
+	if _compass_panel == null or not _compass_panel.visible:
+		return
+	if not _has_tracked_pos and not _has_custom_waypoint:
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null:
+		return
+	var target_pos := _custom_waypoint_pos if _has_custom_waypoint else _tracked_world_pos
+	var to_target := target_pos - player.global_position
+	var flat_dist := Vector2(to_target.x, to_target.z).length()
+	if _has_custom_waypoint and flat_dist < 8.0:
+		clear_custom_waypoint(true)
+		var scene_root := get_tree().current_scene
+		if scene_root != null and scene_root.has_method("clear_waypoint_beacon"):
+			scene_root.call("clear_waypoint_beacon")
+		show_toast("✦ 已抵达导航点：%s" % _custom_waypoint_label, 2.4)
+		return
+
+	var fwd := -player.global_transform.basis.z
+	fwd.y = 0.0
+	var dir_2d := Vector2(to_target.x, to_target.z).normalized()
+	var fwd_2d := Vector2(fwd.x, fwd.z).normalized()
+	var angle := fwd_2d.angle_to(dir_2d) if dir_2d.length_squared() > 0.001 and fwd_2d.length_squared() > 0.001 else 0.0
+	var arrow := "▲"
+	if angle < -0.55:
+		arrow = "◄"
+	elif angle > 0.55:
+		arrow = "►"
+	elif absf(angle) > 2.2:
+		arrow = "▼"
+
+	if _has_custom_waypoint:
+		_compass_lbl.text = "%s %s · %d m" % [arrow, _custom_waypoint_label, int(round(flat_dist))]
+	else:
+		var obj := QuestManager.get_tracked_objective() if QuestManager != null else {}
+		var req_era := str(obj.get("required_era", ""))
+		var era_hint := ""
+		if not req_era.is_empty() and EraController != null and EraController.current_era != req_era:
+			era_hint = " · 请切至 %s 年" % req_era
+		_compass_lbl.text = "%s 目标 %d m%s" % [arrow, int(round(flat_dist)), era_hint]
+
 
 func _select_backpack_item(item_id: String) -> void:
 	_selected_backpack_id = item_id
@@ -567,7 +834,8 @@ func _select_backpack_item(item_id: String) -> void:
 	if _backpack_detail_title != null:
 		_backpack_detail_title.text = "%s · %s" % [oname, scene_name]
 	if _backpack_detail_desc != null:
-		_backpack_detail_desc.text = narr_text if not narr_text.is_empty() else "已收入主角背包的珍贵记忆物件。"
+		var fallback_desc := str(meta.get("description", "已收入主角背包的珍贵记忆物件。"))
+		_backpack_detail_desc.text = narr_text if not narr_text.is_empty() else fallback_desc
 	if _backpack_item_preview != null and _backpack_item_preview.has_method("load_model"):
 		var model_path := str(meta.get("model", ""))
 		_backpack_item_preview.call("load_model", model_path)

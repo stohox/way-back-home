@@ -198,15 +198,15 @@ func _create_explore_controls(parent: Control) -> void:
 	top_bar.alignment = BoxContainer.ALIGNMENT_END
 	top_bar.add_theme_constant_override("separation", 10)
 	_explore_group.add_child(top_bar)
-	for item in [["手账", KEY_TAB], ["背包", KEY_B], ["拍照", KEY_P], ["时空", KEY_T]]:
-		var b := _make_pill_btn(str(item[0]), 94.0, 56.0, 20, Color(0.10, 0.11, 0.14, 0.60), Color(1.0, 1.0, 1.0, 0.35))
+	for item in [["地图", KEY_M], ["手账", KEY_TAB], ["背包", KEY_B], ["拍照", KEY_P], ["时空", KEY_T]]:
+		var b := _make_pill_btn(str(item[0]), 90.0, 56.0, 20, Color(0.10, 0.11, 0.14, 0.60), Color(1.0, 1.0, 1.0, 0.35))
 		var kc: Key = item[1]
 		b.pressed.connect(func():
 			if not _is_editing_layout:
 				_tap_key(kc)
 		)
 		top_bar.add_child(b)
-	_register_layout_item("explore_top_bar", top_bar, "顶部快捷栏", "TR", Vector2(-334.0, 50.0), Vector2(406.0, 56.0))
+	_register_layout_item("explore_top_bar", top_bar, "顶部快捷栏", "TR", Vector2(-380.0, 50.0), Vector2(490.0, 56.0))
 
 
 func _create_combat_controls(parent: Control) -> void:
