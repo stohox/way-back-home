@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/scene_base.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world/memory_object.gd" id="2"]
@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/objects/iron_gate.glb" id="13"]
 [ext_resource type="PackedScene" path="res://assets/models/objects/blackboard.glb" id="14"]
 [ext_resource type="PackedScene" path="res://assets/models/objects/bike_shed.glb" id="15"]
+[ext_resource type="Script" path="res://scripts/world/npc_base.gd" id="16"]
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_pingpong_table_concrete.glb" id="17"]
 
 [sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_ground"]
 size = Vector3(200, 0.2, 200)
@@ -23,6 +25,9 @@ radius = 0.95
 
 [sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_exit"]
 size = Vector3(3.6, 2.6, 1.8)
+
+[sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_pingpong"]
+size = Vector3(2.74, 1.02, 1.70)
 
 [node name="CentralSchool" type="Node3D"]
 script = ExtResource("1")
@@ -169,6 +174,31 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 shape = SubResource("SubResource_BoxShape3D_ground")
 
 [node name="EnvShared" parent="SharedProps" instance=ExtResource("10")]
+
+[node name="NpcSchoolGuard" type="Area3D" parent="SharedProps"]
+transform = Transform3D(0.940, 0.0, 0.342, 0.0, 1.0, 0.0, -0.342, 0.0, 0.940, -3.2, 0.0, 13.2)
+script = ExtResource("16")
+npc_id = "npc_school_guard"
+display_name = "门卫陈伯"
+interaction_verb = "打招呼"
+
+[node name="PingPongTable1" type="StaticBody3D" parent="SharedProps"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 6.2, 0.0, 6.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SharedProps/PingPongTable1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, 0)
+shape = SubResource("SubResource_BoxShape3D_pingpong")
+
+[node name="Model" parent="SharedProps/PingPongTable1" instance=ExtResource("17")]
+
+[node name="PingPongTable2" type="StaticBody3D" parent="SharedProps"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 6.2, 0.0, 1.8)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SharedProps/PingPongTable2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, 0)
+shape = SubResource("SubResource_BoxShape3D_pingpong")
+
+[node name="Model" parent="SharedProps/PingPongTable2" instance=ExtResource("17")]
 
 [node name="ExitToHome" type="Area3D" parent="SharedProps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 1.2, -17.5)

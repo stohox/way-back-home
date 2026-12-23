@@ -35,6 +35,24 @@
         "2008": "#e8e4dc",
         "2026": "#495867"
       }
+    },
+    {
+      "id": "npc_school_guard",
+      "name": "门卫陈伯",
+      "verb": "打招呼",
+      "visible_in_eras": ["2008", "2026"],
+      "dialogues": {
+        "2008": "dlg_school_guard_2008",
+        "2026": "dlg_school_guard_2026"
+      },
+      "models": {
+        "2008": "res://assets/models/npcs/npc_school_guard.glb",
+        "2026": "res://assets/models/npcs/npc_school_guard.glb"
+      },
+      "placeholder_colors": {
+        "2008": "#93b8d9",
+        "2026": "#6d8fb0"
+      }
     }
   ]
 }

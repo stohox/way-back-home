@@ -1,7 +1,7 @@
 ## 张塝镇手绘鸟瞰风格交互地图（实时定位 + 点击导航 + 标记传送 + 载具显示）
 extends CanvasLayer
 
-const WORLD_MIN := Vector2(-175.0, -340.0)
+const WORLD_MIN := Vector2(-190.0, -490.0)
 const WORLD_MAX := Vector2(205.0, 225.0)
 
 @onready var map_canvas: Control = $Root/Panel/Margin/VBox/MapCanvas
@@ -242,34 +242,46 @@ func _on_canvas_draw() -> void:
 
 
 func _on_canvas_gui_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton):
-		return
-	var mb := event as InputEventMouseButton
-	if not mb.pressed:
-		return
-	if mb.button_index == MOUSE_BUTTON_RIGHT:
-		_set_custom_nav_at_canvas(mb.position, "自定义导航点")
-		return
-	if mb.button_index != MOUSE_BUTTON_LEFT:
+	var tap_pos := Vector2.ZERO
+	var is_right_click := false
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if not mb.pressed:
+			return
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			is_right_click = true
+		elif mb.button_index != MOUSE_BUTTON_LEFT:
+			return
+		tap_pos = mb.position
+	elif event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if not st.pressed:
+			return
+		tap_pos = st.position
+	else:
 		return
 
-	# 先检测是否点中了某个地标（半径 24px）
+	if is_right_click:
+		_set_custom_nav_at_canvas(tap_pos, "自定义导航点")
+		return
+
+	# 先检测是否点中了某个地标（移动端触控放宽至 44px，键鼠 24px）
 	var hit_lm := ""
-	var best_d := 24.0
+	var best_d := 44.0 if OS.has_feature("android") else 24.0
 	for lm in SceneManager.get_all_fast_travel_landmarks():
 		if not (lm is Dictionary):
 			continue
 		var d := lm as Dictionary
 		var pos_d: Dictionary = d.get("position", {})
 		var lp := world_to_canvas(Vector2(float(pos_d.get("x", 0.0)), float(pos_d.get("z", 0.0))))
-		var dist := mb.position.distance_to(lp)
+		var dist := tap_pos.distance_to(lp)
 		if dist < best_d:
 			best_d = dist
 			hit_lm = str(d.get("id", ""))
 
 	if not hit_lm.is_empty():
 		var now_ms := Time.get_ticks_msec()
-		var is_double := (hit_lm == _last_click_lm and (now_ms - _last_click_time_ms) < 380)
+		var is_double := (hit_lm == _last_click_lm and (now_ms - _last_click_time_ms) < 420)
 		_last_click_lm = hit_lm
 		_last_click_time_ms = now_ms
 		_selected_landmark_id = hit_lm
@@ -279,7 +291,7 @@ func _on_canvas_gui_input(event: InputEvent) -> void:
 		elif AudioBus != null:
 			AudioBus.play_sfx("ui_click", -7.0)
 	else:
-		_set_custom_nav_at_canvas(mb.position, "地图标点")
+		_set_custom_nav_at_canvas(tap_pos, "地图标点")
 
 
 func _set_custom_nav_at_canvas(cpos: Vector2, label: String) -> void:

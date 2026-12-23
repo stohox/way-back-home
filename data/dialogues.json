@@ -211,6 +211,48 @@
           ]
         }
       }
+    },
+    "dlg_school_guard_2008": {
+      "npc_id": "npc_school_guard",
+      "start_node": "intro",
+      "nodes": {
+        "intro": {
+          "speaker": "门卫陈伯 · 2008",
+          "text": "小家伙放学别光顾着在操场水泥台上打乒乓球，天黑前早点回家吃饭！车棚里的自行车记得上锁啊。",
+          "choices": [
+            {"label": "知道啦陈伯，操场打两局就走！", "next": "pingpong"},
+            {"label": "陈伯辛苦了，我先逛逛校园", "next": "end"}
+          ]
+        },
+        "pingpong": {
+          "speaker": "门卫陈伯 · 2008",
+          "text": "哈哈，这几张红砖球网的水泥台子可结实着呢，刮风下雨都打不坏，慢点跑别摔着！",
+          "choices": [
+            {"label": "好嘞，回见陈伯！", "next": "end"}
+          ]
+        }
+      }
+    },
+    "dlg_school_guard_2026": {
+      "npc_id": "npc_school_guard",
+      "start_node": "intro",
+      "nodes": {
+        "intro": {
+          "speaker": "门卫陈伯 · 2026",
+          "text": "哟，回母校看看呐？我在这校门口守了快二十年，塑胶跑道翻新了好几茬，操场边那两张水泥乒乓球台我可一直没舍得让他们拆。",
+          "choices": [
+            {"label": "陈伯您身体还这么硬朗！", "next": "chat"},
+            {"label": "我进去再转转，回忆一下当年", "next": "end"}
+          ]
+        },
+        "chat": {
+          "speaker": "门卫陈伯 · 2026",
+          "text": "托福托福！当年天天在我眼前背着书包跑进跑出的娃，如今都长成大人喽。有空常回张塝看看！",
+          "choices": [
+            {"label": "一定常回来，陈伯保重！", "next": "end"}
+          ]
+        }
+      }
     }
   }
 }

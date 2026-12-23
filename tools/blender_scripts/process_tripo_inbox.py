@@ -28,9 +28,9 @@ PROTAGONIST_REF_GLB = os.path.join(OUT_ROOT, "characters", "protagonist_2026.glb
 CATEGORIES = {
     "characters": {
         "out_dir": os.path.join(OUT_ROOT, "npcs"),
-        "target_tris": 7000,
+        "target_tris": 26000,
         "min_roughness": 0.45,
-        "max_tex_size": 1024,
+        "max_tex_size": 2048,
         "default_height": 1.72,
     },
     "props": {
@@ -311,22 +311,50 @@ def bind_npc_rig_if_available(mesh_obj, filename):
         bone_pos[b.name] = 0.5 * ((ref_arm.matrix_world @ b.head_local) + (ref_arm.matrix_world @ b.tail_local))
 
     def allowed_bones_for_vert(co):
+        rel_z = co.z - min_v.z
         if co.z > neck_z:
             return ["Head", "Neck"]
+        # 斜切手臂隔离边界：随高度降低向外扩张，防止宽大围裙/口袋被误绑到小臂和手腕
+        t_arm = max(0.0, min(1.0, (char_h * 0.76 - rel_z) / (char_h * 0.38)))
+        arm_cut_x = char_h * (0.125 + 0.115 * t_arm)
+        if wrist_min_z <= co.z <= shoulder_z and abs(co.x) > arm_cut_x:
+            side = ".L" if co.x < 0.0 else ".R"
+            return [f"Shoulder{side}", f"UpperArm{side}", f"LowerArm{side}", f"Hand{side}"]
         if co.z < hip_z:
             side = ".L" if co.x < 0.0 else ".R"
             cands = [f"UpperLeg{side}", f"LowerLeg{side}"]
             if co.z <= ankle_z:
                 cands.append(f"Foot{side}")
             return cands
-        if wrist_min_z <= co.z <= shoulder_z and abs(co.x) > arm_inner_x:
-            side = ".L" if co.x < 0.0 else ".R"
-            return [f"Shoulder{side}", f"UpperArm{side}", f"LowerArm{side}", f"Hand{side}"]
         cands = ["Hips", "Spine", "Chest", "Neck"]
         if co.z >= shoulder_z * 0.90:
             side = ".L" if co.x < 0.0 else ".R"
             cands.extend([f"Shoulder{side}", f"UpperArm{side}"])
         return cands
+
+    # 清理 Idle 动画中小臂与手腕的过度内扣旋转，保持 AI 生成手部自然舒展不弯曲
+    def _clean_idle_hand_fcurves(action):
+        locked_bones = ("Hand.L", "Hand.R", "LowerArm.L", "LowerArm.R")
+        fcurve_collections = []
+        if hasattr(action, "fcurves") and action.fcurves is not None:
+            fcurve_collections.append(action.fcurves)
+        if hasattr(action, "layers"):
+            for layer in action.layers:
+                for strip in getattr(layer, "strips", []):
+                    for cb in getattr(strip, "channelbags", []):
+                        if hasattr(cb, "fcurves"):
+                            fcurve_collections.append(cb.fcurves)
+        for fcs in fcurve_collections:
+            to_remove = [
+                fc for fc in list(fcs)
+                if any(f'pose.bones["{bn}"]' in fc.data_path for bn in locked_bones)
+            ]
+            for fc in to_remove:
+                fcs.remove(fc)
+
+    for act in bpy.data.actions:
+        if act.name.lower() == "idle":
+            _clean_idle_hand_fcurves(act)
 
     # 权重绑定（先绑定整网再按三角面中心拆头身）
     mesh_obj.parent = ref_arm
@@ -431,10 +459,10 @@ def process_single_file(category, src_path, cfg, dry_run=False, make_lod1=False)
     b_before, b_after = weld_coincident_vertices(main_mesh, dist=0.0001)
     print(f"[TripoBatch] Welded seams: boundary_edges {b_before} -> {b_after}")
 
-    # 细框架载具（自行车/摩托）保底至少保留 2.5% 面数，严防辐条/车筐撕裂残缺
+    # 细框架载具（自行车/摩托）保底至少保留 2.5% 面数，角色保底 1.3%（~26k tris 保持衣物与手部精细）
     is_thin_frame = ("bicycle" in stem.lower() or "bike" in stem.lower() or "motorcycle" in stem.lower())
     target_budget = 42000 if "bicycle" in stem.lower() else (28000 if "motorcycle" in stem.lower() else cfg["target_tris"])
-    min_rat = 0.020 if "bicycle" in stem.lower() else (0.014 if is_thin_frame else 0.008)
+    min_rat = 0.020 if "bicycle" in stem.lower() else (0.014 if is_thin_frame else (0.013 if category == "characters" else 0.008))
     tris_after = decimate_mesh(main_mesh, target_budget, min_ratio=min_rat)
     double_sided, resized_tex = calibrate_materials_and_textures(
         main_mesh, cfg["min_roughness"], cfg["max_tex_size"]

@@ -18,20 +18,27 @@ const LAYOUT_CFG_PATH := "user://mobile_layout.cfg"
 @export var force_enable_for_test: bool = false
 
 var _is_combat_mode: bool = false
+var _is_vehicle_mode: bool = false
 var _is_editing_layout: bool = false
 var _joystick_base: Panel = null
 var _joystick_stick: Panel = null
 var _joystick_vector: Vector2 = Vector2.ZERO
 var _joystick_touch_idx: int = -1
+var _joystick_origin: Vector2 = Vector2.ZERO
+var _joystick_use_floating: bool = false
 var _look_touch_idx: int = -1
 var _look_last_pos: Vector2 = Vector2.ZERO
+var _overlay_hidden: bool = false
 
 ## 容器分组与按钮引用
 var _explore_group: Control = null
 var _combat_group: Control = null
 var _interact_button: Button = null
 var _pause_button: Button = null
+var _jump_btn: Button = null
 var _crouch_btn: Button = null
+var _vehicle_btn: Button = null
+var _era_btn: Button = null
 var _aim_explore_btn: Button = null
 var _aim_combat_btn: Button = null
 var _weapon_btn: Button = null
@@ -74,12 +81,81 @@ func _ready() -> void:
 func set_combat_mode(enabled: bool) -> void:
 	_is_combat_mode = enabled
 	if _explore_group != null:
-		_explore_group.visible = not enabled
+		_explore_group.visible = not enabled and not _overlay_hidden
 	if _combat_group != null:
-		_combat_group.visible = enabled
-	_refresh_interact_style(false)
+		_combat_group.visible = enabled and not _overlay_hidden
+	_refresh_interact_style(_is_vehicle_mode)
 	if _is_editing_layout:
 		_select_default_for_current_mode()
+
+
+func set_vehicle_mode(enabled: bool, _vehicle_type: String = "car") -> void:
+	_is_vehicle_mode = enabled
+	if _interact_button != null:
+		_interact_button.text = "下车" if enabled else "交互"
+		_refresh_interact_style(enabled)
+	if _jump_btn != null:
+		_jump_btn.text = "加速" if enabled else "跳跃"
+	if _crouch_btn != null:
+		_crouch_btn.text = "刹车" if enabled else "下蹲"
+	if _aim_explore_btn != null:
+		_aim_explore_btn.visible = not enabled
+	if _vehicle_btn != null:
+		_vehicle_btn.visible = not enabled
+	if not enabled:
+		var veh := _get_active_vehicle()
+		if veh != null:
+			if veh.has_method("set_mobile_boost"):
+				veh.call("set_mobile_boost", false)
+			if veh.has_method("set_mobile_brake"):
+				veh.call("set_mobile_brake", false)
+
+
+func _process(_delta: float) -> void:
+	if not visible or _is_editing_layout:
+		return
+	var blocked := _is_overlay_blocking_touch()
+	if blocked != _overlay_hidden:
+		_overlay_hidden = blocked
+		if _joystick_base != null:
+			_joystick_base.visible = not blocked
+		if _pause_button != null:
+			_pause_button.visible = not blocked
+		if _explore_group != null:
+			_explore_group.visible = (not _is_combat_mode) and (not blocked)
+		if _combat_group != null:
+			_combat_group.visible = _is_combat_mode and (not blocked)
+		if blocked:
+			_reset_touch_state()
+
+
+func _is_overlay_blocking_touch() -> bool:
+	if get_tree().paused:
+		return true
+	if DialogueManager != null and DialogueManager.is_active:
+		return true
+	var cur := get_tree().current_scene
+	if cur != null:
+		var hud := cur.get_node_or_null("HUD")
+		if hud != null and hud.has_method("is_any_overlay_open") and bool(hud.call("is_any_overlay_open")):
+			return true
+	return false
+
+
+func _reset_touch_state() -> void:
+	_joystick_touch_idx = -1
+	_look_touch_idx = -1
+	_joystick_vector = Vector2.ZERO
+	_joystick_use_floating = false
+	if _joystick_stick != null:
+		var center_off := (JOYSTICK_SIZE - KNOB_SIZE) * 0.5
+		_joystick_stick.position = Vector2(center_off, center_off)
+	var veh := _get_active_vehicle()
+	if veh != null:
+		if veh.has_method("set_mobile_boost"):
+			veh.call("set_mobile_boost", false)
+		if veh.has_method("set_mobile_brake"):
+			veh.call("set_mobile_brake", false)
 
 
 func _build_ui() -> void:
@@ -150,10 +226,14 @@ func _create_explore_controls(parent: Control) -> void:
 	_explore_group.add_child(_interact_button)
 	_register_layout_item("explore_interact", _interact_button, "交互", "BR", Vector2(-296.0, -212.0), Vector2(156.0, 156.0))
 
-	# 左侧弧位 (X): 视角切换
+	# 左侧弧位 (X): 视角切换（步行切 1P/3P，驾驶载具切车内外视角）
 	var view_btn := _make_circle_btn("视角", 112.0, 22, Color(0.10, 0.11, 0.14, 0.54), Color(1.0, 1.0, 1.0, 0.34))
 	view_btn.pressed.connect(func():
 		if _is_editing_layout:
+			return
+		var veh := _get_active_vehicle()
+		if veh != null and veh.has_method("toggle_camera_mode"):
+			veh.call("toggle_camera_mode")
 			return
 		var p := _get_player()
 		if p != null and p.has_method("toggle_camera_mode"):
@@ -172,41 +252,81 @@ func _create_explore_controls(parent: Control) -> void:
 	_explore_group.add_child(_aim_explore_btn)
 	_register_layout_item("explore_aim", _aim_explore_btn, "凝视缩放", "BR", Vector2(-446.0, -314.0), Vector2(116.0, 116.0))
 
-	# 上方弧位 (RB): 跳跃
-	var jump_btn := _make_circle_btn("跳跃", 114.0, 22, Color(0.10, 0.11, 0.14, 0.54), Color(1.0, 1.0, 1.0, 0.34))
-	jump_btn.pressed.connect(func():
+	# 上方弧位 (RB): 跳跃 / 载具加速（按住持续加速）
+	_jump_btn = _make_circle_btn("跳跃", 114.0, 22, Color(0.10, 0.11, 0.14, 0.54), Color(1.0, 1.0, 1.0, 0.34))
+	_jump_btn.button_down.connect(func():
 		if _is_editing_layout:
+			return
+		var veh := _get_active_vehicle()
+		if veh != null and veh.has_method("set_mobile_boost"):
+			veh.call("set_mobile_boost", true)
 			return
 		var p := _get_player()
 		if p != null and p.has_method("try_jump"):
 			p.call("try_jump")
 	)
-	_explore_group.add_child(jump_btn)
-	_register_layout_item("explore_jump", jump_btn, "跳跃", "BR", Vector2(-286.0, -392.0), Vector2(114.0, 114.0))
+	_jump_btn.button_up.connect(func():
+		var veh := _get_active_vehicle()
+		if veh != null and veh.has_method("set_mobile_boost"):
+			veh.call("set_mobile_boost", false)
+	)
+	_explore_group.add_child(_jump_btn)
+	_register_layout_item("explore_jump", _jump_btn, "跳跃 / 加速", "BR", Vector2(-286.0, -392.0), Vector2(114.0, 114.0))
 
-	# 右侧弧位 (B): 下蹲
+	# 右侧弧位 (B): 下蹲 / 载具刹车与鸣笛
 	_crouch_btn = _make_circle_btn("下蹲", 112.0, 22, Color(0.10, 0.11, 0.14, 0.54), Color(1.0, 1.0, 1.0, 0.34))
-	_crouch_btn.pressed.connect(func():
-		if not _is_editing_layout:
-			_tap_key(KEY_C)
+	_crouch_btn.button_down.connect(func():
+		if _is_editing_layout:
+			return
+		var veh := _get_active_vehicle()
+		if veh != null and veh.has_method("set_mobile_brake"):
+			veh.call("set_mobile_brake", true)
+			return
+		_tap_key(KEY_C)
+	)
+	_crouch_btn.button_up.connect(func():
+		var veh := _get_active_vehicle()
+		if veh != null and veh.has_method("set_mobile_brake"):
+			veh.call("set_mobile_brake", false)
 	)
 	_explore_group.add_child(_crouch_btn)
-	_register_layout_item("explore_crouch", _crouch_btn, "下蹲", "BR", Vector2(-124.0, -280.0), Vector2(112.0, 112.0))
+	_register_layout_item("explore_crouch", _crouch_btn, "下蹲 / 刹车", "BR", Vector2(-124.0, -280.0), Vector2(112.0, 112.0))
 
-	# 右上胶囊快捷栏
+	# 左手摇杆上方高频快捷双圆键：座驾召唤（一键三选） + 时空穿越（2008↔2026）
+	_vehicle_btn = _make_circle_btn("座驾", 104.0, 22, Color(0.08, 0.24, 0.30, 0.68), Color(0.45, 0.90, 1.0, 0.78))
+	_vehicle_btn.pressed.connect(func():
+		if _is_editing_layout:
+			return
+		var cur := get_tree().current_scene
+		var hud := cur.get_node_or_null("HUD") if cur != null else null
+		if hud != null and hud.has_method("open_vehicle_picker"):
+			hud.call("open_vehicle_picker")
+	)
+	_explore_group.add_child(_vehicle_btn)
+	_register_layout_item("explore_vehicle", _vehicle_btn, "召唤座驾", "BL", Vector2(150.0, -392.0), Vector2(104.0, 104.0))
+
+	_era_btn = _make_circle_btn("时空", 104.0, 22, Color(0.36, 0.26, 0.08, 0.68), Color(1.0, 0.86, 0.42, 0.80))
+	_era_btn.pressed.connect(func():
+		if not _is_editing_layout:
+			_tap_key(KEY_T)
+	)
+	_explore_group.add_child(_era_btn)
+	_register_layout_item("explore_era", _era_btn, "时空穿越", "BL", Vector2(284.0, -392.0), Vector2(104.0, 104.0))
+
+	# 右上胶囊快捷栏（精简为 4 枚工具键：地图 / 背包 / 手账 / 拍照，清爽不拥挤）
 	var top_bar := HBoxContainer.new()
 	top_bar.alignment = BoxContainer.ALIGNMENT_END
 	top_bar.add_theme_constant_override("separation", 10)
 	_explore_group.add_child(top_bar)
-	for item in [["地图", KEY_M], ["手账", KEY_TAB], ["背包", KEY_B], ["拍照", KEY_P], ["时空", KEY_T]]:
-		var b := _make_pill_btn(str(item[0]), 90.0, 56.0, 20, Color(0.10, 0.11, 0.14, 0.60), Color(1.0, 1.0, 1.0, 0.35))
+	for item in [["地图", KEY_M], ["背包", KEY_B], ["手账", KEY_TAB], ["拍照", KEY_P]]:
+		var b := _make_pill_btn(str(item[0]), 88.0, 54.0, 20, Color(0.10, 0.11, 0.14, 0.60), Color(1.0, 1.0, 1.0, 0.35))
 		var kc: Key = item[1]
 		b.pressed.connect(func():
 			if not _is_editing_layout:
 				_tap_key(kc)
 		)
 		top_bar.add_child(b)
-	_register_layout_item("explore_top_bar", top_bar, "顶部快捷栏", "TR", Vector2(-380.0, 50.0), Vector2(490.0, 56.0))
+	_register_layout_item("explore_top_bar", top_bar, "顶部快捷栏", "TR", Vector2(-332.0, 50.0), Vector2(390.0, 54.0))
 
 
 func _create_combat_controls(parent: Control) -> void:
@@ -681,7 +801,7 @@ func _move_layout_item_to_screen_pos(id: String, target_center: Vector2) -> void
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or _is_editing_layout:
+	if not visible or _is_editing_layout or _overlay_hidden:
 		return
 	if event is InputEventScreenTouch:
 		_handle_touch(event as InputEventScreenTouch)
@@ -694,6 +814,15 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 	if event.pressed:
 		if _joystick_touch_idx == -1 and event.position.x < vp_w * 0.45:
 			_joystick_touch_idx = event.index
+			var base_center := _joystick_base.global_position + _joystick_base.size * 0.5 if _joystick_base != null else event.position
+			var joy_scale := float(_layout_items.get("joystick", {}).get("scale", 1.0))
+			# 若落点靠近固定摇杆则沿用底座中心，若落在左半屏其他舒适区域则启用动态落点原点，告别误触猛冲
+			if event.position.distance_to(base_center) <= JOYSTICK_RADIUS * joy_scale * 1.45:
+				_joystick_use_floating = false
+				_joystick_origin = base_center
+			else:
+				_joystick_use_floating = true
+				_joystick_origin = event.position
 			_update_joystick(event.position)
 		elif _look_touch_idx == -1 and event.position.x >= vp_w * 0.45:
 			_look_touch_idx = event.index
@@ -702,6 +831,7 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 		if event.index == _joystick_touch_idx:
 			_joystick_touch_idx = -1
 			_joystick_vector = Vector2.ZERO
+			_joystick_use_floating = false
 			if _joystick_stick != null:
 				var center_off := (JOYSTICK_SIZE - KNOB_SIZE) * 0.5
 				_joystick_stick.position = Vector2(center_off, center_off)
@@ -715,6 +845,10 @@ func _handle_drag(event: InputEventScreenDrag) -> void:
 	elif event.index == _look_touch_idx:
 		var look_delta := event.position - _look_last_pos
 		_look_last_pos = event.position
+		var veh := _get_active_vehicle()
+		if veh != null and veh.has_method("handle_mobile_look"):
+			veh.call("handle_mobile_look", look_delta * 1.45)
+			return
 		var p := _get_player()
 		if p != null and p.has_method("_handle_mobile_look"):
 			p.call("_handle_mobile_look", look_delta * 1.45)
@@ -724,11 +858,12 @@ func _update_joystick(touch_pos: Vector2) -> void:
 	if _joystick_base == null or _joystick_stick == null:
 		return
 	var joy_scale := float(_layout_items.get("joystick", {}).get("scale", 1.0))
-	var base_center := _joystick_base.global_position + _joystick_base.size * 0.5
-	var delta := (touch_pos - base_center) / maxf(0.5, joy_scale)
+	var origin := _joystick_origin if _joystick_use_floating else (_joystick_base.global_position + _joystick_base.size * 0.5)
+	var delta := (touch_pos - origin) / maxf(0.5, joy_scale)
 	if delta.length() > JOYSTICK_RADIUS:
 		delta = delta.normalized() * JOYSTICK_RADIUS
-	_joystick_vector = delta / JOYSTICK_RADIUS
+	var norm_vec := delta / JOYSTICK_RADIUS
+	_joystick_vector = Vector2.ZERO if norm_vec.length() < 0.10 else norm_vec
 	var center_off := (JOYSTICK_SIZE - KNOB_SIZE) * 0.5
 	_joystick_stick.position = Vector2(center_off, center_off) + delta
 
@@ -747,6 +882,13 @@ func hide_interact_button() -> void:
 
 func _get_player() -> Node:
 	return get_tree().get_first_node_in_group("player")
+
+
+func _get_active_vehicle() -> Node:
+	for v in get_tree().get_nodes_in_group("town_vehicles"):
+		if v.get("is_occupied") == true:
+			return v
+	return null
 
 
 func _set_player_focus_zoom(on: bool) -> void:
@@ -790,6 +932,10 @@ func _tap_key(key_code: Key) -> void:
 
 func _on_interact_pressed() -> void:
 	if _is_editing_layout:
+		return
+	var veh := _get_active_vehicle()
+	if veh != null and veh.has_method("dismount_driver"):
+		veh.call("dismount_driver")
 		return
 	var p := _get_player()
 	if p != null and p.has_method("_trigger_pending_object"):

@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/post_process.tscn" id="6"]
 
 [sub_resource type="BoxShape3D" id="SubResource_TownGround"]
-size = Vector3(1100, 0.4, 1100)
+size = Vector3(1500, 0.4, 1500)
 
 [node name="ZhangbangTown" type="Node3D"]
 script = ExtResource("1")

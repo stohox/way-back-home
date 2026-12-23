@@ -1,85 +1,65 @@
 {
-  "generated_at": "2026-12-21 16:25:12",
+  "generated_at": "2026-12-23 19:04:57",
   "items": [
     {
-      "category": "props",
-      "file": "prop_bbq_stall_2008.glb",
+      "category": "characters",
+      "file": "npc_school_guard.glb",
       "status": "ok",
-      "tris_before": 1990264,
-      "tris_after": 15868,
-      "min_z": 0.0004,
+      "tris_before": 1992834,
+      "tris_after": 26000,
+      "min_z": 0.1863,
       "godot_box_size": [
-        2.402,
-        2.088,
-        0.818
+        0.883,
+        1.439,
+        0.628
       ],
       "double_sided_materials": 1,
       "resized_textures": 3,
-      "out_size_mb": 1.3,
-      "rig_note": "",
+      "out_size_mb": 2.29,
+      "rig_note": "Rigged to 20-bone armature (npc_school_guard.glb)",
       "lod1": "",
-      "elapsed_sec": 185.19,
-      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\props\\prop_bbq_stall_2008.glb"
+      "elapsed_sec": 74.87,
+      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\npcs\\npc_school_guard.glb"
     },
     {
-      "category": "vehicles",
-      "file": "veh_bicycle_2008.glb",
+      "category": "characters",
+      "file": "npc_uyghur_uncle_2008.glb",
       "status": "ok",
-      "tris_before": 1992472,
-      "tris_after": 41999,
-      "min_z": -0.0002,
+      "tris_before": 1976626,
+      "tris_after": 26000,
+      "min_z": 0.1932,
       "godot_box_size": [
-        1.749,
-        1.068,
-        0.548
+        0.794,
+        1.482,
+        0.61
       ],
       "double_sided_materials": 1,
       "resized_textures": 3,
-      "out_size_mb": 2.62,
-      "rig_note": "",
+      "out_size_mb": 2.72,
+      "rig_note": "Rigged to 20-bone armature (npc_uyghur_uncle_2008.glb)",
       "lod1": "",
-      "elapsed_sec": 67.05,
-      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\vehicles\\veh_bicycle_2008.glb"
+      "elapsed_sec": 80.11,
+      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\npcs\\npc_uyghur_uncle_2008.glb"
     },
     {
-      "category": "vehicles",
-      "file": "veh_driving_school_car_2026.glb",
+      "category": "characters",
+      "file": "npc_uyghur_uncle_2026.glb",
       "status": "ok",
-      "tris_before": 1982932,
-      "tris_after": 23999,
-      "min_z": 0.0004,
+      "tris_before": 1987386,
+      "tris_after": 25999,
+      "min_z": 0.1906,
       "godot_box_size": [
-        1.774,
-        1.579,
-        4.4
+        0.806,
+        1.499,
+        0.615
       ],
       "double_sided_materials": 1,
       "resized_textures": 3,
-      "out_size_mb": 1.68,
-      "rig_note": "",
+      "out_size_mb": 2.34,
+      "rig_note": "Rigged to 20-bone armature (npc_uyghur_uncle_2026.glb)",
       "lod1": "",
-      "elapsed_sec": 64.84,
-      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\vehicles\\veh_driving_school_car_2026.glb"
-    },
-    {
-      "category": "vehicles",
-      "file": "veh_motorcycle_2008.glb",
-      "status": "ok",
-      "tris_before": 1976766,
-      "tris_after": 27999,
-      "min_z": -0.0008,
-      "godot_box_size": [
-        2.049,
-        1.328,
-        0.852
-      ],
-      "double_sided_materials": 1,
-      "resized_textures": 3,
-      "out_size_mb": 2.17,
-      "rig_note": "",
-      "lod1": "",
-      "elapsed_sec": 67.79,
-      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\vehicles\\veh_motorcycle_2008.glb"
+      "elapsed_sec": 148.87,
+      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\npcs\\npc_uyghur_uncle_2026.glb"
     }
   ]
 }

@@ -64,6 +64,18 @@ var _has_tracked_pos: bool = false
 var _has_custom_waypoint: bool = false
 var _custom_waypoint_pos: Vector3 = Vector3.ZERO
 var _custom_waypoint_label: String = "导航点"
+var _time_weather_open: bool = false
+var _time_weather_btn: Button = null
+var _time_weather_overlay: Control = null
+var _tw_status_lbl: Label = null
+var _tw_slider: HSlider = null
+var _tw_auto_check: CheckButton = null
+var _tw_weather_btns: Dictionary = {}
+var _tw_syncing_ui: bool = false
+var _vehicle_picker_open: bool = false
+var _vehicle_picker_btn: Button = null
+var _vehicle_picker_overlay: Control = null
+var _vehicle_picker_box: VBoxContainer = null
 
 
 func _ready() -> void:
@@ -96,6 +108,8 @@ func _ready() -> void:
 	_create_photo_mode_bar()
 	_create_backpack_overlay()
 	_create_quest_and_compass_ui()
+	_create_time_weather_ui()
+	_create_vehicle_picker_ui()
 	_connect_quest_signals()
 
 
@@ -198,10 +212,54 @@ func _unhandled_input(event: InputEvent) -> void:
 				close_journal()
 			if _backpack_open:
 				close_backpack()
+			if _time_weather_open:
+				close_time_weather_panel()
 			if _town_map_open:
 				close_town_map()
 			else:
 				open_town_map()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_G or event.physical_keycode == KEY_G:
+			if _photo_mode_active or EraController.is_transitioning or NarrationSystem.is_playing:
+				return
+			if _journal_open:
+				close_journal()
+			if _backpack_open:
+				close_backpack()
+			if _town_map_open:
+				close_town_map()
+			if _vehicle_picker_open:
+				close_vehicle_picker()
+			if _time_weather_open:
+				close_time_weather_panel()
+			else:
+				open_time_weather_panel()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_R or event.physical_keycode == KEY_R:
+			if _photo_mode_active or EraController.is_transitioning or NarrationSystem.is_playing:
+				return
+			if _journal_open:
+				close_journal()
+			if _backpack_open:
+				close_backpack()
+			if _town_map_open:
+				close_town_map()
+			if _time_weather_open:
+				close_time_weather_panel()
+			if _vehicle_picker_open:
+				close_vehicle_picker()
+			else:
+				open_vehicle_picker()
+			get_viewport().set_input_as_handled()
+		elif _vehicle_picker_open and event.keycode in [KEY_1, KEY_2, KEY_3]:
+			var idx := 0 if event.keycode == KEY_1 else (1 if event.keycode == KEY_2 else 2)
+			_summon_vehicle_by_index(idx)
+			get_viewport().set_input_as_handled()
+		elif (event.keycode == KEY_ESCAPE or event.physical_keycode == KEY_ESCAPE) and (_time_weather_open or _vehicle_picker_open):
+			if _time_weather_open:
+				close_time_weather_panel()
+			if _vehicle_picker_open:
+				close_vehicle_picker()
 			get_viewport().set_input_as_handled()
 
 
@@ -240,7 +298,7 @@ func is_backpack_open() -> bool:
 
 func is_any_overlay_open() -> bool:
 	var dlg_open := DialogueManager != null and DialogueManager.is_active
-	return _journal_open or _backpack_open or _photo_mode_active or _town_map_open or dlg_open
+	return _journal_open or _backpack_open or _photo_mode_active or _town_map_open or _time_weather_open or _vehicle_picker_open or dlg_open
 
 
 func register_town_map_ui(map_ui: Node) -> void:
@@ -755,6 +813,10 @@ func _sync_quest_hud_visibility() -> void:
 		_quest_panel.visible = not hide_hud and QuestManager != null and not QuestManager.get_tracked_objective().is_empty()
 	if _compass_panel != null:
 		_compass_panel.visible = not hide_hud and (_has_tracked_pos or _has_custom_waypoint)
+	if _time_weather_btn != null:
+		_time_weather_btn.visible = not hide_hud
+	if _vehicle_picker_btn != null:
+		_vehicle_picker_btn.visible = not hide_hud and not OS.has_feature("android")
 
 
 func set_custom_waypoint(world_pos: Vector3, label: String = "导航点") -> void:
@@ -839,3 +901,385 @@ func _select_backpack_item(item_id: String) -> void:
 	if _backpack_item_preview != null and _backpack_item_preview.has_method("load_model"):
 		var model_path := str(meta.get("model", ""))
 		_backpack_item_preview.call("load_model", model_path)
+
+
+func _create_time_weather_ui() -> void:
+	var root_ctrl := get_node_or_null("Root")
+	if root_ctrl == null or TimeWeatherManager == null:
+		return
+
+	# 右上角时间与天气快捷胶囊按钮（桌面按 G 或点击打开，移动端放大并稳妥避开顶部快捷栏）
+	var is_mobile := OS.has_feature("android")
+	_time_weather_btn = Button.new()
+	_time_weather_btn.name = "TimeWeatherPill"
+	_time_weather_btn.focus_mode = Control.FOCUS_NONE
+	_time_weather_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_time_weather_btn.offset_left = -264.0 if not is_mobile else -280.0
+	_time_weather_btn.offset_top = 60.0 if not is_mobile else 92.0
+	_time_weather_btn.offset_right = -24.0
+	_time_weather_btn.offset_bottom = _time_weather_btn.offset_top + (36.0 if not is_mobile else 44.0)
+	_time_weather_btn.add_theme_font_size_override("font_size", 15 if not is_mobile else 17)
+	_time_weather_btn.pressed.connect(func():
+		if _time_weather_open:
+			close_time_weather_panel()
+		else:
+			open_time_weather_panel()
+	)
+	root_ctrl.add_child(_time_weather_btn)
+
+	# 居中的时间与天气选择面板（移动端加宽加大按钮方便拇指点选）
+	_time_weather_overlay = Control.new()
+	_time_weather_overlay.name = "TimeWeatherOverlay"
+	_time_weather_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_time_weather_overlay.visible = false
+	root_ctrl.add_child(_time_weather_overlay)
+
+	var dimmer := ColorRect.new()
+	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dimmer.color = Color(0.03, 0.04, 0.07, 0.45)
+	_time_weather_overlay.add_child(dimmer)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	var half_w := 340.0 if is_mobile else 290.0
+	var half_h := 235.0 if is_mobile else 205.0
+	panel.offset_left = -half_w
+	panel.offset_top = -half_h
+	panel.offset_right = half_w
+	panel.offset_bottom = half_h
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.10, 0.14, 0.94)
+	style.border_color = Color(0.88, 0.76, 0.48, 0.72)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	panel.add_theme_stylebox_override("panel", style)
+	_time_weather_overlay.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 22)
+	margin.add_theme_constant_override("margin_right", 22)
+	margin.add_theme_constant_override("margin_top", 18)
+	margin.add_theme_constant_override("margin_bottom", 18)
+	panel.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	margin.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "张塝镇 · 天气与时间控制"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 21)
+	title.add_theme_color_override("font_color", Color(0.98, 0.90, 0.66))
+	vbox.add_child(title)
+
+	_tw_status_lbl = Label.new()
+	_tw_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tw_status_lbl.add_theme_font_size_override("font_size", 15)
+	_tw_status_lbl.add_theme_color_override("font_color", Color(0.86, 0.92, 0.98))
+	vbox.add_child(_tw_status_lbl)
+
+	# 快捷时刻按钮行
+	var preset_lbl := Label.new()
+	preset_lbl.text = "快捷时刻（19:00 后路灯与市场广告牌自动亮灯）："
+	preset_lbl.add_theme_font_size_override("font_size", 14)
+	preset_lbl.add_theme_color_override("font_color", Color(0.80, 0.82, 0.86))
+	vbox.add_child(preset_lbl)
+
+	var preset_row := HBoxContainer.new()
+	preset_row.add_theme_constant_override("separation", 6)
+	vbox.add_child(preset_row)
+	for pr in [
+		["清晨 07:00", 7.0],
+		["正午 12:00", 12.0],
+		["黄昏 17:45", 17.75],
+		["夜市 19:30", 19.5],
+		["深夜 22:30", 22.5],
+	]:
+		var b := Button.new()
+		b.text = str(pr[0])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 46 if is_mobile else 34)
+		var target_h := float(pr[1])
+		b.pressed.connect(func():
+			TimeWeatherManager.set_time_of_day(target_h)
+		)
+		preset_row.add_child(b)
+
+	# 24 小时平滑时间滑块
+	var slider_row := HBoxContainer.new()
+	slider_row.add_theme_constant_override("separation", 10)
+	vbox.add_child(slider_row)
+	var s_lbl := Label.new()
+	s_lbl.text = "自定义时刻"
+	s_lbl.add_theme_font_size_override("font_size", 14)
+	slider_row.add_child(s_lbl)
+	_tw_slider = HSlider.new()
+	_tw_slider.min_value = 0.0
+	_tw_slider.max_value = 23.75
+	_tw_slider.step = 0.25
+	_tw_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tw_slider.value_changed.connect(func(v: float):
+		if _tw_syncing_ui:
+			return
+		TimeWeatherManager.set_time_of_day(v)
+	)
+	slider_row.add_child(_tw_slider)
+
+	# 天气选择行
+	var w_lbl := Label.new()
+	w_lbl.text = "天气切换："
+	w_lbl.add_theme_font_size_override("font_size", 14)
+	w_lbl.add_theme_color_override("font_color", Color(0.80, 0.82, 0.86))
+	vbox.add_child(w_lbl)
+
+	var weather_row := HBoxContainer.new()
+	weather_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(weather_row)
+	for wid in TimeWeatherManager.VALID_WEATHERS:
+		var wb := Button.new()
+		wb.text = "%s %s" % [str(TimeWeatherManager.WEATHER_ICONS[wid]), str(TimeWeatherManager.WEATHER_LABELS[wid])]
+		wb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wb.custom_minimum_size = Vector2(0, 48 if is_mobile else 36)
+		var w_capture: String = wid
+		wb.pressed.connect(func():
+			TimeWeatherManager.set_weather(w_capture)
+		)
+		weather_row.add_child(wb)
+		_tw_weather_btns[wid] = wb
+
+	# 自动时间流动开关
+	_tw_auto_check = CheckButton.new()
+	_tw_auto_check.text = "开启自动昼夜时间流动"
+	_tw_auto_check.toggled.connect(func(on: bool):
+		if _tw_syncing_ui:
+			return
+		TimeWeatherManager.set_auto_cycle(on)
+	)
+	vbox.add_child(_tw_auto_check)
+
+	var close_btn := Button.new()
+	close_btn.text = "完成并返回 (G / ESC)"
+	close_btn.custom_minimum_size = Vector2(210, 38)
+	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_btn.pressed.connect(close_time_weather_panel)
+	vbox.add_child(close_btn)
+
+	TimeWeatherManager.time_weather_changed.connect(_on_hud_time_weather_changed)
+	_refresh_time_weather_ui()
+
+
+func _on_hud_time_weather_changed(_hour: float, _weather: String, _night_lights: bool) -> void:
+	_refresh_time_weather_ui()
+
+
+func _refresh_time_weather_ui() -> void:
+	if TimeWeatherManager == null:
+		return
+	if _time_weather_btn != null:
+		var key_hint := "" if OS.has_feature("android") else " [G]"
+		_time_weather_btn.text = "%s%s" % [TimeWeatherManager.get_hud_summary(), key_hint]
+	if _tw_status_lbl != null:
+		var lamp_tip := "💡 路灯与市场广告牌：已亮起" if TimeWeatherManager.is_night_lights_on() else "☀ 白昼模式（19:00 自动亮灯）"
+		_tw_status_lbl.text = "%s · %s · %s   |   %s" % [
+			TimeWeatherManager.get_formatted_time(),
+			TimeWeatherManager.get_period_label(),
+			TimeWeatherManager.get_weather_label(),
+			lamp_tip,
+		]
+	_tw_syncing_ui = true
+	if _tw_slider != null:
+		_tw_slider.value = snappedf(TimeWeatherManager.time_of_day, 0.25)
+	if _tw_auto_check != null:
+		_tw_auto_check.button_pressed = TimeWeatherManager.auto_cycle
+	for wid in _tw_weather_btns.keys():
+		var wb := _tw_weather_btns[wid] as Button
+		if wb != null:
+			wb.modulate = Color(1.0, 0.92, 0.62) if wid == TimeWeatherManager.weather else Color(0.84, 0.86, 0.90)
+	_tw_syncing_ui = false
+
+
+func open_time_weather_panel() -> void:
+	if _time_weather_overlay == null:
+		return
+	_time_weather_open = true
+	AudioBus.play_sfx("ui_click", -6.0)
+	_refresh_time_weather_ui()
+	_time_weather_overlay.visible = true
+	crosshair.visible = false
+	if not OS.has_feature("android"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func close_time_weather_panel() -> void:
+	_time_weather_open = false
+	if _time_weather_overlay != null:
+		_time_weather_overlay.visible = false
+	crosshair.visible = not is_any_overlay_open()
+	if not OS.has_feature("android") and not get_tree().paused and not is_any_overlay_open():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _create_vehicle_picker_ui() -> void:
+	var root_ctrl := get_node_or_null("Root")
+	if root_ctrl == null:
+		return
+	var is_mobile := OS.has_feature("android")
+
+	# 桌面端右上角紧凑「座驾 [R]」按钮（移动端已集成到左手摇杆上方专属圆形「座驾」按键）
+	_vehicle_picker_btn = Button.new()
+	_vehicle_picker_btn.name = "VehicleSummonPill"
+	_vehicle_picker_btn.focus_mode = Control.FOCUS_NONE
+	_vehicle_picker_btn.text = "🚗 座驾 [R]"
+	_vehicle_picker_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_vehicle_picker_btn.offset_left = -392.0
+	_vehicle_picker_btn.offset_top = 60.0
+	_vehicle_picker_btn.offset_right = -274.0
+	_vehicle_picker_btn.offset_bottom = 96.0
+	_vehicle_picker_btn.add_theme_font_size_override("font_size", 15)
+	_vehicle_picker_btn.visible = not is_mobile
+	_vehicle_picker_btn.pressed.connect(func():
+		if _vehicle_picker_open:
+			close_vehicle_picker()
+		else:
+			open_vehicle_picker()
+	)
+	root_ctrl.add_child(_vehicle_picker_btn)
+
+	# 3 种座驾一键选择弹窗（教练车 / 125 摩托 / 二八自行车）
+	_vehicle_picker_overlay = Control.new()
+	_vehicle_picker_overlay.name = "VehiclePickerOverlay"
+	_vehicle_picker_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vehicle_picker_overlay.visible = false
+	root_ctrl.add_child(_vehicle_picker_overlay)
+
+	var dimmer := ColorRect.new()
+	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dimmer.color = Color(0.03, 0.04, 0.07, 0.48)
+	_vehicle_picker_overlay.add_child(dimmer)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	var half_w := 310.0 if is_mobile else 260.0
+	var half_h := 196.0 if is_mobile else 172.0
+	panel.offset_left = -half_w
+	panel.offset_top = -half_h
+	panel.offset_right = half_w
+	panel.offset_bottom = half_h
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.10, 0.14, 0.94)
+	style.border_color = Color(0.42, 0.86, 0.94, 0.72)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(14)
+	panel.add_theme_stylebox_override("panel", style)
+	_vehicle_picker_overlay.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", 16)
+	panel.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	margin.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "选择要召唤的座驾"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 22 if is_mobile else 20)
+	title.add_theme_color_override("font_color", Color(0.98, 0.92, 0.70))
+	vbox.add_child(title)
+
+	_vehicle_picker_box = VBoxContainer.new()
+	_vehicle_picker_box.add_theme_constant_override("separation", 10)
+	vbox.add_child(_vehicle_picker_box)
+
+	var close_btn := Button.new()
+	close_btn.text = "取消" if is_mobile else "取消 (R / ESC)"
+	close_btn.custom_minimum_size = Vector2(180, 44 if is_mobile else 36)
+	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_btn.pressed.connect(close_vehicle_picker)
+	vbox.add_child(close_btn)
+
+
+func _rebuild_vehicle_picker_list() -> void:
+	if _vehicle_picker_box == null:
+		return
+	for ch in _vehicle_picker_box.get_children():
+		ch.queue_free()
+
+	var is_mobile := OS.has_feature("android")
+	var items: Array = []
+	var cur := get_tree().current_scene
+	if cur != null and cur.has_method("get_available_vehicles"):
+		items = cur.call("get_available_vehicles")
+	if items.is_empty():
+		items = [
+			{"id": "car_driving_school", "name": "东升教练车", "icon": "🚗", "desc": "稳重四轮 · 适合长途兜风"},
+			{"id": "moto_village", "name": "125 跨骑摩托", "icon": "🏍", "desc": "灵巧提速 · 穿越稻田乡道"},
+			{"id": "bike_qiaodong", "name": "二八大杠自行车", "icon": "🚲", "desc": "2008 怀旧 · 慢逛桥东老街"},
+		]
+
+	for i in range(items.size()):
+		var vd: Dictionary = items[i]
+		var vid := str(vd.get("id", ""))
+		var key_prefix := "" if is_mobile else ("[%d] " % (i + 1))
+		var btn := Button.new()
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.custom_minimum_size = Vector2(0, 56 if is_mobile else 46)
+		btn.add_theme_font_size_override("font_size", 19 if is_mobile else 16)
+		btn.text = "  %s%s %s   —   %s" % [key_prefix, str(vd.get("icon", "🚗")), str(vd.get("name", vid)), str(vd.get("desc", ""))]
+		var cap_id: String = vid
+		btn.pressed.connect(func():
+			_summon_vehicle_by_id(cap_id)
+		)
+		_vehicle_picker_box.add_child(btn)
+
+
+func _summon_vehicle_by_index(idx: int) -> void:
+	var cur := get_tree().current_scene
+	var ids := ["car_driving_school", "moto_village", "bike_qiaodong"]
+	if cur != null and cur.has_method("get_available_vehicles"):
+		var avail: Array = cur.call("get_available_vehicles")
+		if idx >= 0 and idx < avail.size():
+			_summon_vehicle_by_id(str((avail[idx] as Dictionary).get("id", "")))
+			return
+	if idx >= 0 and idx < ids.size():
+		_summon_vehicle_by_id(ids[idx])
+
+
+func _summon_vehicle_by_id(vehicle_id: String) -> void:
+	close_vehicle_picker()
+	var cur := get_tree().current_scene
+	if cur != null and cur.has_method("summon_vehicle_by_id"):
+		cur.call("summon_vehicle_by_id", vehicle_id)
+	else:
+		show_toast("当前场景不支持召唤座驾，请在张塝镇主世界使用", 2.2)
+
+
+func open_vehicle_picker() -> void:
+	if _vehicle_picker_overlay == null:
+		return
+	var cur := get_tree().current_scene
+	if cur == null or not cur.has_method("summon_vehicle_by_id"):
+		show_toast("仅在张塝镇主世界可召唤座驾", 2.0)
+		return
+	_vehicle_picker_open = true
+	AudioBus.play_sfx("ui_click", -6.0)
+	_rebuild_vehicle_picker_list()
+	_vehicle_picker_overlay.visible = true
+	crosshair.visible = false
+	if not OS.has_feature("android"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func close_vehicle_picker() -> void:
+	_vehicle_picker_open = false
+	if _vehicle_picker_overlay != null:
+		_vehicle_picker_overlay.visible = false
+	crosshair.visible = not is_any_overlay_open()
+	if not OS.has_feature("android") and not get_tree().paused and not is_any_overlay_open():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

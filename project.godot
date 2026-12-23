@@ -39,6 +39,7 @@ Bootstrap="*res://scripts/autoload/bootstrap.gd"
 EndingManager="*res://scripts/autoload/ending_manager.gd"
 DialogueManager="*res://scripts/autoload/dialogue_manager.gd"
 QuestManager="*res://scripts/autoload/quest_manager.gd"
+TimeWeatherManager="*res://scripts/autoload/time_weather_manager.gd"
 
 [display]
 

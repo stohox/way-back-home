@@ -14,6 +14,7 @@
 """
 
 import argparse
+import json
 import math
 import os
 import random
@@ -381,48 +382,71 @@ def build_town_shophouse(
             0.0, total_h + 1.8, 0.0,
             width * 0.78, depth * 0.78, ridge_h=2.4, ridge_inset=0.8
         )
-        # 标志性二三层竖向绿底招牌块
-        era08_col.add_local_box(
-            "Sign08Green", mats["Sign08Green"],
+
+    # 7) 二楼 & 三楼临街大幅商业广告牌（白天清晰彩印，晚上 19:00 后统一亮灯！）
+    # 二楼广告牌：每栋连排临街楼二楼居中悬挂宽幅广告牌 + 金属边框
+    bb2_w = width * 0.78
+    bb2_h = 1.65
+    bb2_y = gf_h + fl_h * 0.56
+    shell_col.add_local_box(
+        "BillboardFrame", mats["BillboardFrame"],
+        cx, 0.0, cz, yaw_deg,
+        0.0, bb2_y, hz + 0.14,
+        bb2_w + 0.22, bb2_h + 0.22, 0.14
+    )
+    era08_col.add_local_box(
+        sign08_color_key, mats[sign08_color_key],
+        cx, 0.0, cz, yaw_deg,
+        0.0, bb2_y, hz + 0.22,
+        bb2_w, bb2_h, 0.10
+    )
+    era26_col.add_local_box(
+        sign26_color_key, mats[sign26_color_key],
+        cx, 0.0, cz, yaw_deg,
+        0.0, bb2_y, hz + 0.22,
+        bb2_w, bb2_h, 0.10
+    )
+
+    # 三楼广告牌：所有 ≥3 层临街楼在三楼挂大幅市场/商贸广告牌（支持夜间 19:00 同步亮灯）
+    if floors >= 3:
+        bb3_w = width * (0.86 if (big_billboard or is_landmark_corner) else 0.70)
+        bb3_h = 2.05 if (big_billboard or is_landmark_corner) else 1.55
+        bb3_y = gf_h + fl_h * 1.56
+        # 选用对比色灯箱让二楼与三楼广告牌色彩层次分明
+        alt08 = {"Sign08Red": "Sign08Blue", "Sign08Blue": "Sign08Yellow", "Sign08Green": "Sign08Red", "Sign08Yellow": "Sign08Green"}.get(sign08_color_key, "Sign08Blue")
+        alt26 = {"Sign26RedLit": "Sign26BlueLit", "Sign26BlueLit": "Sign26GoldLit", "Sign26GreenLit": "Sign26RedLit", "Sign26GoldLit": "Sign26BlueLit"}.get(sign26_color_key, "Sign26BlueLit")
+        shell_col.add_local_box(
+            "BillboardFrame", mats["BillboardFrame"],
             cx, 0.0, cz, yaw_deg,
-            0.0, gf_h + 2.6, hz + 0.18,
-            3.6, 3.8, 0.24
+            0.0, bb3_y, hz + 0.14,
+            bb3_w + 0.24, bb3_h + 0.24, 0.14
+        )
+        era08_col.add_local_box(
+            alt08, mats[alt08],
+            cx, 0.0, cz, yaw_deg,
+            0.0, bb3_y, hz + 0.22,
+            bb3_w, bb3_h, 0.10
         )
         era26_col.add_local_box(
-            "Sign26GreenLit", mats["Sign26GreenLit"],
+            alt26, mats[alt26],
             cx, 0.0, cz, yaw_deg,
-            0.0, gf_h + 2.6, hz + 0.18,
-            3.8, 4.0, 0.26
+            0.0, bb3_y, hz + 0.22,
+            bb3_w, bb3_h, 0.10
         )
 
-    # 7) 东口标志性巨大蓝色广告牌转角楼（概念图右侧路口 C 位主楼！）
-    if big_billboard:
-        era08_col.add_local_box(
-            "Sign08Blue", mats["Sign08Blue"],
-            cx, 0.0, cz, yaw_deg,
-            0.0, gf_h + 2.5, hz + 0.22,
-            width * 0.82, 3.2, 0.24
-        )
-        era26_col.add_local_box(
-            "Sign26BlueLit", mats["Sign26BlueLit"],
-            cx, 0.0, cz, yaw_deg,
-            0.0, gf_h + 2.5, hz + 0.22,
-            width * 0.86, 3.4, 0.26
-        )
-
-    # 8) 双年代底商门头招牌与雨棚（同一栋楼壳，切 2008 / 2026 无缝换店招！）
+    # 8) 双年代一楼底商门头招牌与雨棚（同一栋楼壳，切 2008 / 2026 无缝换店招！）
     # 2008：复古窄条喷绘店招 + 斜面布艺遮阳篷
     era08_col.add_local_box(
         sign08_color_key, mats[sign08_color_key],
         cx, 0.0, cz, yaw_deg,
         0.0, gf_h - 0.35, hz + 0.14,
-        width * 0.92, 0.95, 0.18
+        width * 0.96, 0.95, 0.18
     )
     era08_col.add_local_box(
         "Awning08", mats["Awning08"],
         cx, 0.0, cz, yaw_deg,
         0.0, gf_h - 1.05, hz + 0.85,
-        width * 0.90, 0.16, 1.55
+        width * 0.96, 0.16, 1.55
     )
 
     # 2026：加宽现代高亮亚克力灯箱招牌 + 简洁深灰铝板雨棚
@@ -430,13 +454,13 @@ def build_town_shophouse(
         sign26_color_key, mats[sign26_color_key],
         cx, 0.0, cz, yaw_deg,
         0.0, gf_h - 0.28, hz + 0.16,
-        width * 0.96, 1.25, 0.22
+        width * 0.98, 1.25, 0.22
     )
     era26_col.add_local_box(
         "Awning26", mats["Awning26"],
         cx, 0.0, cz, yaw_deg,
         0.0, gf_h - 1.05, hz + 0.72,
-        width * 0.94, 0.14, 1.25
+        width * 0.96, 0.14, 1.25
     )
 
 
@@ -456,6 +480,9 @@ def build_qiaodong_hub_scene():
         "WindowGlass": make_mat("WindowGlass", (0.20, 0.34, 0.44), roughness=0.16, metallic=0.15, specular=0.75),
         "ShopGlass": make_mat("ShopGlass", (0.16, 0.22, 0.28), roughness=0.22, specular=0.65),
         "BalconyRail": make_mat("BalconyRail", (0.34, 0.38, 0.42), roughness=0.50, metallic=0.45),
+        "BillboardFrame": make_mat("BillboardFrame", (0.24, 0.26, 0.30), roughness=0.55, metallic=0.40),
+        "LampPole": make_mat("LampPole", (0.30, 0.33, 0.36), roughness=0.48, metallic=0.55),
+        "LampBulb": make_mat("LampBulb", (1.0, 0.92, 0.72), roughness=0.25, emission=(1.0, 0.86, 0.54), emission_strength=0.05),
 
         # 屋顶（概念图标志性的青灰瓦 / 砖红瓦 / 蓝彩钢！饱和度适配 AgX/Godot ACES）
         "RoofSlate": make_mat("RoofSlate", (0.20, 0.23, 0.27), roughness=0.82),
@@ -521,7 +548,7 @@ def build_qiaodong_hub_scene():
     # 单独建对象 SM_Qiaodong_PlazaRoad 以便 TownWorld 同步切换 2008 水泥 / 2026 沥青材质
     bm_pr = bmesh.new()
     bot_v = [bm_pr.verts.new(gd_to_bl(px, -0.02, pz)) for (px, pz) in plaza_apron]
-    top_v = [bm_pr.verts.new(gd_to_bl(px, 0.018, pz)) for (px, pz) in plaza_apron]
+    top_v = [bm_pr.verts.new(gd_to_bl(px, 0.026, pz)) for (px, pz) in plaza_apron]
     bm_pr.faces.new(tuple(top_v))
     for i in range(len(plaza_apron)):
         ni = (i + 1) % len(plaza_apron)
@@ -659,112 +686,256 @@ def build_qiaodong_hub_scene():
         shell_col.add_local_box("ScooterDark", mats["ScooterDark"], mx, 0.0, mz, myaw, 0.0, 0.22, -0.46, 0.14, 0.42, 0.42)
 
     # ==========================================================================
-    # 3. 五大沿街建筑群（1:1 对齐概念图位置、高度、屋顶配色与门面朝向！）
-    #    注意：全部建筑严格退让路网边缘，且为桥东夜市摊位 (56..66, 76..84) 留足宽阔广场！
+    # 3. 沿街紧密连排建筑群（严格面向各自街道、楼体零缝隙紧挨、一楼商户 + 二三楼广告牌！）
     # ==========================================================================
-    buildings = [
-        # ---- Cluster A: 桥头正北 C 位弧角绿招牌地标楼 + 东北沿河商业一排 ----
-        dict(cx=28.0, cz=9.5, yaw_deg=-22.0, width=11.0, depth=10.0, floors=3,
+    buildings = []
+    sign_records = []
+
+    def add_building_with_signs(b_dict, label_1f=None, label_2f=None, label_3f=None):
+        buildings.append(b_dict)
+        rad = math.radians(b_dict["yaw_deg"])
+        nx, nz = math.sin(rad), math.cos(rad)
+        hz = b_dict["depth"] * 0.5
+        if label_1f is not None:
+            s08, s26 = label_1f
+            sign_records.append({
+                "pos": [round(b_dict["cx"] + nx * (hz + 0.32), 2), 3.55, round(b_dict["cz"] + nz * (hz + 0.32), 2)],
+                "yaw": round(b_dict["yaw_deg"], 1),
+                "s08": s08, "s26": s26, "tier": 1,
+            })
+        if label_2f is not None:
+            s08, s26 = label_2f
+            sign_records.append({
+                "pos": [round(b_dict["cx"] + nx * (hz + 0.34), 2), 5.58, round(b_dict["cz"] + nz * (hz + 0.34), 2)],
+                "yaw": round(b_dict["yaw_deg"], 1),
+                "s08": s08, "s26": s26, "tier": 2,
+            })
+        if label_3f is not None and b_dict.get("floors", 3) >= 3:
+            s08, s26 = label_3f
+            sign_records.append({
+                "pos": [round(b_dict["cx"] + nx * (hz + 0.34), 2), 8.68, round(b_dict["cz"] + nz * (hz + 0.34), 2)],
+                "yaw": round(b_dict["yaw_deg"], 1),
+                "s08": s08, "s26": s26, "tier": 3,
+            })
+
+    wall_cycle = ["WallWhite", "WallCream", "WallOchre", "WallGrey", "WallBrick"]
+    roof_cycle = ["RoofRed", "RoofSlate", "RoofBlue", "RoofSteelBlue"]
+    sign08_cycle = ["Sign08Red", "Sign08Blue", "Sign08Green", "Sign08Yellow"]
+    sign26_cycle = ["Sign26RedLit", "Sign26BlueLit", "Sign26GreenLit", "Sign26GoldLit"]
+
+    def add_street_row(p0, p1, side, setback, depth, start_along, shop_specs, row_seed=0):
+        """
+        沿街道 p0->p1 的一侧（side=+1 或 -1）生成严格面向街道、彼此零缝隙紧挨的连排商住楼。
+        - outward normal: ox, oz = (-uz * side, ux * side)
+        - front normal (朝向街道中心): nx, nz = -ox, -oz
+        - yaw_deg = atan2(nx, nz)
+        """
+        dx = p1[0] - p0[0]
+        dz = p1[1] - p0[1]
+        seg_len = math.hypot(dx, dz)
+        ux, uz = dx / seg_len, dz / seg_len
+        ox, oz = -uz * side, ux * side
+        nx, nz = -ox, -oz
+        yaw_deg = math.degrees(math.atan2(nx, nz))
+        cursor = start_along
+        for idx, spec in enumerate(shop_specs):
+            w = float(spec["w"])
+            floors = int(spec.get("floors", 3))
+            along = cursor + w * 0.5
+            cx = p0[0] + ux * along + ox * (setback + depth * 0.5)
+            cz = p0[1] + uz * along + oz * (setback + depth * 0.5)
+            k = row_seed + idx
+            b_dict = dict(
+                cx=cx, cz=cz, yaw_deg=yaw_deg, width=w, depth=depth, floors=floors,
+                wall_mat_key=spec.get("wall", wall_cycle[k % len(wall_cycle)]),
+                roof_mat_key=spec.get("roof", roof_cycle[k % len(roof_cycle)]),
+                sign08_color_key=spec.get("s08c", sign08_cycle[k % len(sign08_cycle)]),
+                sign26_color_key=spec.get("s26c", sign26_cycle[k % len(sign26_cycle)]),
+                has_balcony=False,  # 二三楼以醒目连排广告牌为主，避免阳台与广告牌穿插
+                roof_type=spec.get("roof_type", "flat_shed" if idx % 2 == 1 else "hip"),
+                is_landmark_corner=spec.get("landmark", False),
+                big_billboard=spec.get("big_bb", idx % 2 == 0),
+            )
+            add_building_with_signs(
+                b_dict,
+                label_1f=spec.get("l1"),
+                label_2f=spec.get("l2"),
+                label_3f=spec.get("l3"),
+            )
+            cursor += w  # 零缝隙紧密相连！
+
+    # 桥头正北 C 位绿标主楼（正对五岔路口广场，面向桥头）
+    add_building_with_signs(
+        dict(cx=25.5, cz=6.2, yaw_deg=-18.0, width=11.5, depth=9.5, floors=3,
              wall_mat_key="WallWhite", roof_mat_key="RoofSteelBlue",
              sign08_color_key="Sign08Green", sign26_color_key="Sign26GreenLit",
-             roof_type="flat_shed", is_landmark_corner=True),
-        dict(cx=41.5, cz=3.5, yaw_deg=-35.0, width=12.5, depth=9.2, floors=3,
-             wall_mat_key="WallCream", roof_mat_key="RoofRed",
-             sign08_color_key="Sign08Red", sign26_color_key="Sign26RedLit"),
-        dict(cx=53.5, cz=-5.0, yaw_deg=-36.0, width=12.0, depth=9.2, floors=3,
-             wall_mat_key="WallWhite", roof_mat_key="RoofSlate",
-             sign08_color_key="Sign08Blue", sign26_color_key="Sign26BlueLit"),
-        dict(cx=65.5, cz=-13.8, yaw_deg=-36.0, width=12.0, depth=9.0, floors=3,
-             wall_mat_key="WallGrey", roof_mat_key="RoofBlue",
-             sign08_color_key="Sign08Yellow", sign26_color_key="Sign26RedLit", roof_type="flat_shed"),
-        dict(cx=77.5, cz=-22.8, yaw_deg=-37.0, width=12.5, depth=9.0, floors=4,
-             wall_mat_key="WallOchre", roof_mat_key="RoofRed",
-             sign08_color_key="Sign08Green", sign26_color_key="Sign26GreenLit"),
+             has_balcony=False, roof_type="flat_shed", is_landmark_corner=True),
+        label_1f=("张塝百货供销社", "中国邮政 · 农业银行"),
+        label_2f=("供销社综合门市", "惠民金融服务站"),
+        label_3f=("张塝镇农贸百货大楼", "中国邮政储蓄 · 24H"),
+    )
 
-        # ---- Cluster B: 东口 C 位大蓝广告牌转角楼 + 东市场大街北排商铺 ----
-        dict(cx=62.0, cz=22.5, yaw_deg=-52.0, width=13.0, depth=10.5, floors=3,
-             wall_mat_key="WallCream", roof_mat_key="RoofRed",
-             sign08_color_key="Sign08Red", sign26_color_key="Sign26RedLit",
-             big_billboard=True),
-        dict(cx=78.0, cz=25.5, yaw_deg=-6.0, width=12.5, depth=9.2, floors=3,
-             wall_mat_key="WallBrick", roof_mat_key="RoofBlue",
-             sign08_color_key="Sign08Yellow", sign26_color_key="Sign26GoldLit", roof_type="flat_shed"),
-        dict(cx=91.5, cz=24.2, yaw_deg=-6.0, width=12.5, depth=9.2, floors=4,
-             wall_mat_key="WallWhite", roof_mat_key="RoofSlate",
-             sign08_color_key="Sign08Blue", sign26_color_key="Sign26BlueLit"),
-        dict(cx=105.0, cz=22.8, yaw_deg=-6.0, width=12.5, depth=9.2, floors=3,
-             wall_mat_key="WallOchre", roof_mat_key="RoofRed",
-             sign08_color_key="Sign08Green", sign26_color_key="Sign26GreenLit"),
-        dict(cx=118.5, cz=21.2, yaw_deg=-6.0, width=12.0, depth=9.0, floors=3,
-             wall_mat_key="WallCream", roof_mat_key="RoofSlate",
-             sign08_color_key="Sign08Red", sign26_color_key="Sign26RedLit"),
+    # Row 1: 东北沿河商业街北排（严格面向东北街，无缝紧挨 6 栋）
+    add_street_row(
+        (40.0, 19.0), (118.0, -42.0), side=+1, setback=8.2, depth=9.0, start_along=-1.0,
+        shop_specs=[
+            {"w": 11.5, "floors": 3, "s08c": "Sign08Red", "s26c": "Sign26RedLit",
+             "l1": ("张塝副食百货", "蜜雪冰城 · 张塝镇店"), "l2": ("烟酒副食批发部", "现磨咖啡 · 冰鲜柠檬水"), "l3": ("张塝桥东商业街", "蜜雪冰城 甜蜜蜜")},
+            {"w": 11.5, "floors": 3, "s08c": "Sign08Blue", "s26c": "Sign26BlueLit",
+             "l1": ("红星家电维修", "格力 · 美的专卖店"), "l2": ("彩电冰箱以旧换新", "全屋家电直销中心")},
+            {"w": 11.5, "floors": 3, "s08c": "Sign08Green", "s26c": "Sign26GreenLit",
+             "l1": ("张塝镇大药房", "益丰大药房 · 医保定点"), "l2": ("中西成药 惠民便民", "执业药师 24小时服务")},
+            {"w": 11.5, "floors": 4, "s08c": "Sign08Yellow", "s26c": "Sign26GoldLit",
+             "l1": ("顺风农资种子站", "金正大复合肥总代理"), "l2": ("化肥农药 良种直销", "乡村振兴农资服务中心"), "l3": ("蕲春农资大市场", "丰收万家 诚信经营")},
+            {"w": 11.5, "floors": 3, "l1": ("宏达五金水暖", "公牛开关 · 管材批发"), "l2": ("装饰建材一站配齐", "全屋定制水电安装")},
+            {"w": 11.5, "floors": 3, "l1": ("桥东大众早点", "老面馒头 · 牛肉面馆"), "l2": ("二楼特色家常小炒", "婚宴包席 空调雅座")},
+        ], row_seed=1,
+    )
 
-        # ---- Cluster C: 桥南西侧转角暖黄主楼 + 沿河西南商业街一排（稳坐东岸平地 y=0，背靠河堤绿树带！） ----
-        dict(cx=1.0, cz=34.0, yaw_deg=56.0, width=10.5, depth=8.2, floors=3,
-             wall_mat_key="WallCream", roof_mat_key="RoofSlate",
-             sign08_color_key="Sign08Red", sign26_color_key="Sign26RedLit", roof_type="flat_shed"),
-        dict(cx=-8.2, cz=47.5, yaw_deg=55.0, width=12.0, depth=8.2, floors=3,
-             wall_mat_key="WallWhite", roof_mat_key="RoofBlue",
-             sign08_color_key="Sign08Blue", sign26_color_key="Sign26BlueLit", roof_type="flat_shed"),
-        dict(cx=-17.0, cz=61.0, yaw_deg=56.0, width=12.0, depth=8.2, floors=3,
-             wall_mat_key="WallGrey", roof_mat_key="RoofSlate",
-             sign08_color_key="Sign08Green", sign26_color_key="Sign26GreenLit"),
-        dict(cx=-26.0, cz=74.8, yaw_deg=56.0, width=12.0, depth=8.2, floors=3,
-             wall_mat_key="WallWhite", roof_mat_key="RoofBlue",
-             sign08_color_key="Sign08Red", sign26_color_key="Sign26RedLit", roof_type="flat_shed"),
+    # Row 2: 东北沿河商业街南排（避开东大街交口，紧挨 5 栋面向东北街）
+    add_street_row(
+        (40.0, 19.0), (118.0, -42.0), side=-1, setback=8.2, depth=8.8, start_along=34.0,
+        shop_specs=[
+            {"w": 11.5, "floors": 3, "l1": ("东风理发店", "潮流造型 · 美容美发"), "l2": ("精致洗剪吹", "专业烫染护理")},
+            {"w": 11.5, "floors": 3, "l1": ("兴旺粮油干货", "蕲春土特产商行"), "l2": ("菜籽油 · 蕲艾批发", "现榨香油 礼盒团购")},
+            {"w": 11.5, "floors": 3, "l1": ("新世纪文具书店", "晨光文具 · 办公耗材"), "l2": ("中小学教辅资料", "图文快印 证件照")},
+            {"w": 11.5, "floors": 3, "l1": ("永康摩托车行", "雅迪 · 爱玛电动车"), "l2": ("摩托维修配件", "以旧换新 售后无忧")},
+            {"w": 11.5, "floors": 3, "l1": ("老街裁缝铺", "品牌男女装工厂店"), "l2": ("成衣修改定做", "换季特卖全场折扣")},
+        ], row_seed=7,
+    )
 
-        # ---- Cluster D: 东南前景大型商住综合楼（概念图右下角！） + 东大街南排 ----
-        dict(cx=54.5, cz=56.5, yaw_deg=-138.0, width=16.5, depth=12.0, floors=3,
-             wall_mat_key="WallWhite", roof_mat_key="RoofSlate",
-             sign08_color_key="Sign08Red", sign26_color_key="Sign26RedLit", roof_type="flat_shed"),
-        dict(cx=74.5, cz=53.5, yaw_deg=174.0, width=13.0, depth=9.5, floors=3,
-             wall_mat_key="WallGrey", roof_mat_key="RoofBlue",
-             sign08_color_key="Sign08Blue", sign26_color_key="Sign26BlueLit", roof_type="flat_shed"),
-        dict(cx=88.5, cz=52.0, yaw_deg=174.0, width=12.5, depth=9.2, floors=3,
-             wall_mat_key="WallCream", roof_mat_key="RoofRed",
-             sign08_color_key="Sign08Yellow", sign26_color_key="Sign26GoldLit"),
-        dict(cx=102.5, cz=50.5, yaw_deg=174.0, width=12.5, depth=9.2, floors=3,
-             wall_mat_key="WallWhite", roof_mat_key="RoofSlate",
-             sign08_color_key="Sign08Green", sign26_color_key="Sign26GreenLit"),
+    # Row 3: 东市场大街北排（东口大蓝广告牌起无缝紧挨 7 栋，面向东大街）
+    add_street_row(
+        (52.0, 40.0), (180.0, 28.0), side=+1, setback=8.2, depth=9.0, start_along=16.0,
+        shop_specs=[
+            {"w": 12.0, "floors": 3, "big_bb": True, "s08c": "Sign08Blue", "s26c": "Sign26BlueLit",
+             "l1": ("天天网吧 · 2元/小时", "百事有购物中心 · 超市"), "l2": ("张塝农贸综合大市场", "海尔家电 · 百货广场"), "l3": ("欢迎光临桥东大市场", "百事有购物广场 · 盛大开业")},
+            {"w": 11.5, "floors": 3, "l1": ("通讯话费代办点", "中国移动 · 5G营业厅"), "l2": ("小灵通手机大卖场", "华为 · 荣耀授权店")},
+            {"w": 11.5, "floors": 4, "l1": ("大众平价鞋城", "特步 · 鸿星尔克专柜"), "l2": ("男女皮鞋运动鞋", "国潮运动 品质之选")},
+            {"w": 11.5, "floors": 3, "l1": ("桥东熟食卤味", "绝味鸭脖 · 现捞卤味"), "l2": ("喜庆烟酒糖茶", "地道风味 每日鲜卤")},
+            {"w": 11.5, "floors": 3, "l1": ("光明眼镜钟表", "精准验光 · 眼镜超市"), "l2": ("学生配镜优惠", "防蓝光隐形专配")},
+            {"w": 11.5, "floors": 3, "l1": ("顺意床上用品", "水星家纺 · 婚庆棉被"), "l2": ("弹棉花 · 喜被定制", "品质家纺 温馨万家")},
+            {"w": 11.5, "floors": 3, "l1": ("康乐诊所", "张塝口腔 · 牙科诊所"), "l2": ("便民医疗服务", "专业洁牙种植")},
+        ], row_seed=12,
+    )
 
-        # ---- Cluster E: 236 省道（蜜雪/夜市/往华一学校方向）东西两侧商铺 ----
-        # 严格退让 236 省道中心线 ±14.5m，让烧烤摊/新疆羊肉串摊拥有宽阔热闹的夜市人行道！
-        dict(cx=16.5, cz=62.0, yaw_deg=48.0, width=12.5, depth=9.0, floors=3,
-             wall_mat_key="WallCream", roof_mat_key="RoofRed",
-             sign08_color_key="Sign08Yellow", sign26_color_key="Sign26RedLit"),
-        dict(cx=27.0, cz=74.5, yaw_deg=48.0, width=12.5, depth=9.0, floors=3,
-             wall_mat_key="WallWhite", roof_mat_key="RoofSlate",
-             sign08_color_key="Sign08Green", sign26_color_key="Sign26GreenLit"),
-        dict(cx=38.0, cz=87.5, yaw_deg=48.0, width=12.5, depth=9.0, floors=3,
-             wall_mat_key="WallOchre", roof_mat_key="RoofBlue",
-             sign08_color_key="Sign08Blue", sign26_color_key="Sign26BlueLit", roof_type="flat_shed"),
-        dict(cx=73.5, cz=73.0, yaw_deg=-132.0, width=12.5, depth=9.0, floors=3,
-             wall_mat_key="WallWhite", roof_mat_key="RoofRed",
-             sign08_color_key="Sign08Red", sign26_color_key="Sign26RedLit"),
-        dict(cx=84.5, cz=86.0, yaw_deg=-132.0, width=12.5, depth=9.0, floors=3,
-             wall_mat_key="WallGrey", roof_mat_key="RoofBlue",
-             sign08_color_key="Sign08Blue", sign26_color_key="Sign26BlueLit", roof_type="flat_shed"),
-        dict(cx=95.5, cz=99.0, yaw_deg=-132.0, width=12.5, depth=9.0, floors=3,
-             wall_mat_key="WallCream", roof_mat_key="RoofSlate",
-             sign08_color_key="Sign08Green", sign26_color_key="Sign26GreenLit"),
+    # Row 4: 东市场大街南排（无缝紧挨 7 栋，正对北排面向东大街）
+    add_street_row(
+        (52.0, 40.0), (180.0, 28.0), side=-1, setback=8.2, depth=9.0, start_along=18.0,
+        shop_specs=[
+            {"w": 12.0, "floors": 3, "big_bb": True, "s08c": "Sign08Red", "s26c": "Sign26RedLit",
+             "l1": ("春风商贸城", "张塝综合商贸城 · 零食很忙"), "l2": ("服装百货 批发零售", "量贩零食 开心选购"), "l3": ("桥东综合商贸中心", "逛桥东市场 享实惠生活")},
+            {"w": 11.5, "floors": 3, "l1": ("鑫源茶庄", "大别山云雾名茶"), "l2": ("新茶上市 礼盒批发", "产地直供 欢迎品茗")},
+            {"w": 11.5, "floors": 3, "l1": ("张塝照相馆", "微风摄影 · 全家福"), "l2": ("彩照冲印 婚纱艺术", "高端旅拍 证件精修")},
+            {"w": 11.5, "floors": 3, "l1": ("利民副食批发", "好又多生鲜超市"), "l2": ("烟酒饮料 整箱批发", "新鲜蔬果 天天平价")},
+            {"w": 11.5, "floors": 3, "l1": ("旺角台球厅", "星牌台球 · 休闲棋牌"), "l2": ("二楼台球 欢迎切磋", "空调包间 24小时营业")},
+            {"w": 11.5, "floors": 3, "l1": ("诚实建材瓷砖", "马可波罗瓷砖卫浴"), "l2": ("地板油漆 室内装潢", "一站式整装展厅")},
+            {"w": 11.5, "floors": 3, "l1": ("金穗蛋糕房", "现烤面包 · 生日蛋糕"), "l2": ("传统糕点 现做现卖", "手工烘焙 甜蜜时刻")},
+        ], row_seed=19,
+    )
 
-        # ---- Cluster F: 河东中景校园教学楼与后排居民楼（对齐概念图中景层次与天际线！） ----
-        dict(cx=66.0, cz=-44.0, yaw_deg=-35.0, width=18.0, depth=9.0, floors=4,
-             wall_mat_key="WallWhite", roof_mat_key="RoofSlate",
-             sign08_color_key="Sign08Blue", sign26_color_key="Sign26BlueLit", has_balcony=False),
-        dict(cx=84.0, cz=-58.0, yaw_deg=-35.0, width=18.0, depth=9.0, floors=4,
-             wall_mat_key="WallCream", roof_mat_key="RoofRed",
-             sign08_color_key="Sign08Green", sign26_color_key="Sign26GreenLit", has_balcony=False),
-        dict(cx=108.0, cz=-20.0, yaw_deg=-35.0, width=14.0, depth=9.5, floors=3,
-             wall_mat_key="WallOchre", roof_mat_key="RoofRed",
-             sign08_color_key="Sign08Yellow", sign26_color_key="Sign26GoldLit"),
-        dict(cx=124.0, cz=-34.0, yaw_deg=-35.0, width=14.0, depth=9.5, floors=3,
-             wall_mat_key="WallWhite", roof_mat_key="RoofBlue",
-             sign08_color_key="Sign08Blue", sign26_color_key="Sign26BlueLit", roof_type="flat_shed"),
-    ]
+    # Row 5: 236 省道（夜市/往中心小学方向）西南侧连排商铺（严格面向 236 省道东北方向！零缝隙！）
+    add_street_row(
+        (36.0, 56.0), (123.0, 152.0), side=+1, setback=10.5, depth=9.0, start_along=12.0,
+        shop_specs=[
+            {"w": 11.5, "floors": 3, "s08c": "Sign08Yellow", "s26c": "Sign26GoldLit",
+             "l1": ("老王五金杂货", "桥东夜市大排档 · 冰啤"), "l2": ("烟酒冷饮 宵夜供应", "桥东炭火烧烤一条街"), "l3": ("桥东农贸夜市街区", "越夜越热闹 · 欢迎光临")},
+            {"w": 11.5, "floors": 3, "s08c": "Sign08Green", "s26c": "Sign26GreenLit",
+             "l1": ("张塝土菜馆", "蕲春老字号土菜馆"), "l2": ("地道吊锅 腊肉鲜鱼", "二楼大包间 聚餐首选")},
+            {"w": 11.5, "floors": 3, "s08c": "Sign08Blue", "s26c": "Sign26BlueLit",
+             "l1": ("捷安特自行车行", "菜鸟驿站 · 快递超市"), "l2": ("凤凰永久 车胎修补", "全镇快递 寄取便捷")},
+            {"w": 11.5, "floors": 3, "s08c": "Sign08Red", "s26c": "Sign26RedLit",
+             "l1": ("桥东宾馆 · 旅社", "张塝商务快捷酒店"), "l2": ("热水空调 干净实惠", "舒适大床 停车方便"), "l3": ("桥东旅社 欢迎入住", "张塝快捷酒店 · 24H")},
+            {"w": 11.5, "floors": 3, "l1": ("新潮音像店", "名创优品 · 日用百货"), "l2": ("磁带VCD 流行金曲", "精品百货 时尚生活")},
+            {"w": 11.5, "floors": 3, "l1": ("学子书店", "文博教育 · 书画培训"), "l2": ("课外读物 文具批发", "专注青少年素质教育")},
+        ], row_seed=26,
+    )
+
+    # Row 6: 236 省道东北侧连排商铺（严格面向 236 省道西南方向！正对西南排，零缝隙！）
+    add_street_row(
+        (36.0, 56.0), (123.0, 152.0), side=-1, setback=10.5, depth=9.0, start_along=18.0,
+        shop_specs=[
+            {"w": 11.5, "floors": 3, "s08c": "Sign08Red", "s26c": "Sign26RedLit",
+             "l1": ("桥东夜市冷饮厅", "古茗 · 霸王茶姬镇店"), "l2": ("刨冰绿豆沙 消暑佳品", "现萃原叶鲜奶茶"), "l3": ("清凉一夏 夜市广场", "桥东美食新地标")},
+            {"w": 11.5, "floors": 3, "s08c": "Sign08Blue", "s26c": "Sign26BlueLit",
+             "l1": ("红叶录像厅", "极速电竞网咖 · 2F"), "l2": ("港片武侠 每日连映", "高端显卡 畅爽开黑")},
+            {"w": 11.5, "floors": 3, "s08c": "Sign08Green", "s26c": "Sign26GreenLit",
+             "l1": ("惠民粮店", "钱大妈 · 社区生鲜"), "l2": ("大米面粉 现称现卖", "不卖隔夜肉 每日新鲜")},
+            {"w": 11.5, "floors": 3, "s08c": "Sign08Yellow", "s26c": "Sign26GoldLit",
+             "l1": ("大众澡堂 · 理发", "足浴养生 · 艾灸馆"), "l2": ("热水淋浴 舒心解乏", "正宗蕲春艾灸理疗")},
+            {"w": 11.5, "floors": 3, "l1": ("飞翔电脑维修", "数码装机 · 监控安装"), "l2": ("宽带办理 耗材配件", "智能安防 一站服务")},
+            {"w": 11.5, "floors": 3, "l1": ("香满园米粉店", "沙县小吃 · 兰州拉面"), "l2": ("手工现煮 经济实惠", "营养快餐 全天供应")},
+        ], row_seed=32,
+    )
+
+    # Row 7: 西南政府路西侧连排商铺（严格面向政府路，稳坐东岸平地，零缝隙！）
+    add_street_row(
+        (7.0, 45.0), (-44.0, 120.0), side=-1, setback=7.6, depth=8.2, start_along=2.0,
+        shop_specs=[
+            {"w": 11.0, "floors": 3, "s08c": "Sign08Red", "s26c": "Sign26RedLit",
+             "l1": ("桥南早点铺", "华阳土菜 · 特色早点"), "l2": ("热干面豆浆 现炸油条", "河鲜土菜 家庭聚餐")},
+            {"w": 11.0, "floors": 3, "l1": ("顺达汽修配", "途虎养车 · 轮胎洗车"), "l2": ("电瓶更换 补胎保养", "专业快修 安心出行")},
+            {"w": 11.0, "floors": 3, "l1": ("桥南供销门市", "美宜佳 · 24H便利店"), "l2": ("日用烟酒 便民超市", "随时随地 便利生活")},
+            {"w": 11.0, "floors": 3, "l1": ("恒信铝合金门窗", "断桥铝封阳台定制"), "l2": ("防盗网护栏加工", "静音节能 品质门窗")},
+            {"w": 11.0, "floors": 3, "l1": ("老张修鞋配钥匙", "便民家政 · 开锁配钥"), "l2": ("专业维修 热情服务", "全镇上门 快速响应")},
+        ], row_seed=38,
+    )
+
+    # Row 8: 西南政府路东侧连排商铺（面向政府路，紧挨 4 栋）
+    add_street_row(
+        (7.0, 45.0), (-44.0, 120.0), side=+1, setback=7.6, depth=8.4, start_along=24.0,
+        shop_specs=[
+            {"w": 11.0, "floors": 3, "l1": ("张塝农机配件", "农机补贴服务站"), "l2": ("拖拉机收割机配件", "现代化农业机械")},
+            {"w": 11.0, "floors": 3, "l1": ("好再来饭店", "柴火灶农家乐"), "l2": ("经济快餐 欢迎品尝", "乡土味道 宾至如归")},
+            {"w": 11.0, "floors": 3, "l1": ("华美布艺窗帘", "全屋软装窗帘城"), "l2": ("上门测量 免费安装", "精致布艺 装点新家")},
+            {"w": 11.0, "floors": 3, "l1": ("和平烟酒店", "名烟名酒 喜宴团购"), "l2": ("正品保障 诚信经营", "礼盒批发 全镇配送")},
+        ], row_seed=44,
+    )
 
     for b in buildings:
         build_town_shophouse(shell_col, era08_col, era26_col, col_bm, mats, **b)
+
+    # ==========================================================================
+    # 3.5 桥东五条街道双侧路灯（灯杆 + 晚 19:00 后自动亮起的暖黄灯头！）
+    # ==========================================================================
+    lamp_positions = []
+
+    def add_street_lamp(gx, gz, yaw_deg):
+        rad = math.radians(yaw_deg)
+        nx, nz = math.sin(rad), math.cos(rad)
+        # 金属灯杆（高 6.0m）
+        shell_col.add_local_box("LampPole", mats["LampPole"], gx, 0.0, gz, yaw_deg, 0.0, 3.0, 0.0, 0.16, 6.0, 0.16)
+        # 挑臂（伸向路面 1.4m）
+        shell_col.add_local_box("LampPole", mats["LampPole"], gx, 0.0, gz, yaw_deg, 0.0, 5.95, 0.72, 0.10, 0.10, 1.45)
+        # 发光灯头（供 Godot 晚 19:00 后点亮自发光！）
+        shell_col.add_local_box("LampBulb", mats["LampBulb"], gx, 0.0, gz, yaw_deg, 0.0, 5.82, 1.38, 0.42, 0.14, 0.62)
+        bx = gx + nx * 1.38
+        bz = gz + nz * 1.38
+        lamp_positions.append([round(bx, 2), 5.65, round(bz, 2)])
+
+    lamp_streets = [
+        ((40.0, 19.0), (118.0, -42.0), 5.8, 8.0, 88.0, 22.0),   # 东北沿河街
+        ((52.0, 40.0), (170.0, 29.0), 6.0, 18.0, 102.0, 22.0),  # 东市场大街
+        ((36.0, 56.0), (123.0, 152.0), 6.6, 16.0, 96.0, 22.0),  # 236 省道夜市街
+        ((7.0, 45.0), (-44.0, 120.0), 5.2, 12.0, 72.0, 22.0),   # 西南政府路
+    ]
+    for p0, p1, lat, s_start, s_end, step in lamp_streets:
+        dx, dz = p1[0] - p0[0], p1[1] - p0[1]
+        slen = math.hypot(dx, dz)
+        ux, uz = dx / slen, dz / slen
+        cur = s_start
+        while cur <= s_end:
+            for side in (-1, 1):
+                ox, oz = -uz * side, ux * side
+                nx, nz = -ox, -oz
+                lyaw = math.degrees(math.atan2(nx, nz))
+                lx = p0[0] + ux * cur + ox * lat
+                lz = p0[1] + uz * cur + oz * lat
+                add_street_lamp(lx, lz, lyaw)
+            cur += step
+    # 三角绿岛广场补 3 盏核心路灯
+    for px, pz, pyaw in ((23.0, 32.0, -135.0), (42.5, 31.0, 120.0), (34.5, 46.5, 10.0)):
+        add_street_lamp(px, pz, pyaw)
 
     # ==========================================================================
     # 4. 概念图右上中景标志物：绿色操场与红褐跑道（位于东北街北侧后排教学楼旁）
@@ -774,16 +945,21 @@ def build_qiaodong_hub_scene():
     shell_col.add_local_box("TrackGrass", mats["TrackGrass"], tr_cx, 0.0, tr_cz, tr_yaw, 0.0, 0.045, 0.0, 26.0, 0.05, 12.5)
 
     # ==========================================================================
-    # 5. 沿街行道树（错落点缀在街角与宽阔人行道外缘，增加概念图生机！）
+    # 5. 沿街行道树（退在广场外缘与后院空地，绝不挡商铺门面或路网）
     # ==========================================================================
     street_trees = [
-        (18.0, 14.5, 0.85), (49.5, 8.5, 0.82), (56.0, 31.0, 0.78),
-        (42.5, 58.0, 0.82), (14.5, 51.0, 0.85), (-0.5, 47.0, 0.80),
-        (70.5, 34.5, 0.80), (96.0, 32.5, 0.82), (82.0, 45.0, 0.80),
-        (60.0, -18.0, 0.88), (44.0, -28.0, 0.92), (76.0, -40.0, 0.90),
+        (17.0, 12.0, 0.82), (48.0, 15.0, 0.78), (58.0, 30.0, 0.76),
+        (16.0, 49.0, 0.80), (45.0, 56.0, 0.78), (74.0, -54.0, 0.90),
     ]
     for stx, stz, stsc in street_trees:
         add_park_tree(stx, 0.0, stz, sc=stsc)
+
+    # 导出招牌与路灯精确世界坐标 JSON 供 town_world.gd 挂载文字与 19:00 夜间灯光
+    os.makedirs(ENV_OUT_DIR, exist_ok=True)
+    meta_path = os.path.join(ENV_OUT_DIR, "qiaodong_signs_and_lamps.json")
+    with open(meta_path, "w", encoding="utf-8") as mf:
+        json.dump({"signs": sign_records, "lamps": lamp_positions}, mf, ensure_ascii=False, indent=2)
+    print(f"[QiaodongHub] Exported signs({len(sign_records)}) & lamps({len(lamp_positions)}) -> {meta_path}")
 
     # 提交所有分桶网格与碰撞代理
     shell_col.commit_all(parent_empty=root_shell, smooth_names={"ParkGrass", "ParkHedge"})

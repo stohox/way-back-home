@@ -37,11 +37,19 @@ var _has_blender_bridge: bool = false
 var _has_blender_qiaodong: bool = false
 var _cull_timer: float = 0.0
 const TownVehicleScript := preload("res://scripts/world/town_vehicle.gd")
+const DynamicSkyShader := preload("res://assets/shaders/dynamic_town_sky.gdshader")
 
 var _pos_save_timer: float = 0.0
 var _is_fast_traveling: bool = false
 var _town_map_ui: Node = null
 var _waypoint_beacon: MeshInstance3D = null
+var _dynamic_env: Environment = null
+var _sky_mat: ShaderMaterial = null
+var _rain_particles: GPUParticles3D = null
+var _billboard_meshes: Array[MeshInstance3D] = []
+var _lamp_bulb_meshes: Array[MeshInstance3D] = []
+var _street_omni_lights: Array[OmniLight3D] = []
+var _sign_labels: Array[Label3D] = []
 
 
 func _ready() -> void:
@@ -52,6 +60,7 @@ func _ready() -> void:
 	_ensure_transition_layer()
 	_mount_shared_ui()
 	_load_town_layout()
+	_setup_dynamic_sky_and_rain()
 	_spawn_town_vehicles()
 	_apply_initial_player_placement()
 
@@ -67,6 +76,8 @@ func _ready() -> void:
 	_sync_post_process_visibility()
 	GameState.settings_changed.connect(_sync_post_process_visibility)
 	EraController.era_changed.connect(_on_era_changed)
+	if TimeWeatherManager != null:
+		TimeWeatherManager.time_weather_changed.connect(_on_time_weather_changed)
 
 	if AudioBus != null and AudioBus.has_method("ensure_era_audio"):
 		AudioBus.call("ensure_era_audio", EraController.current_era)
@@ -216,8 +227,14 @@ func _wire_blender_era_nodes(root: Node) -> void:
 				_road_lines_2026.append(mi)
 			elif cname.begins_with("SM_QD_08"):
 				_era_blocks_2008.append(mi)
+				if "Sign" in cname:
+					_billboard_meshes.append(mi)
 			elif cname.begins_with("SM_QD_26"):
 				_era_blocks_2026.append(mi)
+				if "Sign" in cname:
+					_billboard_meshes.append(mi)
+			elif cname == "SM_QD_Shell_LampBulb" or cname == "SM_Bridge_LampBulbs":
+				_lamp_bulb_meshes.append(mi)
 		if ch is Node3D and (cname == "Qiaodong_Era2008" or cname == "Qiaodong_Era2026"):
 			if cname == "Qiaodong_Era2008":
 				_era_blocks_2008.append(ch as Node3D)
@@ -226,36 +243,70 @@ func _wire_blender_era_nodes(root: Node) -> void:
 		_wire_blender_era_nodes(ch)
 
 
-## 在 1:1 桥东标志楼立面上挂载清晰的 2008 / 2026 中文招牌文字（与共享楼壳 + 双年代门头板完美契合）
+## 从 build_qiaodong_hub_1to1.py 导出的精准坐标 JSON 挂载 1F 商户与 2F/3F 市场广告牌文字，以及 19:00 夜间路灯池
 func _mount_qiaodong_chinese_signs() -> void:
-	var signs := [
-		# 桥头正北 C 位绿标主楼（严格退离门头板 +0.42m 零穿模）
-		{"pos": Vector3(25.95, 3.55, 14.58), "yaw": -22.0, "s08": "张塝百货供销社", "s26": "中国邮政 · 农业银行"},
-		# 东北沿河街首排红顶楼
-		{"pos": Vector3(38.60, 3.55, 7.64), "yaw": -35.0, "s08": "张塝副食百货", "s26": "蜜雪冰城 · 张塝镇店"},
-		# 东口大蓝广告牌主楼（高标 + 门头）
-		{"pos": Vector3(57.48, 6.45, 26.04), "yaw": -52.0, "s08": "蕲春张塝农贸大市场", "s26": "百事有购物中心 · 海尔"},
-		{"pos": Vector3(57.48, 3.55, 26.04), "yaw": -52.0, "s08": "天天网吧 · 2元/小时", "s26": "沙县小吃 · 博雅书店"},
-		# 桥南西侧暖黄转角楼
-		{"pos": Vector3(4.78, 3.55, 36.55), "yaw": 56.0, "s08": "老王五金家电维修", "s26": "华阳土菜 · 特色早点"},
-		# 东南前景大综合楼
-		{"pos": Vector3(50.18, 3.55, 51.70), "yaw": -138.0, "s08": "春风理发 · 农资经销", "s26": "张塝综合商贸城 · 特步"},
-	]
-	for sd in signs:
+	const META_PATH := "res://assets/models/environment/qiaodong_signs_and_lamps.json"
+	var signs: Array = []
+	var lamps: Array = []
+	if FileAccess.file_exists(META_PATH) or ResourceLoader.exists(META_PATH):
+		var f := FileAccess.open(META_PATH, FileAccess.READ)
+		if f != null:
+			var j := JSON.new()
+			if j.parse(f.get_as_text()) == OK and j.data is Dictionary:
+				var d := j.data as Dictionary
+				signs = d.get("signs", [])
+				lamps = d.get("lamps", [])
+
+	for sd_v in signs:
+		if not (sd_v is Dictionary):
+			continue
+		var sd := sd_v as Dictionary
+		var p_arr: Array = sd.get("pos", [0.0, 3.55, 0.0])
+		if p_arr.size() < 3:
+			continue
+		var pos := Vector3(float(p_arr[0]), float(p_arr[1]), float(p_arr[2]))
+		var yaw := float(sd.get("yaw", 0.0))
+		var tier := int(sd.get("tier", 1))
 		for era_idx in [0, 1]:
 			var lbl := Label3D.new()
-			lbl.text = str(sd["s08"] if era_idx == 0 else sd["s26"])
-			lbl.position = sd["pos"]
-			lbl.rotation.y = deg_to_rad(float(sd["yaw"]))
-			lbl.font_size = 56
-			lbl.pixel_size = 0.012
-			lbl.outline_size = 12
+			lbl.text = str(sd.get("s08" if era_idx == 0 else "s26", ""))
+			lbl.position = pos
+			lbl.rotation.y = deg_to_rad(yaw)
+			lbl.font_size = 54 if tier == 1 else (58 if tier == 2 else 64)
+			lbl.pixel_size = 0.011 if tier == 1 else 0.0125
+			lbl.outline_size = 11
 			lbl.modulate = Color(1.0, 0.96, 0.84) if era_idx == 0 else Color(1.0, 1.0, 1.0)
 			roads_root.add_child(lbl)
+			_sign_labels.append(lbl)
 			if era_idx == 0:
 				_era_blocks_2008.append(lbl)
 			else:
 				_era_blocks_2026.append(lbl)
+
+	# 按预算挂载夜间路灯点光源（桥东核心道路 + 广场 + 张塝大桥共约 16 盏，守住 Iris Xe 60 FPS）
+	var lamp_pts: Array[Vector3] = []
+	var stride := maxi(1, int(ceil(float(lamps.size()) / 13.0)))
+	for i in range(0, lamps.size(), stride):
+		var lp: Array = lamps[i]
+		if lp.size() >= 3:
+			lamp_pts.append(Vector3(float(lp[0]), float(lp[1]) - 0.35, float(lp[2])))
+	# 补充张塝大桥桥面 3 盏暖黄路灯光晕
+	lamp_pts.append(Vector3(0.0, 5.2, 5.8))
+	lamp_pts.append(Vector3(-16.0, 6.2, -14.5))
+	lamp_pts.append(Vector3(-32.0, 5.2, -34.8))
+
+	for i in range(lamp_pts.size()):
+		var light := OmniLight3D.new()
+		light.name = "TownStreetLamp_%d" % i
+		light.position = lamp_pts[i]
+		light.light_color = Color(1.0, 0.82, 0.48)
+		light.light_energy = 2.6
+		light.omni_range = 21.0
+		light.omni_attenuation = 1.35
+		light.shadow_enabled = false
+		light.visible = false
+		roads_root.add_child(light)
+		_street_omni_lights.append(light)
 
 
 func _build_valley_and_distant_hills() -> void:
@@ -309,12 +360,14 @@ func _build_roads(roads: Array) -> void:
 		# 2008 年：浅灰白乡村水泥硬化路面与混凝土桥面
 		mat08.albedo_color = Color(0.66, 0.65, 0.62) if not is_bridge else Color(0.60, 0.59, 0.56)
 		mat08.roughness = 0.88
+		mat08.cull_mode = BaseMaterial3D.CULL_DISABLED
 		var mat26 := StandardMaterial3D.new()
 		# 2026 年：深灰黑现代柏油沥青路面
 		mat26.albedo_color = Color(0.20, 0.21, 0.24) if not is_bridge else Color(0.28, 0.30, 0.33)
 		mat26.roughness = 0.84
+		mat26.cull_mode = BaseMaterial3D.CULL_DISABLED
 
-		var road_mi := _build_ribbon_mesh(str(rd.get("id", "Road")), pts, w, 0.022 if is_bridge else 0.014)
+		var road_mi := _build_ribbon_mesh(str(rd.get("id", "Road")), pts, w, 0.032 if is_bridge else 0.024)
 		_road_mats_2008.append(mat08)
 		_road_mats_2026.append(mat26)
 		_road_meshes.append(road_mi)
@@ -324,10 +377,11 @@ func _build_roads(roads: Array) -> void:
 		for i in range(pts.size() - 1):
 			if i % 2 == 0:
 				var pair: Array[Vector3] = [pts[i], pts[i + 1]]
-				var seg_mesh := _build_ribbon_mesh("Line_%d" % i, pair, 0.16, 0.030 if is_bridge else 0.022)
+				var seg_mesh := _build_ribbon_mesh("Line_%d" % i, pair, 0.16, 0.042 if is_bridge else 0.034)
 				var lmat := StandardMaterial3D.new()
 				lmat.albedo_color = Color(0.92, 0.78, 0.28)
 				lmat.roughness = 0.8
+				lmat.cull_mode = BaseMaterial3D.CULL_DISABLED
 				seg_mesh.material_override = lmat
 				roads_root.add_child(seg_mesh)
 				_road_lines_2026.append(seg_mesh)
@@ -402,15 +456,16 @@ func _build_ribbon_mesh(mname: String, pts: Array[Vector3], width: float, y_elev
 		var p1_l := pts[i + 1] - r1 + Vector3(0.0, y_elev, 0.0)
 		var p1_r := pts[i + 1] + r1 + Vector3(0.0, y_elev, 0.0)
 
+		# Godot 正面为顺时针（从 +Y 向下看）：p0_l -> p1_r -> p1_l 与 p0_l -> p0_r -> p1_r
 		st.set_normal(Vector3.UP)
 		st.add_vertex(p0_l)
-		st.add_vertex(p1_l)
 		st.add_vertex(p1_r)
+		st.add_vertex(p1_l)
 
 		st.set_normal(Vector3.UP)
 		st.add_vertex(p0_l)
-		st.add_vertex(p1_r)
 		st.add_vertex(p0_r)
+		st.add_vertex(p1_r)
 
 	var mi := MeshInstance3D.new()
 	mi.name = mname
@@ -711,6 +766,135 @@ func _process(delta: float) -> void:
 		_pos_save_timer = 0.0
 		GameState.set_town_player_pos(player.global_position, player.rotation.y)
 
+	if _rain_particles != null and _rain_particles.emitting and player != null:
+		_rain_particles.global_position = player.global_position + Vector3(0.0, 14.0, 0.0)
+
+
+func _setup_dynamic_sky_and_rain() -> void:
+	if world_env != null:
+		_dynamic_env = (_env_2008.duplicate() as Environment) if _env_2008 != null else Environment.new()
+		_dynamic_env.background_mode = Environment.BG_SKY
+		_dynamic_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		_dynamic_env.tonemap_mode = Environment.TONE_MAPPER_ACES
+		_dynamic_env.fog_enabled = true
+		_dynamic_env.fog_sky_affect = 0.32
+
+		_sky_mat = ShaderMaterial.new()
+		_sky_mat.shader = DynamicSkyShader
+		var sky := Sky.new()
+		sky.sky_material = _sky_mat
+		_dynamic_env.sky = sky
+		world_env.environment = _dynamic_env
+
+	# 轻量雨幕粒子（仅阴雨天气启用，跟随玩家周边 24m）
+	_rain_particles = GPUParticles3D.new()
+	_rain_particles.name = "TownRainParticles"
+	_rain_particles.amount = 240
+	_rain_particles.lifetime = 0.95
+	_rain_particles.emitting = false
+	_rain_particles.visibility_aabb = AABB(Vector3(-24, -18, -24), Vector3(48, 22, 48))
+
+	var pmat := ParticleProcessMaterial.new()
+	pmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pmat.emission_box_extents = Vector3(18.0, 0.5, 18.0)
+	pmat.direction = Vector3(0.08, -1.0, 0.04)
+	pmat.spread = 3.0
+	pmat.initial_velocity_min = 18.0
+	pmat.initial_velocity_max = 24.0
+	pmat.gravity = Vector3(0.0, -9.8, 0.0)
+	_rain_particles.process_material = pmat
+
+	var drop_mesh := BoxMesh.new()
+	drop_mesh.size = Vector3(0.022, 0.65, 0.022)
+	var drop_mat := StandardMaterial3D.new()
+	drop_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	drop_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	drop_mat.albedo_color = Color(0.76, 0.84, 0.94, 0.42)
+	drop_mesh.material = drop_mat
+	_rain_particles.draw_pass_1 = drop_mesh
+	add_child(_rain_particles)
+
+
+func _on_time_weather_changed(_hour: float, _weather: String, _night_lights: bool) -> void:
+	_apply_time_and_weather()
+
+
+func _apply_time_and_weather() -> void:
+	if TimeWeatherManager == null:
+		return
+	var era := EraController.current_era if EraController != null else "2008"
+	var p: Dictionary = TimeWeatherManager.get_lighting_profile(era)
+
+	if _sky_mat != null:
+		_sky_mat.set_shader_parameter("sky_top_color", p["sky_top"])
+		_sky_mat.set_shader_parameter("sky_horizon_color", p["sky_horizon"])
+		_sky_mat.set_shader_parameter("ground_bottom_color", p["ground_bottom"])
+		_sky_mat.set_shader_parameter("ground_horizon_color", p["ground_horizon"])
+		_sky_mat.set_shader_parameter("sun_direction", p["sun_dir"])
+		_sky_mat.set_shader_parameter("sun_visibility", float(p["sun_vis"]))
+		_sky_mat.set_shader_parameter("moon_direction", p["moon_dir"])
+		_sky_mat.set_shader_parameter("moon_visibility", float(p["moon_vis"]))
+		_sky_mat.set_shader_parameter("star_visibility", float(p["star_vis"]))
+		_sky_mat.set_shader_parameter("cloud_coverage", float(p["cloud_coverage"]))
+		_sky_mat.set_shader_parameter("cloud_color", p["cloud_color"])
+
+	if _dynamic_env != null:
+		_dynamic_env.ambient_light_color = p["ambient_color"]
+		_dynamic_env.ambient_light_energy = float(p["ambient_energy"])
+		_dynamic_env.fog_light_color = p["fog_color"]
+		_dynamic_env.fog_density = float(p["fog_density"])
+		if world_env != null:
+			world_env.environment = _dynamic_env
+
+	var active_sun: DirectionalLight3D = sun_2008 if era == "2008" else sun_2026
+	if active_sun != null:
+		var light_dir: Vector3 = p["active_light_dir"]
+		active_sun.light_color = p["dir_color"]
+		active_sun.light_energy = float(p["dir_energy"])
+		if active_sun.is_inside_tree():
+			var target_pos := -light_dir * 40.0
+			var up_vec := Vector3.UP if absf(light_dir.dot(Vector3.UP)) < 0.98 else Vector3.FORWARD
+			active_sun.look_at_from_position(light_dir * 40.0, target_pos, up_vec)
+
+	if _rain_particles != null:
+		_rain_particles.emitting = bool(p["rain_active"])
+
+	# 19:00 之后街道路灯与市场 1F/2F/3F 广告牌统一亮灯！
+	var night_on := bool(p["night_lights_on"])
+	for lnode in _street_omni_lights:
+		if is_instance_valid(lnode):
+			lnode.visible = night_on
+
+	for bmi in _lamp_bulb_meshes:
+		if is_instance_valid(bmi) and bmi.mesh != null:
+			for si in range(bmi.mesh.get_surface_count()):
+				var mat := bmi.get_surface_override_material(si) as StandardMaterial3D
+				if mat == null:
+					var base_m := bmi.get_active_material(si)
+					mat = (base_m.duplicate() as StandardMaterial3D) if base_m is StandardMaterial3D else StandardMaterial3D.new()
+					bmi.set_surface_override_material(si, mat)
+				mat.albedo_color = Color(1.0, 0.93, 0.72) if night_on else Color(0.72, 0.72, 0.70)
+				mat.emission_enabled = night_on
+				mat.emission = Color(1.0, 0.84, 0.46)
+				mat.emission_energy_multiplier = 4.5 if night_on else 0.0
+
+	var bb_energy := 1.45 if era == "2026" else 0.95
+	for smi in _billboard_meshes:
+		if is_instance_valid(smi) and smi.mesh != null:
+			for si in range(smi.mesh.get_surface_count()):
+				var mat := smi.get_surface_override_material(si) as StandardMaterial3D
+				if mat == null:
+					var base_m := smi.get_active_material(si)
+					mat = (base_m.duplicate() as StandardMaterial3D) if base_m is StandardMaterial3D else StandardMaterial3D.new()
+					smi.set_surface_override_material(si, mat)
+				mat.emission_enabled = night_on
+				mat.emission = mat.albedo_color
+				mat.emission_energy_multiplier = bb_energy if night_on else 0.0
+
+	for lbl in _sign_labels:
+		if is_instance_valid(lbl):
+			lbl.shaded = not night_on
+
 
 func _update_district_and_culling(force: bool) -> void:
 	if player == null or _chunk_order.is_empty():
@@ -749,9 +933,13 @@ func toggle_era(era: String) -> void:
 	if sun_2026 != null:
 		sun_2026.visible = (era == "2026")
 	if world_env != null:
-		world_env.environment = _env_2008 if era == "2008" else _env_2026
+		if _dynamic_env != null:
+			world_env.environment = _dynamic_env
+		else:
+			world_env.environment = _env_2008 if era == "2008" else _env_2026
 	for i in range(_road_meshes.size()):
 		_road_meshes[i].material_override = _road_mats_2008[i] if era == "2008" else _road_mats_2026[i]
+	_apply_time_and_weather()
 	for lm in _road_lines_2026:
 		lm.visible = (era == "2026")
 	for b08 in _era_blocks_2008:
@@ -791,7 +979,7 @@ func _spawn_town_vehicles() -> void:
 			"name": "东升教练车",
 			"type": "car",
 			"model": "res://assets/models/vehicles/veh_driving_school_car_2026.glb",
-			"pos": Vector3(-43.5, 0.02, -198.0),
+			"pos": Vector3(-43.5, 0.02, -368.0),
 			"rot_y": 180.0,
 			"yaw_offset": 180.0,
 			"max_speed": 19.0,
@@ -806,7 +994,7 @@ func _spawn_town_vehicles() -> void:
 			"name": "125 跨骑摩托",
 			"type": "moto",
 			"model": "res://assets/models/vehicles/veh_motorcycle_2008.glb",
-			"pos": Vector3(-43.5, 0.02, -191.0),
+			"pos": Vector3(-43.5, 0.02, -361.0),
 			"rot_y": 180.0,
 			"yaw_offset": 90.0,
 			"max_speed": 15.5,
@@ -851,26 +1039,68 @@ func _spawn_town_vehicles() -> void:
 		roads_root.add_child(veh)
 
 
-func summon_nearest_vehicle() -> void:
+func get_available_vehicles() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for v in get_tree().get_nodes_in_group("town_vehicles"):
+		var vtype := str(v.get("vehicle_type"))
+		var icon := "🚗"
+		var desc := "稳重四轮 · 适合长途兜风"
+		if vtype == "moto":
+			icon = "🏍"
+			desc = "灵巧提速 · 穿越稻田乡道"
+		elif vtype == "bike":
+			icon = "🚲"
+			desc = "2008 怀旧 · 慢逛桥东老街"
+		out.append({
+			"id": str(v.get("vehicle_id")),
+			"name": str(v.get("vehicle_name")),
+			"type": vtype,
+			"icon": icon,
+			"desc": desc,
+		})
+	return out
+
+
+func summon_vehicle_by_id(vehicle_id: String) -> bool:
 	if player == null:
-		return
+		return false
 	var target_veh: Node3D = null
 	for v in get_tree().get_nodes_in_group("town_vehicles"):
-		if v is Node3D and str(v.get("vehicle_type")) == "car":
+		if v.get("is_occupied") == true and v.has_method("dismount_driver"):
+			v.call("dismount_driver")
+		if str(v.get("vehicle_id")) == vehicle_id:
 			target_veh = v as Node3D
-			break
 	if target_veh == null:
-		return
-	if target_veh.get("is_occupied") == true and target_veh.has_method("dismount_driver"):
-		target_veh.call("dismount_driver")
+		return false
+	var fwd := -player.global_transform.basis.z
+	fwd.y = 0.0
 	var right_dir := player.global_transform.basis.x
 	right_dir.y = 0.0
-	var dest := player.global_position + right_dir.normalized() * 3.5
-	dest.y = 0.05
+	var dest := player.global_position + right_dir.normalized() * 3.0 + fwd.normalized() * 1.8
+	dest.y = maxf(0.05, player.global_position.y + 0.05)
 	target_veh.global_position = dest
 	target_veh.rotation.y = player.rotation.y
 	if hud != null and hud.has_method("show_toast"):
-		hud.call("show_toast", "🚗 已将「%s」召唤到身旁，按 E 即可上车驾驶" % str(target_veh.get("vehicle_name")), 2.5)
+		var action_tip := "点右侧「交互」上车" if OS.has_feature("android") else "按 E 上车驾驶"
+		hud.call("show_toast", "已将「%s」召唤到身旁，%s" % [str(target_veh.get("vehicle_name")), action_tip], 2.6)
+	return true
+
+
+func summon_nearest_vehicle() -> void:
+	if player == null:
+		return
+	var best_id := ""
+	var best_dist := INF
+	for v in get_tree().get_nodes_in_group("town_vehicles"):
+		var vn := v as Node3D
+		if vn == null:
+			continue
+		var d := vn.global_position.distance_to(player.global_position)
+		if d < best_dist:
+			best_dist = d
+			best_id = str(v.get("vehicle_id"))
+	if not best_id.is_empty():
+		summon_vehicle_by_id(best_id)
 
 
 func set_waypoint_beacon(world_pos: Vector3) -> void:

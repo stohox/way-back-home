@@ -3,14 +3,23 @@ extends Control
 
 @onready var continue_button: Button = $CenterBox/VBoxContainer/ContinueButton
 @onready var new_game_button: Button = $CenterBox/VBoxContainer/NewGameButton
+@onready var combat_button: Button = $CenterBox/VBoxContainer/CombatModeButton
+@onready var settings_button: Button = $CenterBox/VBoxContainer/SettingsButton
+@onready var quit_button: Button = $CenterBox/VBoxContainer/QuitButton
+@onready var title_label: Label = $CenterBox/TitleLabel
+@onready var subtitle_label: Label = $CenterBox/SubtitleLabel
 @onready var save_info_label: Label = $CenterBox/SaveInfoLabel
+@onready var center_box: VBoxContainer = $CenterBox
 @onready var bg_2026: TextureRect = $Bg2026
 @onready var era_caption: Label = $EraCaption
+
+@export var force_mobile_layout: bool = false
 
 var _confirm_dialog: ConfirmationDialog = null
 var _settings_instance: Node = null
 var _bg_tween: Tween = null
 var _showing_2026: bool = false
+var _is_mobile_layout: bool = false
 
 const SCENE_NAMES := {
 	"zhangbang_town": "张塝镇",
@@ -22,11 +31,166 @@ const SCENE_NAMES := {
 
 func _ready() -> void:
 	_update_continue_button_state()
-	if not OS.has_feature("android"):
+	if OS.has_feature("android") or force_mobile_layout:
+		_apply_mobile_entry_layout()
+	else:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if AudioBus != null and AudioBus.has_method("ensure_menu_music"):
 		AudioBus.call("ensure_menu_music")
 	_start_dual_era_cycle()
+
+
+func _make_mobile_style(bg_col: Color, border_col: Color, border_w: int = 2, radius: int = 16) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg_col
+	sb.border_color = border_col
+	sb.set_border_width_all(border_w)
+	sb.set_corner_radius_all(radius)
+	return sb
+
+
+func _style_mobile_button(btn: Button, primary: bool, height: float, font_sz: int) -> void:
+	btn.custom_minimum_size = Vector2(0.0, height)
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.add_theme_font_size_override("font_size", font_sz)
+	if primary:
+		btn.add_theme_color_override("font_color", Color(0.12, 0.09, 0.04, 1.0))
+		btn.add_theme_stylebox_override("normal", _make_mobile_style(Color(0.95, 0.80, 0.44, 0.96), Color(1.0, 0.94, 0.72, 1.0), 2, 18))
+		btn.add_theme_stylebox_override("hover", _make_mobile_style(Color(0.98, 0.85, 0.52, 0.98), Color(1.0, 0.96, 0.80, 1.0), 2, 18))
+		btn.add_theme_stylebox_override("pressed", _make_mobile_style(Color(0.84, 0.68, 0.32, 0.98), Color(1.0, 0.92, 0.68, 1.0), 2, 18))
+	else:
+		btn.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88, 0.98))
+		btn.add_theme_stylebox_override("normal", _make_mobile_style(Color(0.11, 0.13, 0.18, 0.78), Color(0.95, 0.88, 0.72, 0.40), 2, 16))
+		btn.add_theme_stylebox_override("hover", _make_mobile_style(Color(0.16, 0.19, 0.25, 0.86), Color(0.98, 0.90, 0.70, 0.65), 2, 16))
+		btn.add_theme_stylebox_override("pressed", _make_mobile_style(Color(0.22, 0.25, 0.32, 0.92), Color(1.0, 0.90, 0.56, 0.88), 2, 16))
+	btn.add_theme_stylebox_override("disabled", _make_mobile_style(Color(0.08, 0.09, 0.12, 0.46), Color(0.60, 0.60, 0.60, 0.22), 1, 16))
+
+
+## 手机端专属横屏分栏入口布局（避开刘海/挖孔安全区 + 左侧大标题/存档卡片 + 右侧右手拇指大按钮操作卡）
+func _apply_mobile_entry_layout() -> void:
+	_is_mobile_layout = true
+	if center_box == null:
+		return
+
+	var safe_pad_x := 64.0
+	var safe_pad_y := 40.0
+	if OS.has_feature("android"):
+		var safe := DisplayServer.get_display_safe_area()
+		var win_sz := DisplayServer.window_get_size()
+		if win_sz.x > 0 and safe.size.x > 0:
+			var left_inset := float(safe.position.x)
+			var right_inset := float(win_sz.x - (safe.position.x + safe.size.x))
+			var scale_x := 1920.0 / float(win_sz.x)
+			safe_pad_x = maxf(64.0, maxf(left_inset, right_inset) * scale_x + 28.0)
+
+	var mobile_root := HBoxContainer.new()
+	mobile_root.name = "MobileEntryLayout"
+	mobile_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mobile_root.offset_left = safe_pad_x
+	mobile_root.offset_right = -safe_pad_x
+	mobile_root.offset_top = safe_pad_y
+	mobile_root.offset_bottom = -safe_pad_y
+	mobile_root.add_theme_constant_override("separation", 48)
+	add_child(mobile_root)
+
+	# 左侧：标题与氛围文案区（占宽阔视觉面，不遮挡中景建筑）
+	var left_col := VBoxContainer.new()
+	left_col.name = "MobileBrandColumn"
+	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	left_col.add_theme_constant_override("separation", 14)
+	mobile_root.add_child(left_col)
+
+	title_label.reparent(left_col)
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title_label.add_theme_font_size_override("font_size", 104)
+
+	subtitle_label.reparent(left_col)
+	subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	subtitle_label.add_theme_font_size_override("font_size", 24)
+
+	var info_card := PanelContainer.new()
+	info_card.name = "MobileSaveCard"
+	info_card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	info_card.add_theme_stylebox_override("panel", _make_mobile_style(Color(0.06, 0.08, 0.12, 0.68), Color(0.95, 0.85, 0.60, 0.42), 2, 14))
+	left_col.add_child(info_card)
+
+	var info_margin := MarginContainer.new()
+	info_margin.add_theme_constant_override("margin_left", 20)
+	info_margin.add_theme_constant_override("margin_right", 20)
+	info_margin.add_theme_constant_override("margin_top", 12)
+	info_margin.add_theme_constant_override("margin_bottom", 12)
+	info_card.add_child(info_margin)
+
+	save_info_label.reparent(info_margin)
+	save_info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	save_info_label.add_theme_font_size_override("font_size", 20)
+
+	var touch_hint := Label.new()
+	touch_hint.name = "MobileTouchHint"
+	touch_hint.text = "✦ 已开启触控手柄模式 · 左摇杆移动 · 右滑视野 · 支持自定义按键布局"
+	touch_hint.add_theme_font_size_override("font_size", 17)
+	touch_hint.add_theme_color_override("font_color", Color(0.90, 0.88, 0.80, 0.84))
+	touch_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	touch_hint.add_theme_constant_override("shadow_offset_x", 1)
+	touch_hint.add_theme_constant_override("shadow_offset_y", 1)
+	left_col.add_child(touch_hint)
+
+	# 右侧：拇指友好毛玻璃操作面板（主操作置顶放大，次级按钮双列整齐排布）
+	var right_card := PanelContainer.new()
+	right_card.name = "MobileActionCard"
+	right_card.custom_minimum_size = Vector2(440.0, 0.0)
+	right_card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	right_card.add_theme_stylebox_override("panel", _make_mobile_style(Color(0.06, 0.08, 0.12, 0.78), Color(0.95, 0.84, 0.58, 0.52), 2, 22))
+	mobile_root.add_child(right_card)
+
+	var card_margin := MarginContainer.new()
+	card_margin.add_theme_constant_override("margin_left", 24)
+	card_margin.add_theme_constant_override("margin_right", 24)
+	card_margin.add_theme_constant_override("margin_top", 24)
+	card_margin.add_theme_constant_override("margin_bottom", 24)
+	right_card.add_child(card_margin)
+
+	var action_vbox := VBoxContainer.new()
+	action_vbox.add_theme_constant_override("separation", 14)
+	card_margin.add_child(action_vbox)
+
+	var has_save := not continue_button.disabled
+	if has_save:
+		continue_button.reparent(action_vbox)
+		new_game_button.reparent(action_vbox)
+		_style_mobile_button(continue_button, true, 68.0, 26)
+		_style_mobile_button(new_game_button, false, 58.0, 22)
+	else:
+		new_game_button.reparent(action_vbox)
+		continue_button.reparent(action_vbox)
+		_style_mobile_button(new_game_button, true, 68.0, 26)
+		_style_mobile_button(continue_button, false, 54.0, 21)
+
+	combat_button.reparent(action_vbox)
+	_style_mobile_button(combat_button, false, 58.0, 22)
+
+	var sub_row := HBoxContainer.new()
+	sub_row.add_theme_constant_override("separation", 12)
+	action_vbox.add_child(sub_row)
+
+	settings_button.reparent(sub_row)
+	quit_button.reparent(sub_row)
+	_style_mobile_button(settings_button, false, 54.0, 21)
+	_style_mobile_button(quit_button, false, 54.0, 21)
+
+	# 时代角标移至左下安全区，避开右侧按钮卡片
+	era_caption.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	era_caption.offset_left = safe_pad_x
+	era_caption.offset_right = safe_pad_x + 360.0
+	era_caption.offset_top = -54.0
+	era_caption.offset_bottom = -20.0
+	era_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	era_caption.add_theme_font_size_override("font_size", 20)
+
+	center_box.visible = false
 
 
 func _start_dual_era_cycle() -> void:

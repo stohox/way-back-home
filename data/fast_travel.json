@@ -6,8 +6,8 @@
       "subtitle": "205省道西岸 · 老屋与水井",
       "scene_id": "zhangbang_town",
       "chunk_id": "tianliu_village",
-      "position": {"x": -48.0, "y": 0.02, "z": -206.0, "rotation_y": 180.0},
-      "map_uv": {"x": 0.42, "y": 0.24},
+      "position": {"x": -48.0, "y": 0.02, "z": -376.0, "rotation_y": 180.0},
+      "map_uv": {"x": 0.42, "y": 0.14},
       "unlocked_by_default": true
     },
     {

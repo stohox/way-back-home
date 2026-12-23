@@ -43,6 +43,8 @@ var _dismount_cooldown: float = 0.0
 var _lean_roll: float = 0.0
 var _pitch_tilt: float = 0.0
 var _ride_phase: float = 0.0
+var _mobile_boost: bool = false
+var _mobile_brake: bool = false
 
 
 func _ready() -> void:
@@ -213,9 +215,16 @@ func mount_driver(player: CharacterBody3D) -> void:
 	if _camera != null:
 		_camera.make_current()
 
+	var mc := get_tree().get_first_node_in_group("mobile_controls")
+	if mc != null and mc.has_method("set_vehicle_mode"):
+		mc.call("set_vehicle_mode", true, vehicle_type)
+
 	var hud := _find_hud()
 	if hud != null and hud.has_method("show_toast"):
-		hud.call("show_toast", "已上车：%s（W/S 加减速 · A/D 转向 · Shift 加速 · V 切视角 · E/F 下车）" % vehicle_name, 3.6)
+		if OS.has_feature("android"):
+			hud.call("show_toast", "已上车：%s（左摇杆油门转向 · 右滑视角 · 右侧按钮加速/刹车/切视角/下车）" % vehicle_name, 3.6)
+		else:
+			hud.call("show_toast", "已上车：%s（W/S 加减速 · A/D 转向 · Shift 加速 · V 切视角 · E/F 下车）" % vehicle_name, 3.6)
 
 
 func dismount_driver() -> void:
@@ -253,9 +262,36 @@ func dismount_driver() -> void:
 
 	_driver = null
 	_driver_orig_parent = null
+	_mobile_boost = false
+	_mobile_brake = false
+	var mc := get_tree().get_first_node_in_group("mobile_controls")
+	if mc != null and mc.has_method("set_vehicle_mode"):
+		mc.call("set_vehicle_mode", false, "")
 	var hud := _find_hud()
 	if hud != null and hud.has_method("hide_interaction_prompt"):
 		hud.call("hide_interaction_prompt")
+
+
+func toggle_camera_mode() -> void:
+	if not is_occupied:
+		return
+	is_third_person = not is_third_person
+	_apply_camera_mode()
+
+
+func handle_mobile_look(delta: Vector2) -> void:
+	if not is_occupied:
+		return
+	_cam_yaw -= delta.x * 0.0042
+	_cam_pitch = clampf(_cam_pitch - delta.y * 0.0032, deg_to_rad(-35.0), deg_to_rad(18.0))
+
+
+func set_mobile_boost(active: bool) -> void:
+	_mobile_boost = active
+
+
+func set_mobile_brake(active: bool) -> void:
+	_mobile_brake = active
 
 
 func _apply_camera_mode() -> void:
@@ -337,9 +373,9 @@ func _physics_process(delta: float) -> void:
 				inp = joy
 		throttle = -inp.y
 		steer = -inp.x
-		turbo = Input.is_action_pressed("sprint") or Input.is_key_pressed(KEY_SHIFT)
+		turbo = Input.is_action_pressed("sprint") or Input.is_key_pressed(KEY_SHIFT) or _mobile_boost
 
-		if Input.is_key_pressed(KEY_SPACE):
+		if Input.is_key_pressed(KEY_SPACE) or _mobile_brake:
 			current_speed = move_toward(current_speed, 0.0, brake_rate * 1.5 * delta)
 			if _horn_cooldown <= 0.0 and vehicle_type == "car":
 				_horn_cooldown = 0.45

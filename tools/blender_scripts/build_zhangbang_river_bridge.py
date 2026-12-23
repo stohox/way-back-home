@@ -46,6 +46,8 @@ RIVER_CHANNEL_HALF = 21.0      # 主河槽半宽
 
 # 蕲水河中心线控制点（Godot (x, z)，自东北向西南自然 S 弯，精确穿过桥心 (-16, -14.5)）
 RIVER_CTRL_PTS = [
+    (132.0, -640.0),
+    (112.0, -540.0),
     (96.0, -440.0),
     (74.0, -330.0),
     (56.0, -230.0),
@@ -162,16 +164,19 @@ def eval_terrain_height(x: float, z: float) -> float:
             sand_y = RIVER_BED_Y + (top_y - RIVER_BED_Y) * (w ** 0.85)
             base_y = max(base_y, sand_y)
 
-    # 4. 镇区外围远处缓缓抬升的丘陵山脚（仅半径 > 300m 抬升，绝不影响镇内建筑/街道）
+    # 4. 镇区与田六村稻田外围远处缓缓抬升的翠绿丘陵山脚（绝不影响镇内街道与田六村连片稻田）
     r_town = math.hypot(x - 10.0, z + 35.0)
-    if r_town > 315.0:
-        ang = math.atan2(z + 35.0, x - 10.0)
+    r_tianliu = math.hypot(x + 48.0, z + 380.0)
+    if r_town > 340.0 and r_tianliu > 205.0:
+        ang = math.atan2(z + 120.0, x - 10.0)
         # 避开东北/西南河道出口
         river_corridor = abs(d_signed)
         corridor_mask = smoothstep(55.0, 120.0, river_corridor)
-        hill_t = smoothstep(315.0, 485.0, r_town)
+        hill_t_town = smoothstep(340.0, 520.0, r_town)
+        hill_t_tl = smoothstep(205.0, 340.0, r_tianliu)
+        hill_t = min(hill_t_town, hill_t_tl)
         ridge = (
-            26.0
+            28.0
             + 16.0 * math.sin(ang * 5.0 + 0.6)
             + 11.0 * math.cos(ang * 9.0 - 0.4)
             + 7.0 * math.sin(ang * 14.0 + 1.2)
@@ -213,24 +218,103 @@ def make_mat(name: str, color, roughness=0.85, metallic=0.0, specular=0.35, alph
     return mat
 
 
-def make_vcol_mat(name: str, roughness=0.90, metallic=0.0, specular=0.28, alpha=1.0):
-    """使用顶点颜色属性 Col 驱动 Base Color 的 PBR 材质（兼容 glTF 2.0 COLOR_0 与 Godot）。"""
+def make_terrain_texture_mat(name: str, x_min: float, x_max: float, z_min: float, z_max: float, res: int = 512):
+    """直接生成打包进 GLB 的 512x512 地形 PBR 贴图，100% 彻底规避 Blender 5.3 / Godot 顶点色导出变白问题。"""
     if name in bpy.data.materials:
         return bpy.data.materials[name]
+    img_name = f"T_{name}_Albedo"
+    img = bpy.data.images.new(img_name, width=res, height=res, alpha=False)
+    pixels = [0.0] * (res * res * 4)
+
+    for iy in range(res):
+        v_coord = (iy + 0.5) / float(res)
+        zv = z_min + v_coord * (z_max - z_min)
+        cx = eval_river_center_x(zv)
+        dxdz = eval_river_dxdz(zv)
+        inv_len = 1.0 / math.sqrt(1.0 + dxdz * dxdz)
+        row_off = iy * res * 4
+        for ix in range(res):
+            u_coord = (ix + 0.5) / float(res)
+            xv = x_min + u_coord * (x_max - x_min)
+            yv = eval_terrain_height(xv, zv)
+            s_signed = (xv - cx) * inv_len
+            d_abs = abs(s_signed)
+            r_town = math.hypot(xv - 10.0, zv + 35.0)
+
+            # 轻量草地肌理微扰，避免大面积单色平涂
+            n1 = math.sin(xv * 0.09 + zv * 0.07) * math.cos(xv * 0.05 - zv * 0.11)
+            n2 = math.sin(xv * 0.27 - zv * 0.23) * 0.025
+
+            if yv < -4.28:
+                r, g, b = 0.34, 0.48, 0.38
+            elif d_abs < 29.0 and yv < -3.1:
+                r, g, b = 0.80 + n2, 0.71 + n2, 0.48 + n2
+            elif d_abs < 41.2:
+                t_bank = smoothstep(-4.1, -0.3, yv)
+                r = 0.46 * (1.0 - t_bank) + 0.25 * t_bank + n2
+                g = 0.49 * (1.0 - t_bank) + 0.48 * t_bank + n2
+                b = 0.35 * (1.0 - t_bank) + 0.20 * t_bank + n2
+            elif yv > 1.8:
+                # 大别山远山：饱满草绿与深林绿层次（告别纯白山体！）
+                ht = smoothstep(1.8, 36.0, yv)
+                shade = n1 * 0.035 + n2
+                r = 0.22 * (1.0 - ht) + 0.15 * ht + shade
+                g = 0.46 * (1.0 - ht) + 0.36 * ht + shade * 1.1
+                b = 0.19 * (1.0 - ht) + 0.18 * ht + shade * 0.8
+            else:
+                is_tianliu_paddy = (s_signed < -44.0 and -560.0 <= zv <= -70.0)
+                is_west_farm = (s_signed < -48.0 and r_town < 360.0)
+                is_east_farm = (s_signed > 135.0 and r_town < 360.0)
+                if is_tianliu_paddy or is_west_farm or is_east_farm:
+                    cw, cd = 22.0, 18.0
+                    cell_x = int(math.floor(xv / cw))
+                    cell_z = int(math.floor(zv / cd))
+                    fx = (xv - cell_x * cw) / cw
+                    fz = (zv - cell_z * cd) / cd
+                    # 田埂边缘暗土色线条，俯瞰/远望立刻呈现一望无际的田格肌理
+                    if fx < 0.055 or fx > 0.945 or fz < 0.065 or fz > 0.935:
+                        r, g, b = 0.40, 0.35, 0.22
+                    else:
+                        h = ((cell_x * 73856093) ^ (cell_z * 19349663)) & 7
+                        palettes = (
+                            (0.28, 0.54, 0.18),  # 翠绿盛夏秧田
+                            (0.38, 0.59, 0.20),  # 嫩绿稻田
+                            (0.56, 0.62, 0.24),  # 抽穗微黄稻田
+                            (0.24, 0.47, 0.16),  # 深绿稻浪
+                            (0.34, 0.56, 0.19),  # 鲜绿水田
+                            (0.46, 0.60, 0.22),  # 暖绿稻田
+                            (0.30, 0.51, 0.18),  # 丰茂稻田
+                            (0.42, 0.58, 0.21),  # 晴夏稻田
+                        )
+                        pr, pg, pb = palettes[h]
+                        r, g, b = pr + n2, pg + n2, pb + n2 * 0.6
+                else:
+                    # 镇区与郊野草地（自然草绿 + 柔和深浅斑驳）
+                    shade = n1 * 0.03 + n2
+                    r, g, b = 0.25 + shade, 0.45 + shade, 0.20 + shade * 0.7
+
+            idx = row_off + ix * 4
+            pixels[idx] = max(0.0, min(1.0, r))
+            pixels[idx + 1] = max(0.0, min(1.0, g))
+            pixels[idx + 2] = max(0.0, min(1.0, b))
+            pixels[idx + 3] = 1.0
+
+    img.pixels.foreach_set(pixels)
+    img.pack()
+
     mat = bpy.data.materials.new(name=name)
     mat.use_nodes = True
     mat.use_backface_culling = False
     nt = mat.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
-    vcol = nt.nodes.new("ShaderNodeVertexColor")
-    vcol.layer_name = "Col"
-    nt.links.new(vcol.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = roughness
-    bsdf.inputs["Metallic"].default_value = metallic
+    tex_node = nt.nodes.new("ShaderNodeTexImage")
+    tex_node.image = img
+    tex_node.extension = "EXTEND"
+    nt.links.new(tex_node.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.94
+    bsdf.inputs["Metallic"].default_value = 0.0
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = specular
-    if alpha < 0.999:
-        bsdf.inputs["Alpha"].default_value = alpha
+        bsdf.inputs["Specular IOR Level"].default_value = 0.18
     return mat
 
 
@@ -253,14 +337,14 @@ def build_river_valley_scene():
     clear_scene()
 
     # ---------- 1.1 非均匀自适应网格地形（河谷与桥区加密 3.5m 精度，外围适度放宽） ----------
-    # 生成 Godot Z 采样序列（-490 .. +490）与相对河心偏移 S 采样序列（让网格边严格沿河道走向，零锯齿！）
+    # 生成 Godot Z 采样序列（-640 .. +490）与相对河心偏移 S 采样序列（让网格边严格沿河道走向，零锯齿！）
     z_samples = []
-    z = -490.0
+    z = -640.0
     while z <= 490.0:
         z_samples.append(z)
         if -140.0 <= z <= 140.0:
             z += 6.0
-        elif -300.0 <= z <= 260.0:
+        elif -460.0 <= z <= 260.0:
             z += 12.0
         else:
             z += 22.0
@@ -279,7 +363,10 @@ def build_river_valley_scene():
     nz = len(z_samples)
     ns = len(s_offsets)
     grid_verts = []
-    vert_colors = {}
+    vert_xz = {}
+
+    uv_x_min, uv_x_max = -680.0, 680.0
+    uv_z_min, uv_z_max = -660.0, 520.0
 
     for iz, zv in enumerate(z_samples):
         cx = eval_river_center_x(zv)
@@ -292,57 +379,7 @@ def build_river_valley_scene():
             yv = eval_terrain_height(xv, zv)
             v = bm.verts.new(gd_to_bl(xv, yv, zv))
             row.append(v)
-
-            # 概念图风格自然色阶顶点着色（草地 / 农田格 / 护坡 / 沙滩 / 河床 / 远山青绿）
-            d_abs = abs(s)
-            r_town = math.hypot(xv - 10.0, zv + 35.0)
-            if yv < -4.28:
-                # 浅水下沙砾河床（透过碧绿水面呈现柔和浅绿/沙底）
-                col = (0.46, 0.56, 0.44, 1.0)
-            elif d_abs < 29.0 and yv < -3.1:
-                # 露出水面的金黄沙洲与沙滩！
-                col = (0.83, 0.74, 0.52, 1.0)
-            elif d_abs < 41.2:
-                # 河堤护坡：上段翠绿草坡，下段带石砌暖灰护岸质感
-                t_bank = smoothstep(-4.1, -0.3, yv)
-                col = (
-                    0.50 * (1 - t_bank) + 0.30 * t_bank,
-                    0.52 * (1 - t_bank) + 0.52 * t_bank,
-                    0.38 * (1 - t_bank) + 0.24 * t_bank,
-                    1.0,
-                )
-            elif r_town > 325.0 and yv > 3.5:
-                # 大别山远山：随高度渐变青翠蓝绿（对齐概念图远处柔和青山）
-                ht = smoothstep(3.5, 36.0, yv)
-                col = (
-                    0.26 * (1 - ht) + 0.24 * ht,
-                    0.46 * (1 - ht) + 0.44 * ht,
-                    0.26 * (1 - ht) + 0.38 * ht,
-                    1.0,
-                )
-            else:
-                # 镇区草地与概念图里的金色/翠绿田块拼布（西岸和远郊呈现稻田格纹）
-                is_west_farm = (s < -48.0 and r_town < 310.0)
-                is_east_farm = (s > 135.0 and r_town < 310.0)
-                if is_west_farm or is_east_farm:
-                    cell_x = int(math.floor(xv / 26.0))
-                    cell_z = int(math.floor(zv / 22.0))
-                    h = ((cell_x * 73856093) ^ (cell_z * 19349663)) & 7
-                    palettes = [
-                        (0.42, 0.57, 0.26, 1.0),  # 嫩绿秧田
-                        (0.56, 0.62, 0.30, 1.0),  # 黄绿稻田
-                        (0.72, 0.68, 0.38, 1.0),  # 金黄麦田/菜地
-                        (0.34, 0.50, 0.24, 1.0),  # 深绿菜畦
-                        (0.48, 0.58, 0.28, 1.0),  # 浅绿草甸
-                        (0.62, 0.64, 0.34, 1.0),  # 暖黄稻田
-                        (0.38, 0.52, 0.27, 1.0),  # 田埂草色
-                        (0.46, 0.55, 0.29, 1.0),  # 中绿农田
-                    ]
-                    col = palettes[h]
-                else:
-                    # 镇内基础草坪（柔和自然绿）
-                    col = (0.31, 0.47, 0.25, 1.0)
-            vert_colors[v] = col
+            vert_xz[v] = (xv, zv)
         grid_verts.append(row)
 
     bm.verts.ensure_lookup_table()
@@ -356,22 +393,25 @@ def build_river_valley_scene():
             bm.faces.new((v00, v01, v11, v10))
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    color_layer = bm.loops.layers.color.new("Col")
+    uv_layer = bm.loops.layers.uv.new("UVMap")
     for f in bm.faces:
         for loop in f.loops:
-            loop[color_layer] = vert_colors[loop.vert]
+            vx, vz = vert_xz[loop.vert]
+            u = max(0.0, min(1.0, (vx - uv_x_min) / (uv_x_max - uv_x_min)))
+            v = max(0.0, min(1.0, (vz - uv_z_min) / (uv_z_max - uv_z_min)))
+            loop[uv_layer].uv = (u, v)
 
     terrain_mesh = bpy.data.meshes.new("SM_Zhangbang_ValleyTerrain")
     bm.to_mesh(terrain_mesh)
     bm.free()
     for p in terrain_mesh.polygons:
         p.use_smooth = True
-    terrain_mat = make_vcol_mat("Mat_ValleyTerrain", roughness=0.93, specular=0.22)
+    terrain_mat = make_terrain_texture_mat("Mat_ValleyTerrain", uv_x_min, uv_x_max, uv_z_min, uv_z_max, res=512)
     link_mesh_obj("SM_Zhangbang_ValleyTerrain", terrain_mesh, terrain_mat)
 
-    # ---------- 1.2 地形精准碰撞代理（-colonly，覆盖全镇含田六村/中心小学/张塝中学，超轻量！） ----------
+    # ---------- 1.2 地形精准碰撞代理（-colonly，覆盖全镇含田六村/稻田/中心小学/张塝中学，超轻量！） ----------
     bm_col = bmesh.new()
-    col_z = [zv for zv in z_samples if -385.0 <= zv <= 325.0]
+    col_z = [zv for zv in z_samples if -540.0 <= zv <= 325.0]
     col_s = [sv for sv in s_offsets if -340.0 <= sv <= 340.0]
     c_grid = []
     for zv in col_z:
@@ -434,16 +474,12 @@ def build_river_valley_scene():
                 w_grid[iz][is_idx + 1],
             ))
     bmesh.ops.recalc_face_normals(bm_w, faces=bm_w.faces)
-    w_cl = bm_w.loops.layers.color.new("Col")
-    for f in bm_w.faces:
-        for loop in f.loops:
-            loop[w_cl] = w_cols[loop.vert]
     water_mesh = bpy.data.meshes.new("SM_Qishui_Water")
     bm_w.to_mesh(water_mesh)
     bm_w.free()
     for p in water_mesh.polygons:
         p.use_smooth = True
-    water_mat = make_vcol_mat("Mat_QishuiWater", roughness=0.14, specular=0.65)
+    water_mat = make_mat("Mat_QishuiWater", (0.14, 0.56, 0.55), roughness=0.14, specular=0.65, alpha=0.88)
     link_mesh_obj("SM_Qishui_Water", water_mesh, water_mat)
 
     # ---------- 1.4 桥西岸下河石阶通道（顺河堤法线贴坡下切至西岸沙滩，带两侧矮石护墙） ----------
@@ -587,13 +623,9 @@ def build_river_valley_scene():
                     )
     if len(bm_fields.faces) > 0:
         bmesh.ops.recalc_face_normals(bm_fields, faces=bm_fields.faces)
-        fc_l = bm_fields.loops.layers.color.new("Col")
-        for f in bm_fields.faces:
-            for loop in f.loops:
-                loop[fc_l] = f_cols[loop.vert]
         f_mesh = bpy.data.meshes.new("SM_WestBank_Paddies")
         bm_fields.to_mesh(f_mesh)
-        link_mesh_obj("SM_WestBank_Paddies", f_mesh, make_vcol_mat("Mat_WestPaddies", roughness=0.94, specular=0.18))
+        link_mesh_obj("SM_WestBank_Paddies", f_mesh, make_mat("Mat_WestPaddies", (0.38, 0.59, 0.23), roughness=0.92, specular=0.18))
     bm_fields.free()
 
     if len(bm_gh.faces) > 0:
@@ -689,7 +721,64 @@ def build_river_valley_scene():
         p.use_smooth = True
     link_mesh_obj("SM_Riverbank_FoliageDeep", crown_d_mesh, make_mat("Mat_RiverFoliageDeep", (0.17, 0.42, 0.18), roughness=0.88))
 
-    # 导出河谷地形 GLB
+    # ---------- 1.6 田六村周边一望无际的连片稻田田埂与稻浪层（低面合批，守住 60 FPS） ----------
+    bm_ridge = bmesh.new()
+    bm_paddy_a = bmesh.new()
+    bm_paddy_b = bmesh.new()
+
+    def add_box_bm(bm_t, gx, gy, gz, sx, sy, sz):
+        m = Matrix.Translation(gd_to_bl(gx, gy, gz)) @ Matrix.Diagonal((sx, sz, sy, 1.0))
+        bmesh.ops.create_cube(bm_t, size=1.0, matrix=m)
+
+    # 覆盖田六村东西南三侧与桥西至田六村沿线（避开 205 省道、田六村核心院落与蕲水河槽）
+    paddy_x_min, paddy_x_max, cell_w = -260.0, 28.0, 22.0
+    paddy_z_min, paddy_z_max, cell_d = -520.0, -90.0, 18.0
+    px = paddy_x_min
+    ix = 0
+    while px < paddy_x_max:
+        pz = paddy_z_min
+        iz = 0
+        while pz < paddy_z_max:
+            cx_p = px + cell_w * 0.5
+            cz_p = pz + cell_d * 0.5
+            # 避开河谷下切区、田六村院落核心与远处山坡
+            d_riv = signed_perp_dist_to_river(cx_p, cz_p)
+            dist_tl = math.hypot(cx_p + 48.0, cz_p + 380.0)
+            # 粗略避开 205 省道主路带（x 在 -92..-38 附近随 z 略弯曲）
+            road_x_approx = -48.0 - 28.0 * math.sin(max(0.0, min(1.0, (cz_p + 356.0) / 300.0)) * math.pi)
+            near_s205 = (abs(cx_p - road_x_approx) < 15.5 and -385.0 <= cz_p <= -55.0)
+            near_drive_branch = (abs(cz_p + 225.0) < 13.0 and -160.0 <= cx_p <= -55.0)
+            near_mid_branch = (cz_p < -385.0 and abs((cx_p + 48.0) - (cz_p + 392.0) * 0.72) < 16.0)
+            yh = eval_terrain_height(cx_p, cz_p)
+
+            if d_riv < -47.0 and dist_tl > 38.0 and not near_s205 and not near_drive_branch and not near_mid_branch and abs(yh) < 0.35:
+                # 稍微抬高的泥土田埂框（横+纵两条边，避免重复重叠）
+                add_box_bm(bm_ridge, cx_p, 0.08, pz, cell_w, 0.16, 0.55)
+                add_box_bm(bm_ridge, px, 0.08, cz_p, 0.55, 0.16, cell_d)
+                # 内部饱满稻禾块（深浅两种稻绿交替，呈现盛夏风吹稻浪层次）
+                target_paddy = bm_paddy_a if ((ix + iz) % 2 == 0) else bm_paddy_b
+                add_box_bm(target_paddy, cx_p, 0.14, cz_p, cell_w - 1.1, 0.24, cell_d - 1.1)
+            pz += cell_d
+            iz += 1
+        px += cell_w
+        ix += 1
+
+    ridge_mesh = bpy.data.meshes.new("SM_Tianliu_PaddyRidges")
+    bm_ridge.to_mesh(ridge_mesh)
+    bm_ridge.free()
+    link_mesh_obj("SM_Tianliu_PaddyRidges", ridge_mesh, make_mat("Mat_PaddyRidge", (0.14, 0.10, 0.045), roughness=0.96))
+
+    paddy_a_mesh = bpy.data.meshes.new("SM_Tianliu_PaddyCropA")
+    bm_paddy_a.to_mesh(paddy_a_mesh)
+    bm_paddy_a.free()
+    link_mesh_obj("SM_Tianliu_PaddyCropA", paddy_a_mesh, make_mat("Mat_PaddyCropLush", (0.075, 0.26, 0.042), roughness=0.92))
+
+    paddy_b_mesh = bpy.data.meshes.new("SM_Tianliu_PaddyCropB")
+    bm_paddy_b.to_mesh(paddy_b_mesh)
+    bm_paddy_b.free()
+    link_mesh_obj("SM_Tianliu_PaddyCropB", paddy_b_mesh, make_mat("Mat_PaddyCropGolden", (0.17, 0.32, 0.055), roughness=0.90))
+
+    # 导出河谷地形 GLB（显式导出顶点色 COLOR_0，彻底告别白色山体与白色地面！）
     os.makedirs(ENV_OUT_DIR, exist_ok=True)
     out_valley = os.path.join(ENV_OUT_DIR, "env_zhangbang_river_valley.glb")
     bpy.ops.export_scene.gltf(
@@ -698,6 +787,7 @@ def build_river_valley_scene():
         use_selection=False,
         export_apply=True,
         export_materials="EXPORT",
+        export_vertex_color="ACTIVE",
         export_attributes=True,
     )
     print(f"[RiverValley] Exported -> {out_valley} ({os.path.getsize(out_valley)/1024:.1f} KB)")
