@@ -4,7 +4,7 @@
 
 ---
 
-## 核心特性（v1.3.0）
+## 核心特性（v1.4.2）
 
 - **张塝镇无缝开放生活圈 & 双年代穿越（2008 ↔ 2026）**：打通田六村、205 省道立体稻田、张塝大桥、桥东连排集市/烧烤夜市与中心小学；全镇经空间审计清零浮空/穿模/堵路问题，配备鄂东香樟、垂柳、翠竹、PBR 贴图与 5 个自定义 Shader。
 - **精细化地图、沿路 GPS、自由飞行与全镇鸟瞰**：
@@ -24,10 +24,11 @@
 
 ## 下载游玩
 
-前往仓库右侧 **[Releases](https://github.com/stohox/way-back-home/releases)** 页面下载最新版 **`v1.3.0`**：
+- **下载站（自动指向最新 PC / Android 包）**：**[https://stohox.github.io/way-back-home/](https://stohox.github.io/way-back-home/)**
+- 或前往仓库右侧 **[Releases](https://github.com/stohox/way-back-home/releases)** 页面下载最新版 **`v1.4.2`**：
 
-- **Windows 64-bit**：下载 `way-back-home-v1.3.0-win64.zip` 解压后运行 `way-back-home.exe`（集显/驱动兼容问题可运行同目录 `启动游戏_D3D12.bat`）
-- **Android 64-bit (`arm64-v8a`)**：下载 `way-back-home-v1.3.0.apk` 直接安装
+- **Windows 64-bit**：下载 `way-back-home-v1.4.2-win64.zip` 解压后运行 `way-back-home.exe`（集显/驱动兼容问题可运行同目录 `启动游戏_D3D12.bat`）
+- **Android 64-bit (`arm64-v8a`)**：下载 `way-back-home-v1.4.2.apk` 直接安装（已瘦身至约 `167 MB`）
 - **拍照保存位置**：PC / Android 默认保存至 `Pictures/WayBackHome/`（不可写时回退至应用目录 `photos/`）
 
 ---
@@ -90,10 +91,10 @@ godot --headless --import --path .
 # 启动游戏（D3D12）
 godot --path . --rendering-driver d3d12
 
-# 运行全套 GUT 自动化测试（26 脚本 / 110 用例 / 819 断言）
+# 运行全套 GUT 自动化测试（33 脚本 / 155 用例 / 1202 断言）
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit
 
 # 导出 Windows 64-bit / Android APK
-godot --headless --path . --export-release "Windows Desktop" "builds/way-back-home-v1.3.0-win64/way-back-home.exe"
-godot --headless --path . --export-release "Android" "builds/way-back-home-v1.3.0-android/way-back-home-v1.3.0.apk"
+godot --headless --path . --export-release "Windows Desktop" "builds/way-back-home-v1.4.2-win64/way-back-home.exe"
+godot --headless --path . --export-release "Android" "builds/way-back-home-v1.4.2-android/way-back-home-v1.4.2.apk"
 ```

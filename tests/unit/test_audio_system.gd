@@ -38,6 +38,8 @@ func test_ambient_audio_synth_generates_balanced_streams() -> void:
 		assert_gt(stream.data.size(), 1000, "循环音数据不应为空: " + audio_id)
 		assert_eq(stream.loop_mode, AudioStreamWAV.LOOP_FORWARD, "应启用前向循环: " + audio_id)
 		assert_gt(stream.loop_end, 0, "loop_end 应大于 0: " + audio_id)
+		var total_frames: int = stream.data.size() / 2
+		assert_lte(stream.loop_end, total_frames - 16, "loop_end 必须预留重采样保护余量防 Android SIGSEGV: " + audio_id)
 		var m := _measure_wav(stream)
 		assert_lt(float(m["peak"]), 0.55, "循环音峰值不应削波: " + audio_id)
 		if audio_id.begins_with("amb_"):

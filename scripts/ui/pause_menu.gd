@@ -24,32 +24,49 @@ func _ready() -> void:
 		if serif != null and title_lbl != null:
 			title_lbl.add_theme_font_override("font", serif)
 	_ensure_touch_layout_button()
+	_apply_mobile_button_sizing()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		handle_pause_request()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
-		# 若设置面板打开中，按 ESC 优先关闭设置面板
-		if _settings_instance != null and is_instance_valid(_settings_instance):
-			_settings_instance.call("close_menu")
-			get_viewport().set_input_as_handled()
-			return
-		# 若记忆手账或背包打开中，交由 HUD 优先关闭
-		var scene := get_tree().current_scene
-		if scene != null and scene.has_node("HUD"):
-			var hud := scene.get_node("HUD")
-			if hud.has_method("is_backpack_open") and hud.call("is_backpack_open"):
-				hud.call("close_backpack")
-				get_viewport().set_input_as_handled()
-				return
-			if hud.has_method("is_journal_open") and hud.call("is_journal_open"):
-				hud.call("close_journal")
-				get_viewport().set_input_as_handled()
-				return
-		if _is_paused:
-			resume_game()
-		else:
-			pause_game()
+		handle_pause_request()
 		get_viewport().set_input_as_handled()
+
+
+## 统一处理暂停键 / 移动端 || 键 / Android 系统返回手势
+func handle_pause_request() -> void:
+	# 若设置面板打开中，优先关闭设置面板
+	if _settings_instance != null and is_instance_valid(_settings_instance):
+		_settings_instance.call("close_menu")
+		return
+	# 若探索界面的各类弹层打开中，交由 HUD 优先关闭
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_node("HUD"):
+		var hud := scene.get_node("HUD")
+		if hud.has_method("is_backpack_open") and hud.call("is_backpack_open"):
+			hud.call("close_backpack")
+			return
+		if hud.has_method("is_journal_open") and hud.call("is_journal_open"):
+			hud.call("close_journal")
+			return
+		if hud.has_method("close_town_map") and "_town_map_open" in hud and bool(hud.get("_town_map_open")):
+			hud.call("close_town_map")
+			return
+		if hud.has_method("close_time_weather_panel") and "_time_weather_open" in hud and bool(hud.get("_time_weather_open")):
+			hud.call("close_time_weather_panel")
+			return
+		if hud.has_method("close_vehicle_picker") and "_vehicle_picker_open" in hud and bool(hud.get("_vehicle_picker_open")):
+			hud.call("close_vehicle_picker")
+			return
+	if _is_paused:
+		resume_game()
+	else:
+		pause_game()
 
 
 func pause_game() -> void:
@@ -119,19 +136,32 @@ func _on_settings_closed() -> void:
 
 
 func _ensure_touch_layout_button() -> void:
-	if not OS.has_feature("android"):
+	if not PlatformProfile.is_mobile():
 		return
 	var vbox := get_node_or_null("Root/Panel/Margin/VBoxContainer") as VBoxContainer
 	if vbox == null or _touch_layout_btn != null:
 		return
 	_touch_layout_btn = Button.new()
 	_touch_layout_btn.name = "TouchLayoutButton"
-	_touch_layout_btn.custom_minimum_size = Vector2(260, 42)
+	_touch_layout_btn.custom_minimum_size = Vector2(260, 52)
 	_touch_layout_btn.text = "自定义触控布局"
 	_touch_layout_btn.pressed.connect(_on_touch_layout_pressed)
 	vbox.add_child(_touch_layout_btn)
 	var sq_idx := vbox.get_node("SaveQuitButton").get_index()
 	vbox.move_child(_touch_layout_btn, sq_idx)
+
+
+func _apply_mobile_button_sizing() -> void:
+	if not PlatformProfile.is_mobile():
+		return
+	var vbox := get_node_or_null("Root/Panel/Margin/VBoxContainer") as VBoxContainer
+	if vbox == null:
+		return
+	for child in vbox.get_children():
+		if child is Button:
+			var btn := child as Button
+			btn.custom_minimum_size.y = maxf(btn.custom_minimum_size.y, 52.0)
+			btn.focus_mode = Control.FOCUS_NONE
 
 
 func _on_touch_layout_pressed() -> void:

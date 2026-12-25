@@ -48,6 +48,62 @@
       "module_key": "traffic_police",
       "eras": ["2026"],
       "description": "2026 乡镇交警与驾照扣分闭环（满 12 分回驾校重考）"
+    },
+    "river_activities": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/river_activities",
+      "module_key": "river_activities",
+      "eras": ["2008", "2026"],
+      "description": "Phase 2 桥西 & 张塝大河玩法（打水漂、钓鱼、涉水踩水花、Story D《大河边的夏天》）"
+    },
+    "driving_school_exam": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/driving_school",
+      "module_key": "driving_school",
+      "eras": ["2008", "2026"],
+      "description": "Phase 3 东升驾校科目二考核与 Story C《东升驾校的“科二战神”》（合格解锁全镇驾驶）"
+    },
+    "middle_school_campus": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/middle_school",
+      "module_key": "middle_school",
+      "eras": ["2008", "2026"],
+      "description": "Phase 3 张塝中学露天乒乓球与 Story B《张塝中学的未寄信》"
+    },
+    "kunkun_basketball": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/basketball_egg",
+      "module_key": "basketball_egg",
+      "eras": ["2008", "2026"],
+      "description": "Phase 4A 校园篮球场「坤坤」60s 1v1 投篮彩蛋与纪念徽章"
+    },
+    "extraction_combat_mode": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/combat/extraction",
+      "module_key": "",
+      "eras": ["2026"],
+      "description": "Phase 4B 独立生存战斗扩展「田六村 → 桥东市场」撤离突围战 + 丧犬（严格零存档污染）"
+    },
+    "butcher_boss_encounter": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/boss_encounter",
+      "module_key": "",
+      "eras": ["2008", "2026"],
+      "description": "原地图桥东旧肉铺后巷接近触发精英 Boss「张塝杀猪匠 · 铁牛」（零探索存档污染）"
+    },
+    "update_checker": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/update_checker",
+      "module_key": "update_checker",
+      "eras": ["2008", "2026"],
+      "description": "启动静默检测 GitHub Releases 新版弹窗（超时 5s 离线静默跳过，支持跳过此版本）"
     }
   }
 }

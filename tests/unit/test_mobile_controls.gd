@@ -66,7 +66,8 @@ func test_mobile_vehicle_mode_morphs_buttons() -> void:
 	assert_eq(mc._jump_btn.text, "加速", "载具模式下跳跃键应变为加速")
 	assert_eq(mc._crouch_btn.text, "刹车", "载具模式下下蹲键应变为刹车")
 	assert_false(mc._aim_explore_btn.visible, "载具模式下应隐藏凝视缩放键")
-	assert_false(mc._vehicle_btn.visible, "载具模式下应隐藏召唤座驾键")
+	assert_true(mc._vehicle_btn.visible, "载具模式下座驾键应保留并变形为鸣笛")
+	assert_eq(mc._vehicle_btn.text, "鸣笛", "载具模式下座驾键应变为鸣笛")
 
 	mc.set_vehicle_mode(false, "")
 	assert_eq(mc._interact_button.text, "交互", "下车后应恢复为交互")
@@ -74,6 +75,7 @@ func test_mobile_vehicle_mode_morphs_buttons() -> void:
 	assert_eq(mc._crouch_btn.text, "下蹲", "下车后应恢复为下蹲")
 	assert_true(mc._aim_explore_btn.visible, "下车后应恢复显示凝视缩放键")
 	assert_true(mc._vehicle_btn.visible, "下车后应恢复显示召唤座驾键")
+	assert_eq(mc._vehicle_btn.text, "座驾", "下车后鸣笛键应恢复为座驾")
 	assert_not_null(mc._era_btn, "探索模式应包含左手独立时空穿越键")
 
 
@@ -91,3 +93,39 @@ func test_start_menu_mobile_entry_layout() -> void:
 	assert_false(menu.get_node("CenterBox").visible, "移动端入口画面应隐藏桌面端居中窄列")
 	var btn_h := maxf(menu.new_game_button.custom_minimum_size.y, menu.continue_button.custom_minimum_size.y)
 	assert_gte(btn_h, 64.0, "移动端主按钮高度应 ≥ 64px 便于拇指点按")
+
+	menu.settings_button.emit_signal("pressed")
+	await get_tree().process_frame
+	assert_not_null(menu._settings_instance, "主菜单点击设置应打开 SettingsMenu")
+	if menu._settings_instance != null:
+		menu._settings_instance.queue_free()
+
+
+func test_mobile_pause_button_opens_pause_menu_and_settings() -> void:
+	PlatformProfile.set_mobile_override_for_test(1)
+	var pm_scene := load("res://scenes/ui/pause_menu.tscn") as PackedScene
+	var pm := pm_scene.instantiate()
+	add_child_autofree(pm)
+	var mc := MOBILE_SCENE.instantiate()
+	mc.force_enable_for_test = true
+	add_child_autofree(mc)
+	await get_tree().process_frame
+
+	# 模拟移动端点击右上角暂停按钮（通过事件派发，避免旧版 Input.action_press 失灵回归）
+	mc._on_pause_pressed()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(get_tree().paused, "点击移动端暂停按钮应暂停游戏")
+	assert_true(pm.root_control.visible, "点击移动端暂停按钮应显示暂停菜单")
+
+	# 从暂停菜单打开设置面板并经返回请求关闭
+	pm._on_settings_pressed()
+	await get_tree().process_frame
+	assert_not_null(pm._settings_instance, "暂停菜单点击设置应打开 SettingsMenu")
+	pm.handle_pause_request()
+	await get_tree().process_frame
+	assert_true(pm.root_control.visible, "关闭设置面板后应回到暂停菜单")
+	pm.handle_pause_request()
+	await get_tree().process_frame
+	assert_false(get_tree().paused, "再次触发暂停请求应恢复游戏")
+	PlatformProfile.set_mobile_override_for_test(-1)

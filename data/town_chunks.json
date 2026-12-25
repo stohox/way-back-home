@@ -88,7 +88,7 @@
         {"x": -80.0, "z": -162.0},
         {"x": -74.0, "z": -230.0},
         {"x": -58.0, "z": -295.0},
-        {"x": -48.0, "z": -356.0}
+        {"x": -48.0, "z": -330.0}
       ]
     },
     {
@@ -126,21 +126,9 @@
   "reserved_gates": [
     {
       "id": "gate_qiaoxi_riverbank",
-      "label": "桥西河滩 · 下河石阶在南侧 15 米\n（Phase 2 将解锁打水漂 / 钓鱼小游戏）",
+      "label": "桥西河滩 · 已开放\n打水漂 / 垂钓 / 涉水 · 童年玩伴小宇",
       "position": {"x": -62.0, "y": 0.0, "z": -38.0},
       "rotation_y": -108.0
-    },
-    {
-      "id": "gate_dongsheng_driving_school",
-      "label": "前方施工 · Phase 3 开放\n东升驾校（205省道西侧支路 · 学车解锁载具）",
-      "position": {"x": -136.0, "y": 0.0, "z": -240.0},
-      "rotation_y": 78.0
-    },
-    {
-      "id": "gate_zhangbang_middle_school",
-      "label": "前方施工 · Phase 3 开放\n张塝初级中学（205省道西北支路）",
-      "position": {"x": -112.0, "y": 0.0, "z": -478.0},
-      "rotation_y": 54.0
     }
   ]
 }

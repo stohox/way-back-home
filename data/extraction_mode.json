@@ -1,0 +1,90 @@
+{
+  "feature_flag": "extraction_combat_mode",
+  "mission_id": "tianliu_to_qiaodong_extraction",
+  "title": "田六村 → 桥东市场 撤离突围战",
+  "stages": [
+    {
+      "id": "STAGE_1_SUPPLY",
+      "label": "搜寻撤离物资",
+      "objective": "收集车钥匙与备用汽油桶",
+      "required_supplies": ["car_key", "fuel_can"]
+    },
+    {
+      "id": "STAGE_2_CROSS_BRIDGE",
+      "label": "突围跨桥",
+      "objective": "前往桥东市场撤离车辆信标"
+    },
+    {
+      "id": "STAGE_3_HOLD_EVAC",
+      "label": "坚守撤离点",
+      "objective": "启动引擎并坚守 45 秒",
+      "holdout_duration": 45.0
+    }
+  ],
+  "supplies": [
+    {
+      "id": "car_key",
+      "display_name": "车钥匙",
+      "icon": "🔑",
+      "position": [-2.8, 0.05, -8.5],
+      "glow_color": [1.0, 0.84, 0.24],
+      "auto_pickup_radius": 1.4
+    },
+    {
+      "id": "fuel_can",
+      "display_name": "备用汽油桶",
+      "icon": "⛽",
+      "position": [3.4, 0.05, -14.2],
+      "glow_color": [1.0, 0.44, 0.16],
+      "auto_pickup_radius": 1.4
+    }
+  ],
+  "evac_beacon": {
+    "label": "桥东市场撤离车",
+    "position": [0.0, 0.05, -24.5],
+    "radius": 3.2
+  },
+  "zombie_dog": {
+    "hp": 65.0,
+    "poise": 26.0,
+    "move_speed": 7.4,
+    "pounce_speed": 15.0,
+    "telegraph": 0.55,
+    "pounce_damage": 18.0,
+    "pounce_range": 6.5,
+    "pounce_min_range": 1.8,
+    "pounce_duration": 0.34,
+    "recover_duration": 0.72,
+    "attack_reach": 1.65,
+    "interrupt_poise_threshold": 18.0,
+    "interrupt_damage_threshold": 25.0
+  },
+  "spawning": {
+    "initial_delay": 3.5,
+    "spawn_interval": 7.5,
+    "holdout_spawn_interval": 4.5,
+    "max_active_dogs": 3,
+    "max_holdout_dogs": 4,
+    "spawn_points": [
+      [-5.5, 0.05, -20.5],
+      [5.5, 0.05, -21.0],
+      [-4.8, 0.05, -26.0],
+      [4.8, 0.05, -26.5],
+      [0.0, 0.05, 11.5]
+    ]
+  },
+  "scoring": {
+    "victory_base": 500,
+    "dog_kill": 120,
+    "zombie_kill": 60,
+    "headshot_bonus": 40,
+    "perfect_dodge_bonus": 80,
+    "fast_clear_time_sec": 115.0,
+    "fast_clear_bonus": 250
+  },
+  "rank_thresholds": {
+    "S": 1200,
+    "A": 800,
+    "B": 0
+  }
+}

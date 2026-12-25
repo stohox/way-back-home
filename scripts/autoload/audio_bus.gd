@@ -144,15 +144,26 @@ func _load_looping_stream(path: String) -> AudioStream:
 	var out: AudioStream = res
 	if res is AudioStreamWAV:
 		var wav := res.duplicate() as AudioStreamWAV
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		wav.loop_begin = 0
 		var bytes_per_frame := 2
 		if wav.format == AudioStreamWAV.FORMAT_8_BITS:
 			bytes_per_frame = 1
 		if wav.stereo:
 			bytes_per_frame *= 2
-		if bytes_per_frame > 0 and wav.data.size() > 0:
-			wav.loop_end = wav.data.size() / bytes_per_frame
+		if bytes_per_frame > 0 and wav.data.size() > bytes_per_frame * 32:
+			var orig_data: PackedByteArray = wav.data
+			var total_frames: int = orig_data.size() / bytes_per_frame
+			# 末尾追加 32 帧回绕保护并前移 loop_end，杜绝 Android AudioTrack 重采样越界 SIGSEGV
+			var guard_bytes: int = 32 * bytes_per_frame
+			var padded := PackedByteArray()
+			padded.resize(orig_data.size() + guard_bytes)
+			for i in range(orig_data.size()):
+				padded[i] = orig_data[i]
+			for g in range(guard_bytes):
+				padded[orig_data.size() + g] = orig_data[g % orig_data.size()]
+			wav.data = padded
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			wav.loop_begin = 0
+			wav.loop_end = maxi(1, total_frames - 16)
 		out = wav
 	elif res is AudioStreamOggVorbis:
 		var ogg := res.duplicate() as AudioStreamOggVorbis

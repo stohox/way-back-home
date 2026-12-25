@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "feature_id": "river_activities",
+  "module_key": "river_activities",
+  "locations": {
+    "qiaoxi_riverbank": [-52.5, 0.12, -28.0],
+    "zhangbang_lookout": [-16.0, 1.85, -14.5],
+    "skipping_spot": [-52.5, 0.12, -28.0],
+    "fishing_spot": [-55.2, 0.12, -29.8],
+    "story_2008_spot": [-50.2, 0.12, -26.4],
+    "story_2026_spot": [-19.65, 1.85, -11.15],
+    "wading_center": [-52.0, 0.02, -31.8]
+  },
+  "stone_skipping": {
+    "title": "桥西打水漂",
+    "prompt": "按 E 在大河边打水漂",
+    "sweet_spot_power": 0.74,
+    "power_tolerance": 0.68,
+    "charge_speed": 0.95,
+    "max_skips": 9,
+    "water_y": 0.02,
+    "throw_direction": [0.0, 0.0, -1.0]
+  },
+  "fishing": {
+    "title": "大河垂钓",
+    "prompt": "按 E 甩竿钓鱼",
+    "water_y": 0.02,
+    "wait_min_sec": 1.8,
+    "wait_max_sec": 4.2,
+    "bite_window_sec": 2.4,
+    "fish_table": [
+      {
+        "id": "crucian_carp",
+        "name": "鲫鱼",
+        "rarity": "common",
+        "weight": 38,
+        "size_cm": 18,
+        "note": "银亮的小鲫鱼，奶奶最爱拿它炖豆腐汤。"
+      },
+      {
+        "id": "grass_carp",
+        "name": "草鱼",
+        "rarity": "uncommon",
+        "weight": 20,
+        "size_cm": 42,
+        "note": "力气不小的草鱼，拽得鱼竿直弯！"
+      },
+      {
+        "id": "whitebait",
+        "name": "白条",
+        "rarity": "common",
+        "weight": 30,
+        "size_cm": 12,
+        "note": "成群在浅水边打转的小白条，一炸酥脆。"
+      },
+      {
+        "id": "old_rubber_shoe",
+        "name": "老胶鞋",
+        "rarity": "junk",
+        "weight": 9,
+        "size_cm": 26,
+        "note": "一只沾满泥巴的老解放胶鞋，谁当年趟水甩丢的？"
+      },
+      {
+        "id": "glass_marble_2008",
+        "name": "2008玻璃弹珠",
+        "rarity": "relic",
+        "weight": 3,
+        "size_cm": 2,
+        "is_marble": true,
+        "note": "绿芯猫眼玻璃弹珠！泡在河沙里这么久，还是亮晶晶的。"
+      }
+    ]
+  },
+  "wading": {
+    "zone_size": [14.0, 1.4, 5.5],
+    "water_y": 0.02,
+    "step_cooldown_sec": 0.38,
+    "splash_volume_db": -3.5
+  },
+  "story_d": {
+    "title": "大河边的夏天",
+    "speaker_2008": "玩伴小宇",
+    "prompt_2008": "按 E 找小宇聊聊大河",
+    "speaker_2026": "钓鱼周大爷",
+    "prompt_2026": "按 E 听周大爷讲往事",
+    "dialogue_2008_intro": "小宇蹲在桥西鹅卵石滩上挑扁石头：“快看！我刚才一下打了五个漂！听说谁要能打满七个，就能许一个长大以后也不忘的愿。诶——糟了，我那颗绿芯玻璃弹珠滚浅水里去了，以后钓到记得还我啊！”",
+    "dialogue_2008_repeat": "小宇冲你晃晃手里的扁石片：“等你破了我的水漂纪录，咱俩再一起去张塝大桥上面看夕阳！要是摸到那颗 2008 年的绿芯弹珠，可别弄丢了。”",
+    "dialogue_2026_locked": "周大爷靠在张塝大桥护栏边：“年轻人，我刚才好像听见桥西边有人想起来这儿打水漂。先回 2008 年的夏天跟小宇打声招呼吧，那时候的水浅、人吵、风也凉快。”",
+    "dialogue_2026_intro": "周大爷眯眼望着桥下粼粼波光：“哟，你回来啦？我这儿守了快二十年鱼竿，还记得当年夏天有个小家伙天天跟小宇在桥西比打水漂，水花溅得老高。后来河道清过两次淤，当年掉水里的东西啊，有缘的人总能再摸出来。”",
+    "dialogue_2026_marble_bonus": "\n\n你摊开掌心亮出那颗绿芯玻璃弹珠，周大爷笑了：“嘿，还真叫你给找着了！小宇要晓得，怕是要乐得再往河里蹦一回。”",
+    "dialogue_2026_epilogue": "周大爷慢悠悠收了收浮漂：“晚风起啦，想打水漂、想甩两竿都随你。桥一直在这儿，大河也一直在这儿。”"
+  }
+}

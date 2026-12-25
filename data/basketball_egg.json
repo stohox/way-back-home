@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "feature_id": "kunkun_basketball",
+  "module_key": "basketball_egg",
+  "title": "校园篮球场 · 坤坤 1v1 投篮挑战",
+  "court": {
+    "center": [158.0, 0.05, 132.0],
+    "width": 11.0,
+    "length": 12.5,
+    "hoop_offset": [0.0, 0.0, -5.2],
+    "rim_height": 3.05,
+    "rim_radius": 0.24,
+    "three_point_radius": 4.6,
+    "key_width": 3.8,
+    "key_length": 4.2,
+    "kunkun_offset": [2.35, 0.0, -1.35],
+    "trigger_offset": [0.0, 0.0, 1.4],
+    "player_shot_offset": [0.0, 0.0, 2.2]
+  },
+  "duel": {
+    "duration_sec": 60.0,
+    "charge_speed": 0.95,
+    "green_zone": [0.66, 0.80],
+    "make_window": [0.54, 0.90],
+    "two_point_points": 2,
+    "three_point_points": 3,
+    "swish_bonus": 1,
+    "shot_cooldown_sec": 0.85,
+    "shot_flight_duration_sec": 0.78
+  },
+  "kunkun_ai": {
+    "display_name": "坤坤",
+    "overhead_label": "坤坤 · 练习两年半",
+    "shot_schedule_sec": [3.5, 8.2, 13.0, 17.8, 22.6, 27.5, 32.2, 37.0, 41.8, 46.5, 51.2, 55.8],
+    "make_probability": 0.62,
+    "swish_probability": 0.26,
+    "three_point_probability": 0.45,
+    "quips": {
+      "intro": [
+        "练习时长两年半，敢不敢来一局？",
+        "背带裤已就位，三分线见！"
+      ],
+      "player_swish": [
+        "哇，这球有点东西！",
+        "空心入网！你是不是偷偷练过？",
+        "哎哟不错哦，节奏拿捏了！"
+      ],
+      "player_make": [
+        "算你运气好，擦板也算分。",
+        "稳稳当当，下一个看我的！"
+      ],
+      "player_brick": [
+        "哎哟，打铁啦！",
+        "这球差点把篮筐砸歪~",
+        "没事没事，我也经常铁！"
+      ],
+      "ai_swish": [
+        "看好了，这叫铁山靠式后仰！",
+        "练习两年半，不是白练的！",
+        "空心！记住这个弧度~"
+      ],
+      "ai_make": [
+        "稳稳打进，保持节奏！",
+        "中距离跳投，轻松拿分。"
+      ],
+      "ai_brick": [
+        "风有点大，不算不算！",
+        "篮筐今天好像有点小……",
+        "失误失误，刚刚在做热身动作！"
+      ],
+      "victory": [
+        "服了服了，这枚纪念徽章归你了！",
+        "高手在校园，下次再战！"
+      ],
+      "defeat": [
+        "还差一点点哦，再练两年半再来挑战！",
+        "承让承让，再来一局？"
+      ],
+      "draw": [
+        "平局！咱俩这叫棋逢对手！"
+      ]
+    }
+  },
+  "reward": {
+    "badge_id": "practice_25_badge",
+    "badge_name": "练习两年半纪念篮球徽章",
+    "badge_desc": "在中央学校篮球场 1v1 投篮对决中击败坤坤获得的纪念徽章。",
+    "unlock_on_win": true
+  }
+}

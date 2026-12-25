@@ -39,6 +39,7 @@ var _cull_timer: float = 0.0
 const TownVehicleScript := preload("res://scripts/world/town_vehicle.gd")
 const TownResidentScript := preload("res://scripts/world/town_resident_npc.gd")
 const TownDressingScript := preload("res://scripts/world/town_dressing_manager.gd")
+const TownSceneryOverhaulScript := preload("res://scripts/world/town_scenery_overhaul.gd")
 const TownRoadNavigatorScript := preload("res://scripts/world/town_road_navigator.gd")
 const DynamicSkyShader := preload("res://assets/shaders/dynamic_town_sky.gdshader")
 const RoadDetailShader := preload("res://assets/shaders/world_detail_surface.gdshader")
@@ -47,6 +48,7 @@ const GpsRouteShader := preload("res://assets/shaders/gps_route.gdshader")
 var _shared_road_mat_2008: Material = null
 var _shared_road_mat_2026: Material = null
 var _dressing_manager: Node3D = null
+var _scenery_overhaul: Node3D = null
 var _road_nav: TownRoadNavigator = null
 var _gps_route_mesh: MeshInstance3D = null
 var _gps_target_pos: Vector3 = Vector3.ZERO
@@ -227,6 +229,36 @@ func _mount_feature_plugins() -> void:
 		retake_desk.name = "RetakeDesk_Dongsheng"
 		retake_desk.setup(tp_sys, Vector3(-118.0, 0.08, -234.0))
 		plugins_root.add_child(retake_desk)
+
+	if FeatureFlags.is_enabled("river_activities"):
+		var river_plugin := RiverActivitiesPlugin.new()
+		river_plugin.name = "RiverActivitiesPlugin"
+		plugins_root.add_child(river_plugin)
+		river_plugin.setup(player)
+
+	if FeatureFlags.is_enabled("driving_school_exam"):
+		var ds_plugin := DrivingSchoolPlugin.new()
+		ds_plugin.name = "DrivingSchoolPlugin"
+		plugins_root.add_child(ds_plugin)
+		ds_plugin.setup(player)
+
+	if FeatureFlags.is_enabled("middle_school_campus"):
+		var ms_plugin := MiddleSchoolPlugin.new()
+		ms_plugin.name = "MiddleSchoolPlugin"
+		plugins_root.add_child(ms_plugin)
+		ms_plugin.setup(player)
+
+	if FeatureFlags.is_enabled("kunkun_basketball"):
+		var bball_plugin := BasketballEggPlugin.new()
+		bball_plugin.name = "BasketballEggPlugin"
+		plugins_root.add_child(bball_plugin)
+		bball_plugin.setup(player)
+
+	if FeatureFlags.is_enabled("butcher_boss_encounter"):
+		var boss_plugin := ButcherBossPlugin.new()
+		boss_plugin.name = "ButcherBossPlugin"
+		plugins_root.add_child(boss_plugin)
+		boss_plugin.setup(player)
 
 
 func _load_town_layout() -> void:
@@ -973,6 +1005,7 @@ func _apply_time_and_weather() -> void:
 			var target_pos := -light_dir * 40.0
 			var up_vec := Vector3.UP if absf(light_dir.dot(Vector3.UP)) < 0.98 else Vector3.FORWARD
 			active_sun.look_at_from_position(light_dir * 40.0, target_pos, up_vec)
+	PlatformProfile.apply_to_scene_lights(self, GameState.quality_preset if GameState != null else PlatformProfile.default_quality_preset())
 
 	if _rain_particles != null:
 		_rain_particles.emitting = bool(p["rain_active"])
@@ -1016,6 +1049,8 @@ func _apply_time_and_weather() -> void:
 	if _dressing_manager != null and _dressing_manager.has_method("update_water_lighting"):
 		var dl := clampf(((p["sun_dir"] as Vector3).y + 0.08) / 0.38, 0.0, 1.0)
 		_dressing_manager.call("update_water_lighting", p["sky_horizon"], dl)
+	if _scenery_overhaul != null and _scenery_overhaul.has_method("update_night_state"):
+		_scenery_overhaul.call("update_night_state", night_on)
 
 
 func _update_district_and_culling(force: bool) -> void:
@@ -1078,6 +1113,8 @@ func toggle_era(era: String) -> void:
 		chunk.toggle_era(era)
 	if _dressing_manager != null and _dressing_manager.has_method("apply_era"):
 		_dressing_manager.call("apply_era", era)
+	if _scenery_overhaul != null and _scenery_overhaul.has_method("apply_era"):
+		_scenery_overhaul.call("apply_era", era)
 	# 同步刷新夜市摊位双年代外观与招牌（确保测试脚本直接调用 toggle_era 时也即时切换）
 	for st in get_tree().get_nodes_in_group("nightmarket_stalls"):
 		if st.has_method("_apply_era"):
@@ -1597,6 +1634,11 @@ func _mount_town_dressing() -> void:
 	_dressing_manager.name = "TownDressingManager"
 	roads_root.add_child(_dressing_manager)
 	_dressing_manager.call("build_all", self)
+
+	_scenery_overhaul = TownSceneryOverhaulScript.new()
+	_scenery_overhaul.name = "TownSceneryOverhaul"
+	roads_root.add_child(_scenery_overhaul)
+	_scenery_overhaul.call("build_all", self)
 
 
 func _get_shared_road_material(era: String) -> Material:

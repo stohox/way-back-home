@@ -68,6 +68,7 @@ var _pickups: Array[Area3D] = []
 var current_wave: int = 0
 var boss_stage: BossStage = BossStage.WAVES
 var boss_checkpoint_unlocked: bool = false
+var suppress_auto_boss: bool = false
 var _boss_prep_timer: float = 0.0
 var _boss_victory_timer: float = 0.0
 var _ammo_failsafe_timer: float = 0.0
@@ -292,7 +293,11 @@ func _physics_process(delta: float) -> void:
 	if _wave_pending_spawns <= 0 and alive == 0:
 		wave_cleared.emit(current_wave)
 		if current_wave >= TOTAL_WAVES:
-			_enter_boss_prep()
+			if suppress_auto_boss:
+				current_wave = maxi(0, TOTAL_WAVES - 1)
+				_between_wave_timer = 3.2
+			else:
+				_enter_boss_prep()
 		else:
 			_between_wave_timer = 3.2
 			# 波次间隙奖励一次弹药补给

@@ -39,6 +39,11 @@ func _ready() -> void:
 	if AudioBus != null and AudioBus.has_method("ensure_menu_music"):
 		AudioBus.call("ensure_menu_music")
 	_start_dual_era_cycle()
+	if FeatureFlags.is_enabled("update_checker") and get_node_or_null("UpdateChecker") == null:
+		var checker := UpdateChecker.new()
+		checker.name = "UpdateChecker"
+		add_child(checker)
+		checker.setup(true)
 
 
 func _apply_cinema_serif_fonts() -> void:
@@ -249,7 +254,9 @@ func _on_continue_pressed() -> void:
 
 
 func _on_combat_mode_pressed() -> void:
-	GameLogger.info("进入独立生存战斗模式（田六村，零存档污染）")
+	GameLogger.info("进入独立生化危机 · 撤离突围模式（零存档污染）")
+	CombatArenaScene.pending_launch_mode = "extraction" if FeatureFlags.is_enabled("extraction_combat_mode") else ""
+	CombatArenaScene.return_scene_path = ""
 	GameState.is_combat_session = true
 	get_tree().change_scene_to_file("res://scenes/combat/tianliu_combat.tscn")
 

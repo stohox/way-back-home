@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.4.2] - 2026-12-25
+
+### 包体无痛瘦身（Android APK -58.6%）
+- **APK 体积由 `403.95 MB` 降至 `167.38 MB`**：在 `export_presets.cfg` 排除 17 组未引用重复 `props/` 原模与遗留 `protagonist_2008/2026`；保留 9 个在用 `*_homecoming_*.glb`。
+- **贴图压缩校准**：主角 `protagonist_custom_2008/2026` 贴图由 `4K` 调整为 `2K`（保留硬件 ETC2/S3TC 压缩），并将 `npcs/`、`props_opt/`、`vehicles/`、`environment/`、`weapons/` 中 114 张误用无损导入的 `.jpg` 贴图切换为高质量 `Lossy WebP`（`0.85` / `0.90`）。所有模型网格、动画与 Shader 零改动。
+
+### 移动端暂停/设置修复与体验升级
+- **修复局内暂停键失灵**：`MobileControls._on_pause_pressed()` 改为优先直调 `PauseMenu.handle_pause_request()`（兜底派发 `InputEventAction`，彻底替代无法触发 `_unhandled_input` 的 `Input.action_press`）；同步修复交互键兜底逻辑。
+- **Android 系统返回手势与安全区**：`PauseMenu` 接入 `NOTIFICATION_WM_GO_BACK_REQUEST` 逐级关闭弹层或切换暂停；移动端右上角暂停键放大并接入挖孔/圆角安全区避让，暂停菜单按钮增高至 `52px`。
+- **跨平台画质分级与音频防崩溃**：新增 `PlatformProfile`（省电/均衡/高清/极致四档画质、30/60/不限帧率上限、字号缩放）与设置菜单联动；`AudioBus` 循环 `.wav` 末尾增加回绕保护防止 Android AudioTrack 重采样崩溃。
+
+### 全新小镇插件玩法与撤离突围战
+- **Phase 2 · 桥西与张塝大河（`river_activities`）**：打水漂、河边钓鱼、浅滩涉水与 Story D《大河边的夏天》。
+- **Phase 3 · 东升驾校 & 张塝中学（`driving_school_exam` / `middle_school_campus`）**：科目二考核（解锁全镇驾驶）与 Story C、露天水泥乒乓球与 Story B《张塝中学的未寄信》。
+- **Phase 4 · 彩蛋与撤离战斗（`kunkun_basketball` / `extraction_combat_mode` / `butcher_boss_encounter`）**：校园篮球场「坤坤」60s 1v1 投篮赛；主菜单升级为三阶段「生化危机 · 撤离突围」并新增丧犬（`ZombieDogEnemy`）；精英 Boss「张塝杀猪匠 · 铁牛」独立拆为桥东旧肉铺后巷接近触发插件，全程零探索存档污染。
+- **自动更新检测（`update_checker`）**：启动静默检查 GitHub Releases 新版本（5s 超时离线跳过，支持跳过此版本）。
+- **质量校验**：Godot 4.7.1 无头导入零报错；GUT 全量自动化回归 **33 脚本 / 155 用例 / 1202 断言 100% 通过**。
+
 ## [1.3.0] - 2026-12-25
 
 ### 张塝镇全镇视觉与空间大翻新

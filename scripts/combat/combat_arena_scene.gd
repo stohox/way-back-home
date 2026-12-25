@@ -7,6 +7,13 @@
 class_name CombatArenaScene
 extends Node3D
 
+## 启动路由（非持久化内存参数，零改动 Autoload / 存档）：
+## - "extraction"：主菜单「生化危机 · 撤离突围」入口
+## - "boss"：大地图靠近「屠夫 · 铁牛」区域触发的独立 Boss 决战
+## - ""：默认波次模式（兼容既有 GUT 回归测试）
+static var pending_launch_mode: String = ""
+static var return_scene_path: String = ""
+
 @onready var era_2008: Node3D = $Era2008
 @onready var era_2026: Node3D = $Era2026
 @onready var shared_props: Node3D = $SharedProps
@@ -22,6 +29,9 @@ var nav_builder: DualEraNavBuilder = null
 var combat_component: CombatComponent = null
 var combat_director: CombatDirector = null
 var combat_hud: CombatHUD = null
+var extraction_plugin: ExtractionModePlugin = null
+var _active_launch_mode: String = ""
+var _return_scene_path: String = ""
 
 var _active_era: String = "2026"
 var _vfx_items: Array[Dictionary] = []
@@ -38,6 +48,10 @@ const ExplosiveBarrelScript := preload("res://scripts/combat/explosive_barrel.gd
 
 func _ready() -> void:
 	_prev_era_before_combat = EraController.current_era
+	_active_launch_mode = pending_launch_mode
+	_return_scene_path = return_scene_path
+	pending_launch_mode = ""
+	return_scene_path = ""
 	GameState.is_combat_session = true
 	EraController.is_transitioning = false
 	NarrationSystem.is_playing = false
@@ -99,6 +113,31 @@ func _ready() -> void:
 
 	# 3. 挂载战斗 HUD 与战术可引爆工业油桶
 	_spawn_explosive_barrels()
+	if FeatureFlags.is_enabled("extraction_combat_mode"):
+		extraction_plugin = ExtractionModePlugin.new()
+		extraction_plugin.name = "ExtractionModePlugin"
+		add_child(extraction_plugin)
+		extraction_plugin.setup(self, player)
+		combat_component.hit_confirmed.connect(func(zone: DamageEvent.HitZone, _dmg: float, _bp: bool, _cr: bool, killed: bool, _fin: bool) -> void:
+			if killed and is_instance_valid(extraction_plugin) and _active_launch_mode == "extraction":
+				extraction_plugin.notify_zombie_killed(zone == DamageEvent.HitZone.HEAD)
+		)
+		combat_component.player_died.connect(func() -> void:
+			if is_instance_valid(extraction_plugin) and _active_launch_mode == "extraction":
+				extraction_plugin.notify_player_died()
+		)
+		extraction_plugin.extraction_victory.connect(func(_rank: String, _summary: Dictionary) -> void:
+			if combat_director != null:
+				combat_director.stop_encounter()
+		)
+		extraction_plugin.extraction_failed.connect(func(_summary: Dictionary) -> void:
+			if combat_director != null:
+				combat_director.stop_encounter()
+		)
+		var ex_hud := extraction_plugin.get_hud()
+		if ex_hud != null:
+			ex_hud.restart_requested.connect(restart_combat)
+			ex_hud.exit_requested.connect(exit_to_start_menu)
 	combat_hud = CombatHUD.new()
 	combat_hud.name = "CombatHUD"
 	add_child(combat_hud)
@@ -131,7 +170,17 @@ func _exit_tree() -> void:
 func _start_encounter_deferred() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	if is_inside_tree() and combat_director != null:
+	if not is_inside_tree() or combat_director == null:
+		return
+	if _active_launch_mode == "boss":
+		combat_director.suppress_auto_boss = false
+		combat_director.start_from_boss_checkpoint(false)
+	elif _active_launch_mode == "extraction" and extraction_plugin != null:
+		combat_director.suppress_auto_boss = true
+		combat_director.start_encounter()
+		extraction_plugin.start_extraction()
+	else:
+		combat_director.suppress_auto_boss = false
 		combat_director.start_encounter()
 
 
@@ -161,7 +210,16 @@ func restart_combat() -> void:
 	if combat_hud != null:
 		combat_hud.reset_ui()
 	if combat_director != null:
-		combat_director.start_encounter()
+		if _active_launch_mode == "boss":
+			combat_director.suppress_auto_boss = false
+			combat_director.start_from_boss_checkpoint(false)
+		elif _active_launch_mode == "extraction" and extraction_plugin != null:
+			combat_director.suppress_auto_boss = true
+			combat_director.start_encounter()
+			extraction_plugin.restart_extraction()
+		else:
+			combat_director.suppress_auto_boss = false
+			combat_director.start_encounter()
 	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -191,12 +249,15 @@ func restart_from_boss_checkpoint(skip_intro: bool = false) -> void:
 
 func exit_to_start_menu() -> void:
 	get_tree().paused = false
+	if extraction_plugin != null and is_instance_valid(extraction_plugin):
+		extraction_plugin.stop_extraction()
 	if combat_director != null:
 		combat_director.stop_encounter()
 	if combat_component != null:
 		combat_component.teardown()
 	GameState.is_combat_session = false
-	get_tree().change_scene_to_file("res://scenes/ui/start_menu.tscn")
+	var target_scene: String = _return_scene_path if not _return_scene_path.is_empty() else "res://scenes/ui/start_menu.tscn"
+	get_tree().change_scene_to_file(target_scene)
 
 
 ## 响应「Q · 2008 时空闪切」：即时切换双年代场景/碰撞/导航并等待 2 个物理帧后防卡墙校正

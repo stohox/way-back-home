@@ -85,7 +85,7 @@ func build_from_roads_array(roads: Array) -> void:
 		if dp <= 36.0 and ep != plaza_idx:
 			_add_edge(ep, plaza_idx, dp)
 
-	# 任意两条不同道路末端若在 42m 内（例如田六村北口 s205_qiaoxi_to_tianliu ↔ s205_tianliu_to_middle_school），自动直连
+	# 任意两条不同道路末端若在 70m 内（例如田六村北口 s205_qiaoxi_to_tianliu ↔ s205_tianliu_to_middle_school），自动直连
 	for i in range(road_endpoints.size()):
 		for k in range(i + 1, road_endpoints.size()):
 			var a := road_endpoints[i]
@@ -93,7 +93,7 @@ func build_from_roads_array(roads: Array) -> void:
 			if a == b:
 				continue
 			var d := _flat_dist(_nodes[a], _nodes[b])
-			if d <= 42.0:
+			if d <= 70.0:
 				_add_edge(a, b, d)
 
 

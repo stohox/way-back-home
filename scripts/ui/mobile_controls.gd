@@ -102,7 +102,8 @@ func set_vehicle_mode(enabled: bool, _vehicle_type: String = "car") -> void:
 	if _aim_explore_btn != null:
 		_aim_explore_btn.visible = not enabled
 	if _vehicle_btn != null:
-		_vehicle_btn.visible = not enabled
+		_vehicle_btn.visible = true
+		_vehicle_btn.text = "鸣笛" if enabled else "座驾"
 	if not enabled:
 		var veh := _get_active_vehicle()
 		if veh != null:
@@ -221,10 +222,11 @@ func _create_joystick(parent: Control) -> void:
 
 
 func _create_pause_button(parent: Control) -> void:
-	_pause_button = _make_pill_btn("||", 78.0, 56.0, 22, Color(0.10, 0.11, 0.14, 0.62), Color(1.0, 1.0, 1.0, 0.38))
+	_pause_button = _make_pill_btn("||", 92.0, 58.0, 24, Color(0.10, 0.11, 0.14, 0.68), Color(1.0, 1.0, 1.0, 0.45))
+	_pause_button.name = "PauseButton"
 	_pause_button.pressed.connect(_on_pause_pressed)
 	parent.add_child(_pause_button)
-	_register_layout_item("pause_btn", _pause_button, "暂停键", "TR", Vector2(-72.0, 50.0), Vector2(78.0, 56.0))
+	_register_layout_item("pause_btn", _pause_button, "暂停键", "TR", Vector2(-82.0, 54.0), Vector2(92.0, 58.0))
 
 
 func _create_explore_controls(parent: Control) -> void:
@@ -322,10 +324,17 @@ func _create_explore_controls(parent: Control) -> void:
 	_explore_group.add_child(_crouch_btn)
 	_register_layout_item("explore_crouch", _crouch_btn, "下蹲 / 刹车", "BR", Vector2(-124.0, -280.0), Vector2(112.0, 112.0))
 
-	# 左手摇杆上方高频快捷双圆键：座驾召唤（一键三选） + 时空穿越（2008↔2026）
+	# 左手摇杆上方高频快捷双圆键：座驾召唤（驾驶时变鸣笛） + 时空穿越（2008↔2026）
 	_vehicle_btn = _make_circle_btn("座驾", 104.0, 22, Color(0.08, 0.24, 0.30, 0.68), Color(0.45, 0.90, 1.0, 0.78))
 	_vehicle_btn.pressed.connect(func():
 		if _is_editing_layout:
+			return
+		if _is_vehicle_mode:
+			var veh := _get_active_vehicle()
+			if veh != null and veh.has_method("honk"):
+				veh.call("honk")
+			else:
+				_tap_key(KEY_H)
 			return
 		var cur := get_tree().current_scene
 		var hud := cur.get_node_or_null("HUD") if cur != null else null
@@ -333,7 +342,7 @@ func _create_explore_controls(parent: Control) -> void:
 			hud.call("open_vehicle_picker")
 	)
 	_explore_group.add_child(_vehicle_btn)
-	_register_layout_item("explore_vehicle", _vehicle_btn, "召唤座驾", "BL", Vector2(150.0, -392.0), Vector2(104.0, 104.0))
+	_register_layout_item("explore_vehicle", _vehicle_btn, "召唤座驾 / 鸣笛", "BL", Vector2(150.0, -392.0), Vector2(104.0, 104.0))
 
 	_era_btn = _make_circle_btn("时空", 104.0, 22, Color(0.36, 0.26, 0.08, 0.68), Color(1.0, 0.86, 0.42, 0.80))
 	_era_btn.pressed.connect(func():
@@ -343,12 +352,12 @@ func _create_explore_controls(parent: Control) -> void:
 	_explore_group.add_child(_era_btn)
 	_register_layout_item("explore_era", _era_btn, "时空穿越", "BL", Vector2(284.0, -392.0), Vector2(104.0, 104.0))
 
-	# 右上胶囊快捷栏（地图 / 飞行 / 鸟瞰 / 背包 / 手账 / 拍照）
+	# 右上胶囊快捷栏（地图 / 飞行 / 鸟瞰 / 背包 / 天色 / 拍照）
 	var top_bar := HBoxContainer.new()
 	top_bar.alignment = BoxContainer.ALIGNMENT_END
 	top_bar.add_theme_constant_override("separation", 8)
 	_explore_group.add_child(top_bar)
-	for item in [["地图", KEY_M], ["飞行", KEY_F], ["鸟瞰", KEY_N], ["背包", KEY_B], ["拍照", KEY_P]]:
+	for item in [["地图", KEY_M], ["飞行", KEY_F], ["鸟瞰", KEY_N], ["背包", KEY_B], ["天色", KEY_G], ["拍照", KEY_P]]:
 		var b := _make_pill_btn(str(item[0]), 82.0, 52.0, 19, Color(0.10, 0.11, 0.14, 0.60), Color(1.0, 1.0, 1.0, 0.35))
 		var kc: Key = item[1]
 		b.pressed.connect(func():
@@ -356,7 +365,7 @@ func _create_explore_controls(parent: Control) -> void:
 				_tap_key(kc)
 		)
 		top_bar.add_child(b)
-	_register_layout_item("explore_top_bar", top_bar, "顶部快捷栏", "TR", Vector2(-362.0, 50.0), Vector2(452.0, 52.0))
+	_register_layout_item("explore_top_bar", top_bar, "顶部快捷栏", "TR", Vector2(-416.0, 54.0), Vector2(532.0, 52.0))
 
 
 func _create_combat_controls(parent: Control) -> void:
@@ -421,6 +430,58 @@ func _create_combat_controls(parent: Control) -> void:
 	_combat_group.add_child(_weapon_btn)
 	_register_layout_item("combat_weapon", _weapon_btn, "切枪 / 撬棍", "BR", Vector2(-118.0, -198.0), Vector2(106.0, 106.0))
 
+	# 补齐只狼式对抗与生存技能按键：弹刀 / 重劈 / 喝药 / 燃爆 / 战意 / 锁定
+	var deflect_btn := _make_circle_btn("弹刀", 118.0, 24, Color(0.42, 0.30, 0.08, 0.72), Color(1.0, 0.88, 0.42, 0.90))
+	deflect_btn.button_down.connect(func():
+		if not _is_editing_layout:
+			_set_combat_deflect(true)
+	)
+	deflect_btn.button_up.connect(func():
+		_set_combat_deflect(false)
+	)
+	_combat_group.add_child(deflect_btn)
+	_register_layout_item("combat_deflect", deflect_btn, "瞬时弹刀", "BR", Vector2(-620.0, -210.0), Vector2(118.0, 118.0))
+
+	var heavy_btn := _make_circle_btn("重劈", 104.0, 21, Color(0.44, 0.18, 0.10, 0.68), Color(1.0, 0.64, 0.34, 0.80))
+	heavy_btn.pressed.connect(func():
+		if not _is_editing_layout:
+			_combat_action("heavy")
+	)
+	_combat_group.add_child(heavy_btn)
+	_register_layout_item("combat_heavy", heavy_btn, "重劈", "BR", Vector2(-606.0, -346.0), Vector2(104.0, 104.0))
+
+	var heal_btn := _make_circle_btn("喝药", 100.0, 21, Color(0.10, 0.36, 0.22, 0.70), Color(0.50, 0.96, 0.66, 0.82))
+	heal_btn.pressed.connect(func():
+		if not _is_editing_layout:
+			_combat_action("heal")
+	)
+	_combat_group.add_child(heal_btn)
+	_register_layout_item("combat_heal", heal_btn, "喝药回血", "BL", Vector2(124.0, -396.0), Vector2(100.0, 100.0))
+
+	var bomb_btn := _make_circle_btn("燃爆", 100.0, 21, Color(0.44, 0.22, 0.08, 0.70), Color(1.0, 0.66, 0.28, 0.82))
+	bomb_btn.pressed.connect(func():
+		if not _is_editing_layout:
+			_combat_action("firebomb")
+	)
+	_combat_group.add_child(bomb_btn)
+	_register_layout_item("combat_firebomb", bomb_btn, "燃爆瓶", "BL", Vector2(246.0, -396.0), Vector2(100.0, 100.0))
+
+	var fury_btn := _make_circle_btn("战意", 100.0, 21, Color(0.48, 0.10, 0.24, 0.72), Color(1.0, 0.46, 0.62, 0.86))
+	fury_btn.pressed.connect(func():
+		if not _is_editing_layout:
+			_combat_action("fury")
+	)
+	_combat_group.add_child(fury_btn)
+	_register_layout_item("combat_fury", fury_btn, "战意爆发", "BL", Vector2(368.0, -396.0), Vector2(100.0, 100.0))
+
+	var lock_btn := _make_pill_btn("锁定", 96.0, 56.0, 20, Color(0.14, 0.18, 0.26, 0.68), Color(0.68, 0.88, 1.0, 0.62))
+	lock_btn.pressed.connect(func():
+		if not _is_editing_layout:
+			_toggle_combat_lock()
+	)
+	_combat_group.add_child(lock_btn)
+	_register_layout_item("combat_lock_btn", lock_btn, "锁定目标", "TR", Vector2(-314.0, 54.0), Vector2(96.0, 56.0))
+
 	# 右上胶囊栏: 1P/3P 视角
 	var view_btn := _make_pill_btn("1P/3P", 108.0, 56.0, 20, Color(0.10, 0.11, 0.14, 0.60), Color(1.0, 1.0, 1.0, 0.35))
 	view_btn.pressed.connect(func():
@@ -431,7 +492,7 @@ func _create_combat_controls(parent: Control) -> void:
 			p.call("toggle_camera_mode")
 	)
 	_combat_group.add_child(view_btn)
-	_register_layout_item("combat_view_btn", view_btn, "1P/3P 视角", "TR", Vector2(-180.0, 50.0), Vector2(108.0, 56.0))
+	_register_layout_item("combat_view_btn", view_btn, "1P/3P 视角", "TR", Vector2(-198.0, 54.0), Vector2(108.0, 56.0))
 
 
 func _create_layout_editor_ui(parent: Control) -> void:
@@ -623,17 +684,24 @@ func _apply_single_layout(id: String) -> void:
 	var al: float = float(item["alpha"])
 	var corner: String = str(item["corner"])
 
+	var safe := PlatformProfile.get_safe_insets()
+	var safe_dx := 0.0
+	var safe_dy := 0.0
 	if corner == "BL":
 		ctrl.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		safe_dx = float(safe.get("left", 0.0))
 	elif corner == "TR":
 		ctrl.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		safe_dx = -float(safe.get("right", 0.0))
+		safe_dy = float(safe.get("top", 0.0))
 	else:
 		ctrl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		safe_dx = -float(safe.get("right", 0.0))
 
-	ctrl.offset_left = off.x - sz.x * 0.5
-	ctrl.offset_right = off.x + sz.x * 0.5
-	ctrl.offset_top = off.y - sz.y * 0.5
-	ctrl.offset_bottom = off.y + sz.y * 0.5
+	ctrl.offset_left = off.x + safe_dx - sz.x * 0.5
+	ctrl.offset_right = off.x + safe_dx + sz.x * 0.5
+	ctrl.offset_top = off.y + safe_dy - sz.y * 0.5
+	ctrl.offset_bottom = off.y + safe_dy + sz.y * 0.5
 	ctrl.pivot_offset = sz * 0.5
 	ctrl.scale = Vector2(sc, sc)
 	ctrl.modulate.a = al
@@ -944,6 +1012,24 @@ func _combat_action(action_name: String) -> void:
 		cc.call("buffer_action", action_name)
 
 
+func _set_combat_deflect(active: bool) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var cc := scene.get_node_or_null("CombatComponent")
+	if cc != null and cc.has_method("set_melee_guard"):
+		cc.call("set_melee_guard", active, true)
+
+
+func _toggle_combat_lock() -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var cc := scene.get_node_or_null("CombatComponent")
+	if cc != null and cc.has_method("toggle_lock_on"):
+		cc.call("toggle_lock_on")
+
+
 func _on_switch_weapon_pressed() -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
@@ -969,6 +1055,18 @@ func _tap_key(key_code: Key) -> void:
 	Input.parse_input_event(ev_up)
 
 
+func _dispatch_action_tap(action_name: String) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action_name
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await get_tree().process_frame
+	var ev_up := InputEventAction.new()
+	ev_up.action = action_name
+	ev_up.pressed = false
+	Input.parse_input_event(ev_up)
+
+
 func _on_interact_pressed() -> void:
 	if _is_editing_layout:
 		return
@@ -980,14 +1078,21 @@ func _on_interact_pressed() -> void:
 	if p != null and p.has_method("_trigger_pending_object"):
 		p.call("_trigger_pending_object")
 		return
-	Input.action_press("interact")
-	await get_tree().process_frame
-	Input.action_release("interact")
+	_dispatch_action_tap("interact")
 
 
 func _on_pause_pressed() -> void:
 	if _is_editing_layout:
 		return
-	Input.action_press("pause")
-	await get_tree().process_frame
-	Input.action_release("pause")
+	# 优先直接调用当前场景的 PauseMenu（避免 Input.action_press 无法触发 _unhandled_input）
+	var scene := get_tree().current_scene
+	if scene != null:
+		var pm := scene.get_node_or_null("PauseMenu")
+		if pm != null and pm.has_method("handle_pause_request"):
+			pm.call("handle_pause_request")
+			return
+	var tree_pm := get_tree().root.get_node_or_null("PauseMenu")
+	if tree_pm != null and tree_pm.has_method("handle_pause_request"):
+		tree_pm.call("handle_pause_request")
+		return
+	_dispatch_action_tap("pause")

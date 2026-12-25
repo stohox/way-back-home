@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "feature_id": "driving_school_exam",
+  "module_key": "driving_school",
+  "origin": { "x": -122.0, "y": 0.08, "z": -264.0 },
+  "coach_trigger_pos": { "x": -112.0, "y": 0.08, "z": -256.0 },
+  "passing_score": 80,
+  "initial_score": 100,
+  "penalties": {
+    "line_touch": {
+      "label": "压线",
+      "points": 20,
+      "cooldown_sec": 1.6,
+      "message": "滴滴！车身压线扣 20 分！方向盘回正半圈！"
+    },
+    "timeout": {
+      "label": "超时",
+      "points": 10,
+      "message": "当前项目超时，扣 10 分！抓紧时间把车停稳！"
+    }
+  },
+  "pass_message": "张教练拍了拍车顶：“一把过！不愧是咱东升驾校的科二战神，车钥匙归你了！”",
+  "fail_message": "张教练直摆手：“离及格还差口气，打方向早了半圈！再试一把！”",
+  "stages": [
+    {
+      "id": "reverse_parking",
+      "name": "倒车入库",
+      "time_limit_sec": 60.0,
+      "corridor_half_width": 9.5,
+      "checkpoints": [
+        { "x": -122.0, "y": 0.08, "z": -271.0, "radius": 3.8, "label": "倒库起止线" },
+        { "x": -128.0, "y": 0.08, "z": -265.5, "radius": 3.6, "label": "倒入标准库位" }
+      ]
+    },
+    {
+      "id": "parallel_parking",
+      "name": "侧方停车",
+      "time_limit_sec": 55.0,
+      "corridor_half_width": 9.5,
+      "checkpoints": [
+        { "x": -118.0, "y": 0.08, "z": -269.0, "radius": 3.8, "label": "侧方对齐点" },
+        { "x": -112.5, "y": 0.08, "z": -263.0, "radius": 3.6, "label": "侧方库位停稳" }
+      ]
+    },
+    {
+      "id": "s_curve",
+      "name": "S 弯",
+      "time_limit_sec": 50.0,
+      "corridor_half_width": 9.0,
+      "checkpoints": [
+        { "x": -124.0, "y": 0.08, "z": -256.0, "radius": 4.0, "label": "S 弯入弯口" },
+        { "x": -116.0, "y": 0.08, "z": -251.5, "radius": 4.0, "label": "S 弯出弯终点" }
+      ]
+    }
+  ],
+  "bay_lines": [
+    { "x": -128.0, "z": -265.5, "w": 3.4, "l": 6.2, "color": "white" },
+    { "x": -112.5, "z": -263.0, "w": 3.0, "l": 6.5, "color": "white" },
+    { "x": -120.0, "z": -253.8, "w": 11.0, "l": 4.2, "color": "yellow" }
+  ],
+  "story_c": {
+    "title": "《东升驾校的“科二战神”》",
+    "steps": [
+      {
+        "stage": 0,
+        "speaker": "张教练",
+        "text": "哟，回张塝镇啦？还记得当年你在这块水泥地上顶着大太阳练倒库吗？今天敢不敢再考一把科目二，满分 100，80 分算过！"
+      },
+      {
+        "stage": 1,
+        "speaker": "张教练",
+        "text": "离合踩稳、看后视镜压肩线！镇上多少年轻人都在我这 S 弯里栽过跟头，压一次线可扣 20 分呐。"
+      },
+      {
+        "stage": 2,
+        "speaker": "张教练",
+        "text": "行！当年全镇就数你倒库最干脆，今天还是那股稳劲儿——从此东升驾校墙上给你留个“科二战神”的名号！"
+      }
+    ]
+  }
+}

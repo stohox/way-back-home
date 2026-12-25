@@ -394,11 +394,26 @@ static func _make_wav(buf: PackedByteArray, looping: bool) -> AudioStreamWAV:
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = SAMPLE_RATE
 	wav.stereo = false
-	wav.data = buf
-	if looping and buf.size() >= 2:
+	if looping and buf.size() >= 64:
+		var total_frames: int = buf.size() / 2
+		# 在缓冲区末尾追加 32 帧循环回绕保护样本，并将 loop_end 前移 16 帧，
+		# 彻底避免 Android 48kHz 重采样器（Scudo 严格越界保护页）读取 loop_end+1 触发 SIGSEGV
+		var guard_frames := 32
+		var padded := PackedByteArray()
+		padded.resize(buf.size() + guard_frames * 2)
+		for i in range(buf.size()):
+			padded[i] = buf[i]
+		for g in range(guard_frames):
+			var src_i := g * 2
+			var dst_i := buf.size() + g * 2
+			padded[dst_i] = buf[src_i]
+			padded[dst_i + 1] = buf[src_i + 1]
+		wav.data = padded
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		wav.loop_begin = 0
-		wav.loop_end = buf.size() / 2
+		wav.loop_end = maxi(1, total_frames - 16)
+	else:
+		wav.data = buf
 	return wav
 
 

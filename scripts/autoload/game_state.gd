@@ -13,6 +13,12 @@ var intro_played: bool = false
 var retro_filter_enabled: bool = true
 ## 默认视角偏好（true = 第三人称越肩视角，false = 第一人称见身视角），跨场景与重启保持不变
 var prefer_third_person: bool = true
+## 多档画质预设（"eco" / "balanced" / "high" / "ultra"），留空时按平台自动选择
+var quality_preset: String = ""
+## 帧率上限（30 / 60 / 0=不限）
+var fps_cap: int = 60
+## 全局界面字号档位（"normal" / "large" / "xlarge"），留空时按平台自动选择
+var ui_font_scale: String = ""
 ## 独立战斗模式会话隔离标记：为 true 时严禁读写原版探索存档或触发归乡结局
 var is_combat_session: bool = false
 
@@ -409,7 +415,7 @@ func reset_to_initial() -> void:
 	backpack_updated.emit()
 
 
-## 持久化用户设置（音量 + 复古滤镜开关）
+## 持久化用户设置（音量 + 复古滤镜 + 画质档位 + 帧率上限 + 字号缩放）
 func load_user_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
@@ -419,6 +425,43 @@ func load_user_settings() -> void:
 		_apply_bus_vol("Narration", float(cfg.get_value("audio", "volume_narration", 0.0)))
 		_apply_bus_vol("Ambience", float(cfg.get_value("audio", "volume_ambience", -4.0)))
 		_apply_bus_vol("Music", float(cfg.get_value("audio", "volume_music", -6.0)))
+		quality_preset = PlatformProfile.normalize_quality_id(str(cfg.get_value("visual", "quality_preset", PlatformProfile.default_quality_preset())))
+		fps_cap = PlatformProfile.normalize_fps_cap(int(cfg.get_value("visual", "fps_cap", PlatformProfile.default_fps_cap())))
+		ui_font_scale = PlatformProfile.normalize_font_scale_id(str(cfg.get_value("visual", "ui_font_scale", PlatformProfile.default_font_scale_id())))
+	else:
+		quality_preset = PlatformProfile.default_quality_preset()
+		fps_cap = PlatformProfile.default_fps_cap()
+		ui_font_scale = PlatformProfile.default_font_scale_id()
+	PlatformProfile.apply_theme_font_scale(ui_font_scale)
+	PlatformProfile.apply_graphics(get_tree(), quality_preset, fps_cap)
+
+
+func save_graphics_settings(new_quality: String, new_fps_cap: int, new_font_scale: String) -> void:
+	quality_preset = PlatformProfile.normalize_quality_id(new_quality)
+	fps_cap = PlatformProfile.normalize_fps_cap(new_fps_cap)
+	ui_font_scale = PlatformProfile.normalize_font_scale_id(new_font_scale)
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("visual", "quality_preset", quality_preset)
+	cfg.set_value("visual", "fps_cap", fps_cap)
+	cfg.set_value("visual", "ui_font_scale", ui_font_scale)
+	cfg.save(SETTINGS_PATH)
+	PlatformProfile.apply_theme_font_scale(ui_font_scale)
+	PlatformProfile.apply_graphics(get_tree(), quality_preset, fps_cap)
+	settings_changed.emit()
+
+
+func get_graphics_settings() -> Dictionary:
+	if quality_preset.is_empty():
+		quality_preset = PlatformProfile.default_quality_preset()
+	if ui_font_scale.is_empty():
+		ui_font_scale = PlatformProfile.default_font_scale_id()
+	return {
+		"quality_preset": quality_preset,
+		"fps_cap": fps_cap,
+		"ui_font_scale": ui_font_scale,
+		"retro_filter": retro_filter_enabled,
+	}
 
 
 func set_prefer_third_person(enabled: bool) -> void:

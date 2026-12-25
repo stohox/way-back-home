@@ -1,0 +1,15 @@
+{
+  "feature_flag": "butcher_boss_encounter",
+  "boss_id": "butcher_tieniu",
+  "boss_name": "张塝杀猪匠 · 铁牛",
+  "arena_scene": "res://scenes/combat/tianliu_combat.tscn",
+  "return_scene": "res://scenes/world/zhangbang_town.tscn",
+  "location": {
+    "name": "桥东东侧后巷肉铺",
+    "position": [94.0, 0.05, 58.0]
+  },
+  "warn_radius": 9.5,
+  "enter_radius": 2.8,
+  "warn_text": "⚠ 血腥杀气逼近：前方盘踞精英头目「张塝杀猪匠 · 铁牛」（靠近红圈或按 E 开战）",
+  "interact_prompt": "按 E 挑战「张塝杀猪匠 · 铁牛」（零存档污染）"
+}

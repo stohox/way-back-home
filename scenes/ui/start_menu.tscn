@@ -137,7 +137,7 @@ text = "继 续 归 途"
 [node name="CombatModeButton" type="Button" parent="CenterBox/VBoxContainer"]
 custom_minimum_size = Vector2(260, 44)
 layout_mode = 2
-text = "生 存 战 斗（田六村）"
+text = "生化危机 · 撤离突围"
 
 [node name="SettingsButton" type="Button" parent="CenterBox/VBoxContainer"]
 custom_minimum_size = Vector2(260, 44)

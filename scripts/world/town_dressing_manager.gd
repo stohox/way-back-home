@@ -209,6 +209,11 @@ func _spawn_swaying_paddy_fields() -> void:
 			for iz in range(nz):
 				var px := x0 + ix * (w / float(nx)) + rng.randf_range(-0.35, 0.35)
 				var pz := z0 + iz * (d / float(nz)) + rng.randf_range(-0.35, 0.35)
+				# 避开东升驾校水泥练车场（-122±17, -264±17）与张塝中学小院（-108±13, -450±13）
+				if absf(px - (-122.0)) < 17.5 and absf(pz - (-264.0)) < 17.5:
+					continue
+				if absf(px - (-108.0)) < 13.0 and absf(pz - (-450.0)) < 13.0:
+					continue
 				var yaw := rng.randf_range(0.0, TAU)
 				var sc_xz := rng.randf_range(1.25, 1.58) if near_corridor else rng.randf_range(1.75, 2.20)
 				var sc_y := rng.randf_range(0.88, 1.18)
@@ -296,16 +301,55 @@ func _spawn_wild_grass_and_river_rocks() -> void:
 # ==============================================================================
 func _spawn_qiaodong_scooters() -> void:
 	var qd_data := _read_json_dict("res://assets/models/environment/qiaodong_signs_and_lamps.json")
-	var xforms: Array[Transform3D] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261225
+	var groups: Array[Array] = [[], [], [], []]
+	var tints: Array[Color] = [
+		Color(0.24, 0.45, 0.66), # 湖蓝
+		Color(0.62, 0.24, 0.22), # 砖红
+		Color(0.76, 0.75, 0.70), # 米白
+		Color(0.22, 0.24, 0.27), # 炭黑
+	]
+	var idx := 0
 	for entry in qd_data.get("scooters", []):
 		if not (entry is Dictionary):
 			continue
+		idx += 1
+		# 隔辆保留 ~65%，消除机械密集排阵感
+		if idx % 3 == 0:
+			continue
 		var d := entry as Dictionary
-		var pos := Vector3(float(d.get("x", 0.0)), float(d.get("y", 0.03)), float(d.get("z", 0.0)))
-		var yaw := deg_to_rad(float(d.get("yaw", 0.0)))
-		xforms.append(Transform3D(Basis(Vector3.UP, yaw), pos))
-	if not xforms.is_empty():
-		_spawn_glb_multimesh("MM_QiaodongScooters", "res://assets/models/props_opt/veh_parked_scooter.glb", xforms, {}, 135.0, true)
+		var pos := Vector3(
+			float(d.get("x", 0.0)) + rng.randf_range(-0.18, 0.18),
+			float(d.get("y", 0.03)),
+			float(d.get("z", 0.0)) + rng.randf_range(-0.18, 0.18)
+		)
+		var yaw := deg_to_rad(float(d.get("yaw", 0.0)) + rng.randf_range(-11.0, 11.0))
+		var g_idx := rng.randi_range(0, tints.size() - 1)
+		groups[g_idx].append(Transform3D(Basis(Vector3.UP, yaw), pos))
+	for gi in range(groups.size()):
+		var arr: Array = groups[gi]
+		if arr.is_empty():
+			continue
+		var typed_xf: Array[Transform3D] = []
+		for xf_v in arr:
+			typed_xf.append(xf_v as Transform3D)
+		var gname := "MM_QiaodongScooters_%d" % gi
+		_spawn_glb_multimesh(gname, "res://assets/models/props_opt/veh_parked_scooter.glb", typed_xf, {}, 135.0, true)
+		var holder := get_node_or_null(gname)
+		if holder != null:
+			for ch in holder.get_children():
+				if ch is MultiMeshInstance3D:
+					var mmi := ch as MultiMeshInstance3D
+					if mmi.multimesh != null and mmi.multimesh.mesh != null:
+						var base_m: Material = mmi.multimesh.mesh.surface_get_material(0)
+						if base_m is StandardMaterial3D:
+							var m_dup := (base_m as StandardMaterial3D).duplicate() as StandardMaterial3D
+							var mname: String = (m_dup.resource_name + " " + mmi.name).to_lower()
+							if not ("tire" in mname or "wheel" in mname or "seat" in mname or "black" in mname):
+								m_dup.albedo_color = tints[gi]
+								m_dup.roughness = 0.42
+								mmi.material_override = m_dup
 
 
 # ==============================================================================
