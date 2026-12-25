@@ -26,8 +26,8 @@ var _env_2008: Environment = null
 var _env_2026: Environment = null
 var _chunks: Dictionary = {}
 var _chunk_order: Array[TownChunk] = []
-var _road_mats_2008: Array[StandardMaterial3D] = []
-var _road_mats_2026: Array[StandardMaterial3D] = []
+var _road_mats_2008: Array[Material] = []
+var _road_mats_2026: Array[Material] = []
 var _road_meshes: Array[MeshInstance3D] = []
 var _road_lines_2026: Array[MeshInstance3D] = []
 var _era_blocks_2008: Array[Node3D] = []
@@ -37,7 +37,31 @@ var _has_blender_bridge: bool = false
 var _has_blender_qiaodong: bool = false
 var _cull_timer: float = 0.0
 const TownVehicleScript := preload("res://scripts/world/town_vehicle.gd")
+const TownResidentScript := preload("res://scripts/world/town_resident_npc.gd")
+const TownDressingScript := preload("res://scripts/world/town_dressing_manager.gd")
+const TownRoadNavigatorScript := preload("res://scripts/world/town_road_navigator.gd")
 const DynamicSkyShader := preload("res://assets/shaders/dynamic_town_sky.gdshader")
+const RoadDetailShader := preload("res://assets/shaders/world_detail_surface.gdshader")
+const GpsRouteShader := preload("res://assets/shaders/gps_route.gdshader")
+
+var _shared_road_mat_2008: Material = null
+var _shared_road_mat_2026: Material = null
+var _dressing_manager: Node3D = null
+var _road_nav: TownRoadNavigator = null
+var _gps_route_mesh: MeshInstance3D = null
+var _gps_target_pos: Vector3 = Vector3.ZERO
+var _has_gps_route: bool = false
+var _gps_refresh_timer: float = 0.0
+
+## 高空鸟瞰全景相机状态（N 键一键切换，WASD 平移 + 拖拽环绕 + 滚轮缩放 + P 航拍保存）
+var is_aerial_mode: bool = false
+var _aerial_cam: Camera3D = null
+var _aerial_focus: Vector3 = Vector3(8.0, 0.0, -25.0)
+var _aerial_yaw: float = deg_to_rad(-28.0)
+var _aerial_pitch: float = deg_to_rad(-44.0)
+var _aerial_dist: float = 135.0
+var _aerial_dragging: bool = false
+var _aerial_taking_photo: bool = false
 
 var _pos_save_timer: float = 0.0
 var _is_fast_traveling: bool = false
@@ -50,6 +74,7 @@ var _billboard_meshes: Array[MeshInstance3D] = []
 var _lamp_bulb_meshes: Array[MeshInstance3D] = []
 var _street_omni_lights: Array[OmniLight3D] = []
 var _sign_labels: Array[Label3D] = []
+var _residents: Array[TownResidentNpc] = []
 
 
 func _ready() -> void:
@@ -60,8 +85,14 @@ func _ready() -> void:
 	_ensure_transition_layer()
 	_mount_shared_ui()
 	_load_town_layout()
+	_road_nav = TownRoadNavigatorScript.new()
+	_road_nav.build_from_json("res://data/town_chunks.json")
+	_mount_town_dressing()
+	_mount_town_audio_zones()
 	_setup_dynamic_sky_and_rain()
 	_spawn_town_vehicles()
+	_spawn_town_residents()
+	_mount_feature_plugins()
 	_apply_initial_player_placement()
 
 	toggle_era(EraController.current_era)
@@ -120,6 +151,82 @@ func _mount_shared_ui() -> void:
 					inst.call("set_combat_mode", false)
 				elif entry[0] == "TownMapUI":
 					_town_map_ui = inst
+
+
+func _mount_feature_plugins() -> void:
+	var plugins_root := get_node_or_null("PluginsRoot") as Node3D
+	if plugins_root == null:
+		plugins_root = Node3D.new()
+		plugins_root.name = "PluginsRoot"
+		add_child(plugins_root)
+
+	if FeatureFlags.is_enabled("wanted_stars_2008"):
+		var ws_sys := WantedStarsSystem.new()
+		ws_sys.name = "WantedStarsSystem"
+		ws_sys.bind_player(player)
+		plugins_root.add_child(ws_sys)
+
+		var ws_hud := WantedStarsHud.new()
+		ws_hud.name = "WantedStarsHud"
+		plugins_root.add_child(ws_hud)
+		ws_hud.bind_system(ws_sys)
+
+		var heist := MelonHeistController.new()
+		heist.name = "MelonHeistController"
+		plugins_root.add_child(heist)
+		heist.bind_system(ws_sys)
+		ws_hud.bind_heist(heist)
+
+		var melon_trigger := MischiefTrigger.new()
+		melon_trigger.name = "Mischief_StealMelon"
+		melon_trigger.setup(ws_sys, "steal_melon", Vector3(-42.5, 0.02, -372.5), "抱走大西瓜（西瓜田大作战）")
+		melon_trigger.bind_heist(heist)
+		plugins_root.add_child(melon_trigger)
+
+		var dropoff := MelonDropoffArea.new()
+		dropoff.name = "Dropoff_SecretBase"
+		dropoff.setup(heist, Vector3(-56.5, 0.02, -369.5), 2.8)
+		plugins_root.add_child(dropoff)
+
+		var grandma_zone := SafeZoneArea.new()
+		grandma_zone.name = "SafeZone_GrandmaHouse"
+		grandma_zone.setup(ws_sys, "grandma_house", Vector3(-52.5, 0.02, -378.5), 3.4)
+		plugins_root.add_child(grandma_zone)
+
+		var keeper := WantedChaserNpc.new()
+		var keeper_wps: Array[Vector3] = [Vector3(-39.5, 0.02, -369.5), Vector3(-44.0, 0.02, -366.5)]
+		keeper.setup(ws_sys, "keeper", Vector3(-39.5, 0.02, -369.5), keeper_wps, player)
+		plugins_root.add_child(keeper)
+
+		var mom := WantedChaserNpc.new()
+		var mom_wps: Array[Vector3] = [Vector3(-50.0, 0.02, -384.0), Vector3(-45.5, 0.02, -381.0)]
+		mom.setup(ws_sys, "mom", Vector3(-50.0, 0.02, -384.0), mom_wps, player)
+		plugins_root.add_child(mom)
+
+	if FeatureFlags.is_enabled("traffic_police_2026"):
+		var tp_sys := TrafficPoliceSystem.new()
+		tp_sys.name = "TrafficPoliceSystem"
+		plugins_root.add_child(tp_sys)
+
+		var tp_hud := TrafficPoliceHud.new()
+		tp_hud.name = "TrafficPoliceHud"
+		plugins_root.add_child(tp_hud)
+		tp_hud.bind_system(tp_sys)
+
+		var bridge_cam := SpeedCameraArea.new()
+		bridge_cam.name = "SpeedCam_ZhangbangBridge"
+		bridge_cam.setup("限速 30 · 张塝大桥测速", Vector3(-11.5, 1.85, -18.5))
+		plugins_root.add_child(bridge_cam)
+
+		var market_cam := SpeedCameraArea.new()
+		market_cam.name = "SpeedCam_QiaodongMarket"
+		market_cam.setup("限速 25 · 集市慢行", Vector3(45.0, 0.05, 56.0))
+		plugins_root.add_child(market_cam)
+
+		var retake_desk := RetakeDeskTrigger.new()
+		retake_desk.name = "RetakeDesk_Dongsheng"
+		retake_desk.setup(tp_sys, Vector3(-118.0, 0.08, -234.0))
+		plugins_root.add_child(retake_desk)
 
 
 func _load_town_layout() -> void:
@@ -213,15 +320,8 @@ func _wire_blender_era_nodes(root: Node) -> void:
 		if ch is MeshInstance3D:
 			var mi := ch as MeshInstance3D
 			if cname == "SM_Bridge_RoadDeck" or cname == "SM_Qiaodong_PlazaRoad":
-				var is_br := (cname == "SM_Bridge_RoadDeck")
-				var mat08 := StandardMaterial3D.new()
-				mat08.albedo_color = Color(0.62, 0.61, 0.58) if is_br else Color(0.66, 0.65, 0.62)
-				mat08.roughness = 0.88
-				var mat26 := StandardMaterial3D.new()
-				mat26.albedo_color = Color(0.26, 0.28, 0.31) if is_br else Color(0.20, 0.21, 0.24)
-				mat26.roughness = 0.84
-				_road_mats_2008.append(mat08)
-				_road_mats_2026.append(mat26)
+				_road_mats_2008.append(_get_shared_road_material("2008"))
+				_road_mats_2026.append(_get_shared_road_material("2026"))
 				_road_meshes.append(mi)
 			elif cname == "SM_Bridge_YellowLines2026":
 				_road_lines_2026.append(mi)
@@ -267,13 +367,19 @@ func _mount_qiaodong_chinese_signs() -> void:
 		var pos := Vector3(float(p_arr[0]), float(p_arr[1]), float(p_arr[2]))
 		var yaw := float(sd.get("yaw", 0.0))
 		var tier := int(sd.get("tier", 1))
+		var is_vert := bool(sd.get("vertical", false))
 		for era_idx in [0, 1]:
 			var lbl := Label3D.new()
 			lbl.text = str(sd.get("s08" if era_idx == 0 else "s26", ""))
 			lbl.position = pos
 			lbl.rotation.y = deg_to_rad(yaw)
-			lbl.font_size = 54 if tier == 1 else (58 if tier == 2 else 64)
-			lbl.pixel_size = 0.011 if tier == 1 else 0.0125
+			if is_vert:
+				lbl.font_size = 64
+				lbl.pixel_size = 0.0135
+				lbl.line_spacing = 4.0
+			else:
+				lbl.font_size = 54 if tier == 1 else (58 if tier == 2 else 64)
+				lbl.pixel_size = 0.011 if tier == 1 else 0.0125
 			lbl.outline_size = 11
 			lbl.modulate = Color(1.0, 0.96, 0.84) if era_idx == 0 else Color(1.0, 1.0, 1.0)
 			roads_root.add_child(lbl)
@@ -356,16 +462,8 @@ func _build_roads(roads: Array) -> void:
 		if pts.size() < 2:
 			continue
 
-		var mat08 := StandardMaterial3D.new()
-		# 2008 年：浅灰白乡村水泥硬化路面与混凝土桥面
-		mat08.albedo_color = Color(0.66, 0.65, 0.62) if not is_bridge else Color(0.60, 0.59, 0.56)
-		mat08.roughness = 0.88
-		mat08.cull_mode = BaseMaterial3D.CULL_DISABLED
-		var mat26 := StandardMaterial3D.new()
-		# 2026 年：深灰黑现代柏油沥青路面
-		mat26.albedo_color = Color(0.20, 0.21, 0.24) if not is_bridge else Color(0.28, 0.30, 0.33)
-		mat26.roughness = 0.84
-		mat26.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var mat08 := _get_shared_road_material("2008")
+		var mat26 := _get_shared_road_material("2026")
 
 		var road_mi := _build_ribbon_mesh(str(rd.get("id", "Road")), pts, w, 0.032 if is_bridge else 0.024)
 		_road_mats_2008.append(mat08)
@@ -693,22 +791,31 @@ func _build_reserved_gates(gates: Array) -> void:
 		sb.collision_mask = 0
 		var cs := CollisionShape3D.new()
 		var box_shape := BoxShape3D.new()
-		box_shape.size = Vector3(8.4, 2.2, 0.8)
+		box_shape.size = Vector3(8.4, 1.8, 0.8)
 		cs.shape = box_shape
-		cs.position = Vector3(0.0, 1.1, 0.0)
+		cs.position = Vector3(0.0, 0.9, 0.0)
 		sb.add_child(cs)
 		gate_root.add_child(sb)
 
-		var bar := MeshInstance3D.new()
-		var bmesh := BoxMesh.new()
-		bmesh.size = Vector3(7.6, 0.95, 0.28)
-		bar.mesh = bmesh
-		var bmat := StandardMaterial3D.new()
-		bmat.albedo_color = Color(0.84, 0.56, 0.14)
-		bmat.roughness = 0.72
-		bar.material_override = bmat
-		bar.position = Vector3(0.0, 0.65, 0.0)
-		gate_root.add_child(bar)
+		# 使用真实落地式工地路障（prop_road_barrier.glb，三联并排，脚撑贴地 y=0.0，告别悬空橙条！）
+		var barrier_packed := load("res://assets/models/props_opt/prop_road_barrier.glb") as PackedScene if ResourceLoader.exists("res://assets/models/props_opt/prop_road_barrier.glb") else null
+		if barrier_packed != null:
+			for bx in [-2.5, 0.0, 2.5]:
+				var b_inst := barrier_packed.instantiate() as Node3D
+				if b_inst != null:
+					b_inst.position = Vector3(bx, 0.0, 0.0)
+					gate_root.add_child(b_inst)
+		else:
+			var bar := MeshInstance3D.new()
+			var bmesh := BoxMesh.new()
+			bmesh.size = Vector3(7.6, 1.0, 0.28)
+			bar.mesh = bmesh
+			var bmat := StandardMaterial3D.new()
+			bmat.albedo_color = Color(0.84, 0.56, 0.14)
+			bmat.roughness = 0.72
+			bar.material_override = bmat
+			bar.position = Vector3(0.0, 0.50, 0.0)
+			gate_root.add_child(bar)
 
 		var lbl := Label3D.new()
 		lbl.text = str(gd.get("label", "前方建设中"))
@@ -768,6 +875,17 @@ func _process(delta: float) -> void:
 
 	if _rain_particles != null and _rain_particles.emitting and player != null:
 		_rain_particles.global_position = player.global_position + Vector3(0.0, 14.0, 0.0)
+
+	# 定期刷新 3D 沿路 GPS 光带（低频 0.6s 几乎零开销）
+	if _has_gps_route and player != null:
+		_gps_refresh_timer += delta
+		if _gps_refresh_timer >= 0.6:
+			_gps_refresh_timer = 0.0
+			_rebuild_gps_route_mesh()
+
+	# 高空鸟瞰全景相机平移与更新
+	if is_aerial_mode:
+		_update_aerial_camera(delta)
 
 
 func _setup_dynamic_sky_and_rain() -> void:
@@ -895,6 +1013,10 @@ func _apply_time_and_weather() -> void:
 		if is_instance_valid(lbl):
 			lbl.shaded = not night_on
 
+	if _dressing_manager != null and _dressing_manager.has_method("update_water_lighting"):
+		var dl := clampf(((p["sun_dir"] as Vector3).y + 0.08) / 0.38, 0.0, 1.0)
+		_dressing_manager.call("update_water_lighting", p["sky_horizon"], dl)
+
 
 func _update_district_and_culling(force: bool) -> void:
 	if player == null or _chunk_order.is_empty():
@@ -926,6 +1048,12 @@ func _update_district_and_culling(force: bool) -> void:
 				GameState.save_game()
 				GameState.ending_condition_met.emit()
 
+	# 按距离对派生路人做模拟休眠与显隐裁剪（守住 Iris Xe / 手机端 60 FPS）
+	for res in _residents:
+		if is_instance_valid(res):
+			var rdist := Vector2(ppos.x - res.global_position.x, ppos.z - res.global_position.z).length()
+			res.set_sim_active(rdist <= 85.0, rdist <= 135.0)
+
 
 func toggle_era(era: String) -> void:
 	if sun_2008 != null:
@@ -948,6 +1076,12 @@ func toggle_era(era: String) -> void:
 		b26.visible = (era == "2026")
 	for chunk in _chunk_order:
 		chunk.toggle_era(era)
+	if _dressing_manager != null and _dressing_manager.has_method("apply_era"):
+		_dressing_manager.call("apply_era", era)
+	# 同步刷新夜市摊位双年代外观与招牌（确保测试脚本直接调用 toggle_era 时也即时切换）
+	for st in get_tree().get_nodes_in_group("nightmarket_stalls"):
+		if st.has_method("_apply_era"):
+			st.call("_apply_era", era)
 	if hud != null and hud.has_method("set_location_and_era"):
 		hud.call("set_location_and_era", current_district_id, era)
 
@@ -957,11 +1091,14 @@ func teleport_to_landmark(landmark_id: String) -> bool:
 		return false
 	if DialogueManager != null and DialogueManager.is_active:
 		return false
-	if not GameState.is_landmark_unlocked(landmark_id):
-		return false
 	var target := SceneManager.get_fast_travel_target(landmark_id)
 	if target.is_empty():
 		return false
+	var allowed := GameState.is_landmark_unlocked(landmark_id) or bool(target.get("direct_teleport", false))
+	if not allowed:
+		return false
+	if is_aerial_mode:
+		exit_aerial_overview()
 
 	# 若正在驾驶载具，先安全下车再传送
 	for v in get_tree().get_nodes_in_group("town_vehicles"):
@@ -979,8 +1116,8 @@ func _spawn_town_vehicles() -> void:
 			"name": "东升教练车",
 			"type": "car",
 			"model": "res://assets/models/vehicles/veh_driving_school_car_2026.glb",
-			"pos": Vector3(-43.5, 0.02, -368.0),
-			"rot_y": 180.0,
+			"pos": Vector3(-50.5, 0.10, -340.0),
+			"rot_y": 170.0,
 			"yaw_offset": 180.0,
 			"max_speed": 19.0,
 			"turn_speed": 62.0,
@@ -994,7 +1131,7 @@ func _spawn_town_vehicles() -> void:
 			"name": "125 跨骑摩托",
 			"type": "moto",
 			"model": "res://assets/models/vehicles/veh_motorcycle_2008.glb",
-			"pos": Vector3(-43.5, 0.02, -361.0),
+			"pos": Vector3(-43.5, 0.10, -360.5),
 			"rot_y": 180.0,
 			"yaw_offset": 90.0,
 			"max_speed": 15.5,
@@ -1039,6 +1176,44 @@ func _spawn_town_vehicles() -> void:
 		roads_root.add_child(veh)
 
 
+func _spawn_town_residents() -> void:
+	var specs := [
+		# 田六村（偏乡村村民原型：uncle / aunt）
+		{"id": "tl_01", "name": "田六村老乡", "types": ["uncle"], "seed": 101, "speed": 1.28, "loop": false, "pts": [Vector3(-43.2, 0.02, -390.0), Vector3(-43.2, 0.02, -356.0)]},
+		{"id": "tl_02", "name": "田六村大婶", "types": ["aunt"], "seed": 102, "speed": 1.22, "loop": false, "pts": [Vector3(-52.8, 0.02, -388.0), Vector3(-53.5, 0.02, -358.0)]},
+		{"id": "tl_03", "name": "赶集村民", "types": ["uncle"], "seed": 103, "speed": 1.36, "loop": false, "pts": [Vector3(-51.5, 0.02, -342.0), Vector3(-56.5, 0.02, -308.0)]},
+		{"id": "tl_04", "name": "下地大妈", "types": ["aunt"], "seed": 104, "speed": 1.18, "loop": true, "pts": [Vector3(-58.0, 0.02, -372.0), Vector3(-66.0, 0.02, -370.0), Vector3(-60.0, 0.02, -358.0)]},
+		{"id": "tl_05", "name": "返乡青年", "types": ["youth_male"], "seed": 105, "speed": 1.44, "loop": false, "pts": [Vector3(-53.0, 0.02, -412.0), Vector3(-72.0, 0.02, -445.0)]},
+		# 桥东市场（镇民 + 周边赶集村民混合）
+		{"id": "qd_01", "name": "逛街姑娘", "types": ["youth_female"], "seed": 201, "speed": 1.35, "loop": true, "pts": [Vector3(18.0, 0.02, 42.0), Vector3(29.0, 0.02, 47.0), Vector3(36.0, 0.02, 37.0)]},
+		{"id": "qd_02", "name": "张塝小伙", "types": ["youth_male"], "seed": 202, "speed": 1.46, "loop": false, "pts": [Vector3(24.5, 0.02, 16.0), Vector3(20.5, 0.02, 24.5), Vector3(17.5, 0.02, 32.0)]},
+		{"id": "qd_03", "name": "买布大妈", "types": ["aunt"], "seed": 203, "speed": 1.24, "loop": false, "pts": [Vector3(49.5, 0.02, 50.5), Vector3(56.8, 0.02, 58.0), Vector3(64.5, 0.02, 66.0)]},
+		{"id": "qd_04", "name": "买奶茶姑娘", "types": ["youth_female"], "seed": 204, "speed": 1.32, "loop": false, "pts": [Vector3(46.8, 0.02, 20.6), Vector3(55.8, 0.02, 13.6), Vector3(63.5, 0.02, 7.2)]},
+		{"id": "qd_05", "name": "桥东老街坊", "types": ["uncle"], "seed": 205, "speed": 1.26, "loop": false, "pts": [Vector3(56.0, 0.02, 33.5), Vector3(82.0, 0.02, 32.0), Vector3(114.0, 0.02, 29.0)]},
+		{"id": "qd_06", "name": "散步镇民", "types": ["youth_male"], "seed": 206, "speed": 1.42, "loop": false, "pts": [Vector3(58.0, 0.02, 45.8), Vector3(86.0, 0.02, 44.0), Vector3(116.0, 0.02, 40.5)]},
+		{"id": "qd_07", "name": "菜场大婶", "types": ["aunt"], "seed": 207, "speed": 1.20, "loop": false, "pts": [Vector3(34.5, 0.02, 65.0), Vector3(48.0, 0.02, 81.0), Vector3(64.0, 0.02, 99.0)]},
+		{"id": "qd_08", "name": "遛弯大叔", "types": ["uncle"], "seed": 208, "speed": 1.25, "loop": false, "pts": [Vector3(14.5, 0.02, 34.0), Vector3(6.5, 0.02, 44.0), Vector3(-6.0, 0.02, 58.0)]},
+		# 中心小学沿线
+		{"id": "xx_01", "name": "接娃家长", "types": ["aunt"], "seed": 301, "speed": 1.24, "loop": false, "pts": [Vector3(116.0, 0.02, 149.0), Vector3(124.0, 0.02, 157.0)]},
+		{"id": "xx_02", "name": "年轻家长", "types": ["youth_female"], "seed": 302, "speed": 1.34, "loop": false, "pts": [Vector3(128.0, 0.02, 146.0), Vector3(138.0, 0.02, 155.0)]},
+		{"id": "xx_03", "name": "路过小伙", "types": ["youth_male"], "seed": 303, "speed": 1.45, "loop": false, "pts": [Vector3(88.0, 0.02, 118.0), Vector3(106.0, 0.02, 138.0)]},
+	]
+
+	var container := Node3D.new()
+	container.name = "TownResidents"
+	roads_root.add_child(container)
+
+	for sp in specs:
+		var res := TownResidentScript.new()
+		var pts: Array[Vector3] = []
+		for p in sp["pts"]:
+			pts.append(p as Vector3)
+		var recipe := NpcVariantFactory.build_random_recipe(int(sp["seed"]), sp["types"], false)
+		res.setup_resident(str(sp["id"]), str(sp["name"]), recipe, pts, bool(sp["loop"]), float(sp["speed"]))
+		container.add_child(res)
+		_residents.append(res)
+
+
 func get_available_vehicles() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for v in get_tree().get_nodes_in_group("town_vehicles"):
@@ -1077,7 +1252,7 @@ func summon_vehicle_by_id(vehicle_id: String) -> bool:
 	var right_dir := player.global_transform.basis.x
 	right_dir.y = 0.0
 	var dest := player.global_position + right_dir.normalized() * 3.0 + fwd.normalized() * 1.8
-	dest.y = maxf(0.05, player.global_position.y + 0.05)
+	dest = snap_to_ground(dest, maxf(0.05, player.global_position.y + 0.05))
 	target_veh.global_position = dest
 	target_veh.rotation.y = player.rotation.y
 	if hud != null and hud.has_method("show_toast"):
@@ -1105,6 +1280,10 @@ func summon_nearest_vehicle() -> void:
 
 func set_waypoint_beacon(world_pos: Vector3) -> void:
 	clear_waypoint_beacon()
+	_gps_target_pos = world_pos
+	_has_gps_route = true
+	_gps_refresh_timer = 0.0
+
 	_waypoint_beacon = MeshInstance3D.new()
 	_waypoint_beacon.name = "WaypointSkyBeacon"
 	var cyl := CylinderMesh.new()
@@ -1123,11 +1302,74 @@ func set_waypoint_beacon(world_pos: Vector3) -> void:
 	_waypoint_beacon.position = Vector3(world_pos.x, 32.5, world_pos.z)
 	roads_root.add_child(_waypoint_beacon)
 
+	_rebuild_gps_route_mesh()
+
 
 func clear_waypoint_beacon() -> void:
+	_has_gps_route = false
 	if _waypoint_beacon != null and is_instance_valid(_waypoint_beacon):
 		_waypoint_beacon.queue_free()
 	_waypoint_beacon = null
+	if _gps_route_mesh != null and is_instance_valid(_gps_route_mesh):
+		_gps_route_mesh.queue_free()
+	_gps_route_mesh = null
+
+
+func get_route_distance_to(world_pos: Vector3) -> float:
+	if _road_nav == null or player == null:
+		return Vector2(world_pos.x - (player.global_position.x if player != null else 0.0), world_pos.z - (player.global_position.z if player != null else 0.0)).length()
+	var route := _road_nav.compute_route(player.global_position, world_pos)
+	return TownRoadNavigatorScript.compute_route_length(route)
+
+
+func _rebuild_gps_route_mesh() -> void:
+	if not _has_gps_route or _road_nav == null or player == null:
+		return
+	var route := _road_nav.compute_route(player.global_position, _gps_target_pos)
+	if route.size() < 2:
+		return
+
+	if _gps_route_mesh == null or not is_instance_valid(_gps_route_mesh):
+		_gps_route_mesh = MeshInstance3D.new()
+		_gps_route_mesh.name = "RoadGpsRouteRibbon"
+		var rmat := ShaderMaterial.new()
+		rmat.shader = GpsRouteShader
+		_gps_route_mesh.material_override = rmat
+		_gps_route_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		roads_root.add_child(_gps_route_mesh)
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half_w := 0.92
+	var acc_len := 0.0
+	for i in range(route.size() - 1):
+		var a := route[i]
+		var b := route[i + 1]
+		var seg := b - a
+		var seg_l := Vector2(seg.x, seg.z).length()
+		if seg_l < 0.05:
+			continue
+		var dir := Vector3(seg.x, 0.0, seg.z).normalized()
+		var right := Vector3(dir.z, 0.0, -dir.x) * half_w
+		var ay := a.y + 0.14
+		var by := b.y + 0.14
+		var p0_l := Vector3(a.x, ay, a.z) - right
+		var p0_r := Vector3(a.x, ay, a.z) + right
+		var p1_l := Vector3(b.x, by, b.z) - right
+		var p1_r := Vector3(b.x, by, b.z) + right
+		var v0 := acc_len
+		var v1 := acc_len + seg_l
+		acc_len = v1
+
+		st.set_uv(Vector2(0.0, v0)); st.add_vertex(p0_l)
+		st.set_uv(Vector2(1.0, v1)); st.add_vertex(p1_r)
+		st.set_uv(Vector2(0.0, v1)); st.add_vertex(p1_l)
+
+		st.set_uv(Vector2(0.0, v0)); st.add_vertex(p0_l)
+		st.set_uv(Vector2(1.0, v0)); st.add_vertex(p0_r)
+		st.set_uv(Vector2(1.0, v1)); st.add_vertex(p1_r)
+
+	_gps_route_mesh.mesh = st.commit()
 
 
 func _teleport_async(target: Dictionary) -> void:
@@ -1142,7 +1384,8 @@ func _teleport_async(target: Dictionary) -> void:
 
 	var pd: Dictionary = target.get("position", {})
 	if player != null:
-		player.global_position = Vector3(float(pd.get("x", 0.0)), maxf(0.02, float(pd.get("y", 0.02))), float(pd.get("z", 0.0)))
+		var raw_pos := Vector3(float(pd.get("x", 0.0)), float(pd.get("y", 0.08)), float(pd.get("z", 0.0)))
+		player.global_position = snap_to_ground(raw_pos, maxf(0.08, raw_pos.y))
 		player.rotation.y = deg_to_rad(float(pd.get("rotation_y", 0.0)))
 		GameState.set_town_player_pos(player.global_position, player.rotation.y)
 		GameState.save_game()
@@ -1172,11 +1415,47 @@ func get_chunk(chunk_id: String) -> TownChunk:
 	return _chunks.get(chunk_id, null) as TownChunk
 
 
+func _input(event: InputEvent) -> void:
+	if not is_aerial_mode:
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT:
+			_aerial_dragging = mb.pressed
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			_aerial_dist = clampf(_aerial_dist - 12.0, 22.0, 210.0)
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			_aerial_dist = clampf(_aerial_dist + 12.0, 22.0, 210.0)
+	elif event is InputEventMouseMotion and _aerial_dragging:
+		var mm := event as InputEventMouseMotion
+		_aerial_yaw -= mm.relative.x * 0.0055
+		_aerial_pitch = clampf(_aerial_pitch - mm.relative.y * 0.0045, deg_to_rad(-82.0), deg_to_rad(-14.0))
+	elif event is InputEventScreenDrag:
+		var sd := event as InputEventScreenDrag
+		_aerial_yaw -= sd.relative.x * 0.0065
+		_aerial_pitch = clampf(_aerial_pitch - sd.relative.y * 0.0052, deg_to_rad(-82.0), deg_to_rad(-14.0))
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if is_aerial_mode:
+		if event is InputEventKey and event.pressed and not event.echo:
+			var ak := event as InputEventKey
+			if ak.physical_keycode == KEY_N or ak.physical_keycode == KEY_ESCAPE:
+				exit_aerial_overview()
+				get_viewport().set_input_as_handled()
+			elif ak.physical_keycode == KEY_P or ak.physical_keycode == KEY_SPACE:
+				capture_aerial_photo()
+				get_viewport().set_input_as_handled()
+		return
 	if DialogueManager != null and DialogueManager.is_active:
 		return
 	if hud != null and hud.has_method("is_any_overlay_open") and bool(hud.call("is_any_overlay_open")):
 		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_N or event.keycode == KEY_N:
+			enter_aerial_overview()
+			get_viewport().set_input_as_handled()
+			return
 	var trigger_era := false
 	if event.is_action_pressed("debug_switch_era"):
 		trigger_era = true
@@ -1186,6 +1465,105 @@ func _unhandled_input(event: InputEvent) -> void:
 	if trigger_era:
 		var target_era := "2026" if EraController.current_era == "2008" else "2008"
 		EraController.travel_to(target_era)
+
+
+func enter_aerial_overview() -> void:
+	if is_aerial_mode or EraController.is_transitioning:
+		return
+	is_aerial_mode = true
+	_aerial_dragging = false
+	if _aerial_cam == null:
+		_aerial_cam = Camera3D.new()
+		_aerial_cam.name = "AerialOverviewCamera"
+		_aerial_cam.fov = 60.0
+		_aerial_cam.far = 1100.0
+		add_child(_aerial_cam)
+
+	# 默认从高空俯瞰全镇黄金中轴（桥东五岔路口 ↔ 张塝大桥 ↔ 碧绿蕲水 ↔ 田六村稻田）
+	if player != null:
+		player.set("input_locked", true)
+	_aerial_focus = Vector3(12.0, 0.0, -8.0)
+	_aerial_dist = 152.0
+	_aerial_yaw = deg_to_rad(32.0)
+	_aerial_pitch = deg_to_rad(-36.0)
+	_update_aerial_camera(0.0)
+	_aerial_cam.make_current()
+
+	if not OS.has_feature("android"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if hud != null and hud.has_method("set_aerial_mode_ui"):
+		hud.call("set_aerial_mode_ui", true)
+
+
+func exit_aerial_overview() -> void:
+	if not is_aerial_mode:
+		return
+	is_aerial_mode = false
+	_aerial_dragging = false
+	if _aerial_cam != null:
+		_aerial_cam.current = false
+	if player != null:
+		var p_cam := player.get_node_or_null("Head/CameraSpringArm/Camera3D") as Camera3D
+		if p_cam != null:
+			p_cam.make_current()
+		player.set("input_locked", false)
+	if hud != null and hud.has_method("set_aerial_mode_ui"):
+		hud.call("set_aerial_mode_ui", false)
+	if not OS.has_feature("android") and not get_tree().paused:
+		var any_open := hud != null and hud.has_method("is_any_overlay_open") and bool(hud.call("is_any_overlay_open"))
+		if not any_open:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func zoom_aerial(delta_dist: float) -> void:
+	_aerial_dist = clampf(_aerial_dist + delta_dist, 22.0, 210.0)
+
+
+func capture_aerial_photo() -> void:
+	if not is_aerial_mode or _aerial_taking_photo:
+		return
+	_aerial_taking_photo = true
+	var hide_list: Array = []
+	if hud != null:
+		hide_list.append(hud)
+	var mc := get_node_or_null("MobileControls")
+	if mc != null:
+		hide_list.append(mc)
+	var res := await PhotoSaver.capture_and_save(get_tree(), EraController.current_era, hide_list, "way_back_home_aerial")
+	if hud != null:
+		if hud.has_method("play_photo_flash"):
+			hud.call("play_photo_flash")
+		if hud.has_method("show_toast"):
+			if bool(res.get("ok", false)):
+				hud.call("show_toast", "📸 鸟瞰航拍已保存至 %s/%s" % [str(res.get("label", "相册")), str(res.get("filename", ""))], 3.2)
+			else:
+				hud.call("show_toast", "航拍保存失败，请检查存储权限", 2.6)
+	AudioBus.play_sfx("shutter", -4.0, 1.0)
+	_aerial_taking_photo = false
+
+
+func _update_aerial_camera(delta: float) -> void:
+	if _aerial_cam == null:
+		return
+	if delta > 0.0:
+		var inp := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		var mc := get_node_or_null("MobileControls")
+		if mc != null and mc.visible and mc.has_method("get_joystick_vector"):
+			var joy: Vector2 = mc.call("get_joystick_vector")
+			if joy.length() > 0.08:
+				inp = joy
+		if inp.length_squared() > 0.001:
+			var spd := 85.0 * clampf(_aerial_dist / 100.0, 0.45, 1.8)
+			var fwd := Vector3(-sin(_aerial_yaw), 0.0, -cos(_aerial_yaw))
+			var right := Vector3(cos(_aerial_yaw), 0.0, -sin(_aerial_yaw))
+			_aerial_focus += (right * inp.x - fwd * inp.y) * spd * delta
+			_aerial_focus.x = clampf(_aerial_focus.x, -210.0, 210.0)
+			_aerial_focus.z = clampf(_aerial_focus.z, -490.0, 220.0)
+
+	var h_dist := _aerial_dist * cos(_aerial_pitch)
+	var v_dist := -_aerial_dist * sin(_aerial_pitch)
+	var cam_pos := _aerial_focus + Vector3(sin(_aerial_yaw) * h_dist, maxf(8.0, v_dist), cos(_aerial_yaw) * h_dist)
+	_aerial_cam.look_at_from_position(cam_pos, _aerial_focus, Vector3.UP)
 
 
 func _on_era_changed(new_era: String) -> void:
@@ -1204,3 +1582,85 @@ func _play_intro_deferred() -> void:
 	await get_tree().create_timer(1.0).timeout
 	if is_inside_tree() and not NarrationSystem.is_playing and not EraController.is_transitioning:
 		NarrationSystem.play("intro_tianliu_2008")
+
+
+func _mount_town_audio_zones() -> void:
+	if get_node_or_null("TownAudioZones") != null:
+		return
+	var zones := TownAudioZones.new()
+	zones.name = "TownAudioZones"
+	add_child(zones)
+
+
+func _mount_town_dressing() -> void:
+	_dressing_manager = TownDressingScript.new()
+	_dressing_manager.name = "TownDressingManager"
+	roads_root.add_child(_dressing_manager)
+	_dressing_manager.call("build_all", self)
+
+
+func _get_shared_road_material(era: String) -> Material:
+	if era == "2008":
+		if _shared_road_mat_2008 != null:
+			return _shared_road_mat_2008
+		var smat := ShaderMaterial.new()
+		smat.shader = RoadDetailShader
+		var alb := load("res://assets/textures/hubei_pbr/tex_rural_cement_road.png") as Texture2D if ResourceLoader.exists("res://assets/textures/hubei_pbr/tex_rural_cement_road.png") else null
+		var nrm := load("res://assets/textures/hubei_pbr/tex_rural_cement_road_normal.png") as Texture2D if ResourceLoader.exists("res://assets/textures/hubei_pbr/tex_rural_cement_road_normal.png") else null
+		var rgh := load("res://assets/textures/hubei_pbr/tex_rural_cement_road_roughness.png") as Texture2D if ResourceLoader.exists("res://assets/textures/hubei_pbr/tex_rural_cement_road_roughness.png") else null
+		if alb != null and nrm != null and rgh != null:
+			smat.set_shader_parameter("albedo_tex", alb)
+			smat.set_shader_parameter("normal_tex", nrm)
+			smat.set_shader_parameter("roughness_tex", rgh)
+			smat.set_shader_parameter("tint_color", Vector3(0.84, 0.82, 0.78))
+			smat.set_shader_parameter("uv_scale", 0.16)
+			smat.set_shader_parameter("normal_strength", 0.90)
+			smat.set_shader_parameter("roughness_bias", 0.88)
+			_shared_road_mat_2008 = smat
+			return _shared_road_mat_2008
+		var fb08 := StandardMaterial3D.new()
+		fb08.albedo_color = Color(0.56, 0.54, 0.51)
+		fb08.roughness = 0.90
+		fb08.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_shared_road_mat_2008 = fb08
+		return _shared_road_mat_2008
+	else:
+		if _shared_road_mat_2026 != null:
+			return _shared_road_mat_2026
+		var smat26 := ShaderMaterial.new()
+		smat26.shader = RoadDetailShader
+		var alb26 := load("res://assets/textures/hubei_pbr/tex_asphalt_road_2026.png") as Texture2D if ResourceLoader.exists("res://assets/textures/hubei_pbr/tex_asphalt_road_2026.png") else null
+		var nrm26 := load("res://assets/textures/hubei_pbr/tex_asphalt_road_2026_normal.png") as Texture2D if ResourceLoader.exists("res://assets/textures/hubei_pbr/tex_asphalt_road_2026_normal.png") else null
+		var rgh26 := load("res://assets/textures/hubei_pbr/tex_asphalt_road_2026_roughness.png") as Texture2D if ResourceLoader.exists("res://assets/textures/hubei_pbr/tex_asphalt_road_2026_roughness.png") else null
+		if alb26 != null and nrm26 != null and rgh26 != null:
+			smat26.set_shader_parameter("albedo_tex", alb26)
+			smat26.set_shader_parameter("normal_tex", nrm26)
+			smat26.set_shader_parameter("roughness_tex", rgh26)
+			smat26.set_shader_parameter("tint_color", Vector3(0.86, 0.88, 0.92))
+			smat26.set_shader_parameter("uv_scale", 0.24)
+			smat26.set_shader_parameter("normal_strength", 1.05)
+			smat26.set_shader_parameter("roughness_bias", 0.82)
+			_shared_road_mat_2026 = smat26
+			return _shared_road_mat_2026
+		var fb26 := StandardMaterial3D.new()
+		fb26.albedo_color = Color(0.20, 0.21, 0.24)
+		fb26.roughness = 0.84
+		fb26.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_shared_road_mat_2026 = fb26
+		return _shared_road_mat_2026
+
+
+## 向下物理射线自动贴地工具（用于载具召唤与动态放置，避免斜坡/桥头悬空）
+func snap_to_ground(world_pos: Vector3, fallback_y: float = 0.04) -> Vector3:
+	if not is_inside_tree() or get_world_3d() == null:
+		return Vector3(world_pos.x, fallback_y, world_pos.z)
+	var space := get_world_3d().direct_space_state
+	var rq := PhysicsRayQueryParameters3D.create(
+		Vector3(world_pos.x, maxf(world_pos.y + 4.0, 6.0), world_pos.z),
+		Vector3(world_pos.x, -8.0, world_pos.z),
+		1
+	)
+	var hit := space.intersect_ray(rq)
+	if not hit.is_empty():
+		return Vector3(world_pos.x, (hit["position"] as Vector3).y + 0.04, world_pos.z)
+	return Vector3(world_pos.x, fallback_y, world_pos.z)

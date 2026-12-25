@@ -149,12 +149,13 @@ func _instantiate_or_placeholder(node_name: String, glb_path: String, is_modern:
 func _build_sign_and_vfx() -> void:
 	_sign_label = Label3D.new()
 	_sign_label.name = "StallSignLabel"
-	_sign_label.position = Vector3(0.0, 2.22, 0.0)
+	_sign_label.position = Vector3(0.0, 2.38, 0.0)
 	_sign_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_sign_label.font_size = 38
-	_sign_label.pixel_size = 0.009
-	_sign_label.outline_size = 10
-	_sign_label.modulate = Color(1.0, 0.92, 0.56, 1.0)
+	_sign_label.font_size = 36
+	_sign_label.pixel_size = 0.0044
+	_sign_label.outline_size = 8
+	_sign_label.modulate = Color(1.0, 0.94, 0.68, 0.95)
+	_sign_label.outline_modulate = Color(0.08, 0.06, 0.04, 0.88)
 	add_child(_sign_label)
 
 	_warm_light = OmniLight3D.new()

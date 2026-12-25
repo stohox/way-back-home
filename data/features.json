@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "features": {
+    "wanted_stars_2008": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/wanted_stars",
+      "module_key": "wanted_stars",
+      "eras": ["2008"],
+      "description": "2008 熊孩子版大人警觉星级（M1：1–5 星热度、安全屋消星、非致命挨训惩罚）"
+    },
+    "rephoto_comparison": {
+      "enabled": false,
+      "status": "planned",
+      "owner_folder": "scripts/minigames/rephoto",
+      "module_key": "rephoto",
+      "eras": ["2008", "2026"],
+      "description": "今昔对照摄影（2008 老照片机位叠影对齐合成）"
+    },
+    "butterfly_causality": {
+      "enabled": false,
+      "status": "planned",
+      "owner_folder": "scripts/minigames/causality",
+      "module_key": "causality",
+      "eras": ["2008", "2026"],
+      "description": "十八年因果种子（2008 小事在 2026 长出结果）"
+    },
+    "spring_festival_event": {
+      "enabled": false,
+      "status": "planned",
+      "owner_folder": "scripts/events/spring_festival",
+      "module_key": "spring_festival",
+      "eras": ["2008", "2026"],
+      "description": "春节限时特别篇（雪景 + 年夜饭 + 亲戚连环问）"
+    },
+    "fantasy_bosses": {
+      "enabled": false,
+      "status": "planned",
+      "owner_folder": "scripts/minigames/fantasy_bosses",
+      "module_key": "fantasy_bosses",
+      "eras": ["2008"],
+      "description": "童年幻想层塞尔达式地域 Boss（需拍板后开启）"
+    },
+    "traffic_police_2026": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/traffic_police",
+      "module_key": "traffic_police",
+      "eras": ["2026"],
+      "description": "2026 乡镇交警与驾照扣分闭环（满 12 分回驾校重考）"
+    }
+  }
+}

@@ -1,65 +1,85 @@
 {
-  "generated_at": "2026-12-23 19:04:57",
+  "generated_at": "2026-12-24 14:44:07",
   "items": [
     {
       "category": "characters",
-      "file": "npc_school_guard.glb",
+      "file": "npc_town_youth_female_base.glb",
       "status": "ok",
-      "tris_before": 1992834,
-      "tris_after": 26000,
-      "min_z": 0.1863,
-      "godot_box_size": [
-        0.883,
-        1.439,
-        0.628
-      ],
-      "double_sided_materials": 1,
-      "resized_textures": 3,
-      "out_size_mb": 2.29,
-      "rig_note": "Rigged to 20-bone armature (npc_school_guard.glb)",
-      "lod1": "",
-      "elapsed_sec": 74.87,
-      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\npcs\\npc_school_guard.glb"
-    },
-    {
-      "category": "characters",
-      "file": "npc_uyghur_uncle_2008.glb",
-      "status": "ok",
-      "tris_before": 1976626,
-      "tris_after": 26000,
-      "min_z": 0.1932,
-      "godot_box_size": [
-        0.794,
-        1.482,
-        0.61
-      ],
-      "double_sided_materials": 1,
-      "resized_textures": 3,
-      "out_size_mb": 2.72,
-      "rig_note": "Rigged to 20-bone armature (npc_uyghur_uncle_2008.glb)",
-      "lod1": "",
-      "elapsed_sec": 80.11,
-      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\npcs\\npc_uyghur_uncle_2008.glb"
-    },
-    {
-      "category": "characters",
-      "file": "npc_uyghur_uncle_2026.glb",
-      "status": "ok",
-      "tris_before": 1987386,
+      "tris_before": 1995608,
       "tris_after": 25999,
-      "min_z": 0.1906,
+      "min_z": 0.0001,
       "godot_box_size": [
-        0.806,
-        1.499,
-        0.615
+        0.951,
+        1.64,
+        0.425
       ],
       "double_sided_materials": 1,
       "resized_textures": 3,
-      "out_size_mb": 2.34,
-      "rig_note": "Rigged to 20-bone armature (npc_uyghur_uncle_2026.glb)",
+      "out_size_mb": 2.51,
+      "rig_note": "Rigged to 20-bone armature (npc_town_youth_female_base.glb)",
       "lod1": "",
-      "elapsed_sec": 148.87,
-      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\npcs\\npc_uyghur_uncle_2026.glb"
+      "elapsed_sec": 62.63,
+      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\npcs\\npc_town_youth_female_base.glb"
+    },
+    {
+      "category": "characters",
+      "file": "npc_town_youth_male_base.glb",
+      "status": "ok",
+      "tris_before": 1996962,
+      "tris_after": 25999,
+      "min_z": 0.0001,
+      "godot_box_size": [
+        1.011,
+        1.75,
+        0.475
+      ],
+      "double_sided_materials": 1,
+      "resized_textures": 3,
+      "out_size_mb": 2.43,
+      "rig_note": "Rigged to 20-bone armature (npc_town_youth_male_base.glb)",
+      "lod1": "",
+      "elapsed_sec": 60.95,
+      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\npcs\\npc_town_youth_male_base.glb"
+    },
+    {
+      "category": "characters",
+      "file": "npc_villager_aunt_base.glb",
+      "status": "ok",
+      "tris_before": 1997582,
+      "tris_after": 26000,
+      "min_z": -0.0,
+      "godot_box_size": [
+        0.912,
+        1.619,
+        0.479
+      ],
+      "double_sided_materials": 1,
+      "resized_textures": 3,
+      "out_size_mb": 2.32,
+      "rig_note": "Rigged to 20-bone armature (npc_villager_aunt_base.glb)",
+      "lod1": "",
+      "elapsed_sec": 60.26,
+      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\npcs\\npc_villager_aunt_base.glb"
+    },
+    {
+      "category": "characters",
+      "file": "npc_villager_uncle_base.glb",
+      "status": "ok",
+      "tris_before": 1998506,
+      "tris_after": 26000,
+      "min_z": 0.0002,
+      "godot_box_size": [
+        0.904,
+        1.72,
+        0.557
+      ],
+      "double_sided_materials": 1,
+      "resized_textures": 3,
+      "out_size_mb": 2.16,
+      "rig_note": "Rigged to 20-bone armature (npc_villager_uncle_base.glb)",
+      "lod1": "",
+      "elapsed_sec": 61.77,
+      "out": "D:\\devkit\\Godot\\way-back-home\\assets\\models\\npcs\\npc_villager_uncle_base.glb"
     }
   ]
 }

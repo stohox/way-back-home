@@ -9,6 +9,13 @@ extends Control
 func _ready() -> void:
 	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if ResourceLoader.exists("res://assets/fonts/SourceHanSerifSC-Heavy.ttf"):
+		var serif := load("res://assets/fonts/SourceHanSerifSC-Heavy.ttf") as Font
+		if serif != null:
+			if title_label != null:
+				title_label.add_theme_font_override("font", serif)
+			if subtitle_label != null:
+				subtitle_label.add_theme_font_override("font", serif)
 	_load_ending_text()
 	modulate.a = 0.0
 	var tw := create_tween()

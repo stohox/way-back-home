@@ -78,6 +78,12 @@ SCALE_HINTS = {
     "npc_fishing_elder": {"height": 1.66},
     "npc_driving_coach": {"height": 1.74},
     "npc_school_guard": {"height": 1.68},
+    "npc_villager_uncle_base": {"height": 1.72},
+    "npc_villager_aunt_base": {"height": 1.62},
+    "npc_town_youth_male_base": {"height": 1.75},
+    "npc_town_youth_female_base": {"height": 1.64},
+    "npc_kunkun_basketball": {"height": 1.78},
+    "enemy_zombie_brute": {"height": 2.05},
 }
 
 
@@ -305,21 +311,44 @@ def bind_npc_rig_if_available(mesh_obj, filename):
     ref_arm.scale = Vector((arm_scale, arm_scale, arm_scale))
     apply_all_transforms([ref_arm])
 
-    # 计算各骨骼世界坐标中点
+    # 清除参考骨架自带的 custom_shape 引用，避免导出冗余 Icosphere 节点
+    for pb in ref_arm.pose.bones:
+        pb.custom_shape = None
+    for o in list(bpy.data.objects):
+        if o.type == "MESH" and o != mesh_obj and "icosphere" in o.name.lower():
+            bpy.data.objects.remove(o, do_unlink=True)
+
+    # 计算各骨骼世界坐标中点（将 Hips 的权重中心下移至骨盆重心，避免围裙/衣摆被大腿撕裂）
     bone_pos = {}
     for b in ref_arm.data.bones:
         bone_pos[b.name] = 0.5 * ((ref_arm.matrix_world @ b.head_local) + (ref_arm.matrix_world @ b.tail_local))
+    if "Hips" in bone_pos:
+        bone_pos["Hips"] = Vector((0.0, 0.0, min_v.z + char_h * 0.51))
 
     def allowed_bones_for_vert(co):
         rel_z = co.z - min_v.z
         if co.z > neck_z:
             return ["Head", "Neck"]
-        # 斜切手臂隔离边界：随高度降低向外扩张，防止宽大围裙/口袋被误绑到小臂和手腕
-        t_arm = max(0.0, min(1.0, (char_h * 0.76 - rel_z) / (char_h * 0.38)))
-        arm_cut_x = char_h * (0.125 + 0.115 * t_arm)
+        # 贴合 A-Pose 腋下与腰臀轮廓的手臂隔离线：腰胯区稍宽(0.135H)保住围裙口袋，胸腋区收至(0.112H)避免夹住袖子
+        t_waist = max(0.0, min(1.0, (char_h * 0.65 - rel_z) / (char_h * 0.25)))
+        arm_cut_x = char_h * (0.112 + 0.025 * t_waist)
         if wrist_min_z <= co.z <= shoulder_z and abs(co.x) > arm_cut_x:
             side = ".L" if co.x < 0.0 else ".R"
-            return [f"Shoulder{side}", f"UpperArm{side}", f"LowerArm{side}", f"Hand{side}"]
+            cands = [f"Shoulder{side}", f"UpperArm{side}", f"LowerArm{side}", f"Hand{side}"]
+            # 腋下过渡带平滑衔接，避免刚性切边拉扯
+            if rel_z >= char_h * 0.66 and abs(co.x) < arm_cut_x + 0.022:
+                cands.extend(["Chest", "Spine"])
+            return cands
+        # 骨盆 / 围裙 / 衬衫下摆过渡带（0.40H ~ 0.54H）：混入 Hips 并在中缝附近双腿柔化过渡，防止走动时撕裂
+        if char_h * 0.40 <= rel_z <= char_h * 0.54:
+            side = ".L" if co.x < 0.0 else ".R"
+            cands = ["Hips", f"UpperLeg{side}"]
+            if rel_z >= char_h * 0.46:
+                cands.append("Spine")
+            if abs(co.x) < char_h * 0.065:
+                other = ".R" if side == ".L" else ".L"
+                cands.append(f"UpperLeg{other}")
+            return cands
         if co.z < hip_z:
             side = ".L" if co.x < 0.0 else ".R"
             cands = [f"UpperLeg{side}", f"LowerLeg{side}"]
@@ -327,9 +356,11 @@ def bind_npc_rig_if_available(mesh_obj, filename):
                 cands.append(f"Foot{side}")
             return cands
         cands = ["Hips", "Spine", "Chest", "Neck"]
-        if co.z >= shoulder_z * 0.90:
+        if co.z >= char_h * 0.76 and abs(co.x) > char_h * 0.085:
             side = ".L" if co.x < 0.0 else ".R"
-            cands.extend([f"Shoulder{side}", f"UpperArm{side}"])
+            cands.append(f"Shoulder{side}")
+            if abs(co.x) > char_h * 0.105:
+                cands.append(f"UpperArm{side}")
         return cands
 
     # 清理 Idle 动画中小臂与手腕的过度内扣旋转，保持 AI 生成手部自然舒展不弯曲
@@ -376,10 +407,10 @@ def bind_npc_rig_if_available(mesh_obj, filename):
             w = 1.0 / ((d * d + 0.00025) ** 2.4)
             scored.append((bn, w))
         scored.sort(key=lambda x: x[1], reverse=True)
-        top2 = scored[:2]
-        s_w = sum(x[1] for x in top2)
+        top_k = scored[:3]
+        s_w = sum(x[1] for x in top_k)
         if s_w > 0.0:
-            for bn, w in top2:
+            for bn, w in top_k:
                 mesh_obj.vertex_groups[bn].add([v.index], w / s_w, "REPLACE")
 
     # 按三角面中心高度分离头身（不删面、零破洞）
@@ -409,6 +440,15 @@ def bind_npc_rig_if_available(mesh_obj, filename):
                 p.name = "SM_Char_Body"
     else:
         mesh_obj.name = "SM_Char_Body"
+
+    # 默认激活 Idle 站姿，避免导出时停留在 Crouch 下蹲动作
+    if ref_arm.animation_data is not None:
+        for act in bpy.data.actions:
+            if act.name.lower() == "idle":
+                ref_arm.animation_data.action = act
+                break
+        bpy.context.scene.frame_set(1)
+        bpy.context.view_layer.update()
 
     return True, f"Rigged to 20-bone armature ({os.path.basename(filename)})"
 

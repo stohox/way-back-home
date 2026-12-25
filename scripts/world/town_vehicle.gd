@@ -45,6 +45,9 @@ var _pitch_tilt: float = 0.0
 var _ride_phase: float = 0.0
 var _mobile_boost: bool = false
 var _mobile_brake: bool = false
+var _prev_brake_pressed: bool = false
+var _prev_horn_key_pressed: bool = false
+var _engine_player: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -58,6 +61,7 @@ func _ready() -> void:
 	_ensure_seat_mount()
 	_ensure_interact_area()
 	_ensure_camera_rig()
+	_ensure_engine_audio()
 
 
 func _ensure_body_collider() -> void:
@@ -166,6 +170,82 @@ func _ensure_camera_rig() -> void:
 	_spring_arm.add_child(_camera)
 
 
+func _ensure_engine_audio() -> void:
+	if _engine_player != null:
+		return
+	var audio_id := _get_engine_audio_id()
+	if audio_id.is_empty() or AudioBus == null or not AudioBus.has_method("get_loop_stream"):
+		return
+	var stream := AudioBus.call("get_loop_stream", audio_id) as AudioStream
+	if stream == null:
+		return
+	_engine_player = AudioStreamPlayer.new()
+	_engine_player.name = "EngineAudio"
+	_engine_player.stream = stream
+	_engine_player.bus = AudioBus.BUS_AMBIENCE
+	_engine_player.volume_db = -36.0
+	add_child(_engine_player)
+
+
+func _get_engine_audio_id() -> String:
+	match vehicle_type:
+		"car":
+			return "veh_car_engine"
+		"moto":
+			return "veh_moto_engine"
+		"bike":
+			return "veh_bike_freewheel"
+		_:
+			return ""
+
+
+func _update_engine_audio(delta: float, ducked: bool = false) -> void:
+	if _engine_player == null or not is_instance_valid(_engine_player):
+		return
+	if not is_occupied:
+		if _engine_player.playing:
+			_engine_player.volume_db = move_toward(_engine_player.volume_db, -42.0, delta * 36.0)
+			if _engine_player.volume_db <= -41.5:
+				_engine_player.stop()
+		return
+	var duck_db := -10.0 if ducked else 0.0
+	var speed_ratio := clampf(absf(current_speed) / maxf(1.0, max_forward_speed), 0.0, 1.35)
+	if vehicle_type == "bike":
+		if speed_ratio < 0.06:
+			_engine_player.volume_db = move_toward(_engine_player.volume_db, -42.0, delta * 28.0)
+			if _engine_player.volume_db <= -41.0 and _engine_player.playing:
+				_engine_player.stop()
+		else:
+			if not _engine_player.playing:
+				_engine_player.play()
+			_engine_player.pitch_scale = lerpf(0.85, 1.65, clampf(speed_ratio, 0.0, 1.0))
+			_engine_player.volume_db = move_toward(_engine_player.volume_db, lerpf(-20.0, -9.5, clampf(speed_ratio, 0.0, 1.0)) + duck_db, delta * 24.0)
+	elif vehicle_type == "moto":
+		if not _engine_player.playing:
+			_engine_player.play()
+		_engine_player.pitch_scale = lerpf(0.78, 1.88, clampf(speed_ratio, 0.0, 1.25))
+		_engine_player.volume_db = move_toward(_engine_player.volume_db, lerpf(-16.0, -6.5, clampf(speed_ratio, 0.0, 1.0)) + duck_db, delta * 22.0)
+	else:
+		if not _engine_player.playing:
+			_engine_player.play()
+		_engine_player.pitch_scale = lerpf(0.72, 1.78, clampf(speed_ratio, 0.0, 1.25))
+		_engine_player.volume_db = move_toward(_engine_player.volume_db, lerpf(-17.0, -7.5, clampf(speed_ratio, 0.0, 1.0)) + duck_db, delta * 22.0)
+
+
+func honk() -> void:
+	if _horn_cooldown > 0.0 or AudioBus == null:
+		return
+	if vehicle_type == "bike":
+		_horn_cooldown = 0.55
+		AudioBus.play_sfx("bike_bell", -3.5, randf_range(0.96, 1.04))
+	elif vehicle_type == "moto":
+		_horn_cooldown = 0.42
+		AudioBus.play_sfx("car_horn", -5.5, 1.38)
+	else:
+		_horn_cooldown = 0.45
+		AudioBus.play_sfx("car_horn", -3.5, randf_range(0.97, 1.03))
+
+
 func get_interaction_prompt() -> String:
 	var verb := "骑上" if vehicle_type in ["moto", "bike"] else "驾驶"
 	return "按 E %s %s" % [verb, vehicle_name]
@@ -214,6 +294,9 @@ func mount_driver(player: CharacterBody3D) -> void:
 	_apply_camera_mode()
 	if _camera != null:
 		_camera.make_current()
+	if _engine_player != null and vehicle_type != "bike" and not _engine_player.playing:
+		_engine_player.volume_db = -28.0
+		_engine_player.play()
 
 	var mc := get_tree().get_first_node_in_group("mobile_controls")
 	if mc != null and mc.has_method("set_vehicle_mode"):
@@ -346,8 +429,23 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 
+	# 安全防穿地兜底：防止极薄地形三角网格缝隙导致停放车辆坠入河底碰撞板
+	if global_position.y < -0.35 and get_world_3d() != null:
+		var space := get_world_3d().direct_space_state
+		var rq := PhysicsRayQueryParameters3D.create(
+			Vector3(global_position.x, 8.0, global_position.z),
+			Vector3(global_position.x, -6.0, global_position.z),
+			1
+		)
+		rq.exclude = [get_rid()]
+		var hit := space.intersect_ray(rq)
+		if not hit.is_empty() and (hit["position"] as Vector3).y > global_position.y + 0.2:
+			global_position.y = (hit["position"] as Vector3).y + 0.06
+			velocity.y = 0.0
+
 	if not is_occupied:
 		current_speed = move_toward(current_speed, 0.0, brake_rate * delta)
+		_update_engine_audio(delta)
 		var idle_fwd := -global_transform.basis.z * current_speed
 		velocity.x = idle_fwd.x
 		velocity.z = idle_fwd.z
@@ -375,12 +473,18 @@ func _physics_process(delta: float) -> void:
 		steer = -inp.x
 		turbo = Input.is_action_pressed("sprint") or Input.is_key_pressed(KEY_SHIFT) or _mobile_boost
 
-		if Input.is_key_pressed(KEY_SPACE) or _mobile_brake:
+		var brake_pressed := Input.is_key_pressed(KEY_SPACE) or _mobile_brake
+		if brake_pressed:
 			current_speed = move_toward(current_speed, 0.0, brake_rate * 1.5 * delta)
-			if _horn_cooldown <= 0.0 and vehicle_type == "car":
-				_horn_cooldown = 0.45
-				if AudioBus != null:
-					AudioBus.play_sfx("ui_click", -2.0, 0.72)
+			# 仅在按下刹车瞬间鸣一声，避免长按刹车持续鬼畜滴滴响
+			if not _prev_brake_pressed:
+				honk()
+		_prev_brake_pressed = brake_pressed
+
+		var horn_key := Input.is_key_pressed(KEY_H)
+		if horn_key and not _prev_horn_key_pressed:
+			honk()
+		_prev_horn_key_pressed = horn_key
 
 	var top_spd := max_forward_speed * (1.35 if turbo else 1.0)
 	var prev_speed := current_speed
@@ -422,6 +526,7 @@ func _physics_process(delta: float) -> void:
 	if _visual_root != null:
 		_visual_root.rotation = Vector3(_pitch_tilt, 0.0, _lean_roll)
 		_visual_root.position.y = ride_bob
+	_update_engine_audio(delta, blocked)
 
 	if _cam_pivot != null:
 		if absf(current_speed) > 1.5:

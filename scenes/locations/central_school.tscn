@@ -176,7 +176,7 @@ shape = SubResource("SubResource_BoxShape3D_ground")
 [node name="EnvShared" parent="SharedProps" instance=ExtResource("10")]
 
 [node name="NpcSchoolGuard" type="Area3D" parent="SharedProps"]
-transform = Transform3D(0.940, 0.0, 0.342, 0.0, 1.0, 0.0, -0.342, 0.0, 0.940, -3.2, 0.0, 13.2)
+transform = Transform3D(0.940, 0.0, 0.342, 0.0, 1.0, 0.0, -0.342, 0.0, 0.940, -3.9, 0.0, 14.0)
 script = ExtResource("16")
 npc_id = "npc_school_guard"
 display_name = "门卫陈伯"

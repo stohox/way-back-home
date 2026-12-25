@@ -30,6 +30,7 @@ const SCENE_NAMES := {
 
 
 func _ready() -> void:
+	_apply_cinema_serif_fonts()
 	_update_continue_button_state()
 	if OS.has_feature("android") or force_mobile_layout:
 		_apply_mobile_entry_layout()
@@ -38,6 +39,20 @@ func _ready() -> void:
 	if AudioBus != null and AudioBus.has_method("ensure_menu_music"):
 		AudioBus.call("ensure_menu_music")
 	_start_dual_era_cycle()
+
+
+func _apply_cinema_serif_fonts() -> void:
+	if not ResourceLoader.exists("res://assets/fonts/SourceHanSerifSC-Heavy.ttf"):
+		return
+	var serif := load("res://assets/fonts/SourceHanSerifSC-Heavy.ttf") as Font
+	if serif == null:
+		return
+	if title_label != null:
+		title_label.add_theme_font_override("font", serif)
+	if subtitle_label != null:
+		subtitle_label.add_theme_font_override("font", serif)
+	if era_caption != null:
+		era_caption.add_theme_font_override("font", serif)
 
 
 func _make_mobile_style(bg_col: Color, border_col: Color, border_w: int = 2, radius: int = 16) -> StyleBoxFlat:

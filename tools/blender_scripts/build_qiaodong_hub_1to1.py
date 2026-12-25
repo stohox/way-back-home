@@ -27,6 +27,71 @@ from mathutils import Vector, Matrix
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
 ENV_OUT_DIR = os.path.join(PROJECT_ROOT, "assets", "models", "environment")
+HUBEI_TEX_DIR = os.path.join(PROJECT_ROOT, "assets", "textures", "hubei_pbr")
+CC0_TEX_DIR = r"C:\Users\stohox\.gemini\antigravity\brain\6eaf00a8-85c3-41e8-9f19-fa55c368d40c\scratch\cc0_textures"
+_PACKED_IMG_CACHE = {}
+
+
+def load_cc0_image(filename: str, is_data: bool = False, max_size: int = 512):
+    if filename in _PACKED_IMG_CACHE:
+        return _PACKED_IMG_CACHE[filename]
+    # 优先使用项目内资产 assets/textures/hubei_pbr/，再兜底 CC0 贴图目录
+    path = os.path.join(HUBEI_TEX_DIR, filename)
+    if not os.path.exists(path):
+        path = os.path.join(CC0_TEX_DIR, filename)
+    if not os.path.exists(path):
+        return None
+    img = bpy.data.images.load(path)
+    if img.size[0] > max_size or img.size[1] > max_size:
+        img.scale(max_size, max_size)
+    if is_data:
+        img.colorspace_settings.name = "Non-Color"
+    img.pack()
+    _PACKED_IMG_CACHE[filename] = img
+    return img
+
+
+def make_tex_mat(name: str, diff_file: str, tint=(1.0, 1.0, 1.0), rough_file: str = "", roughness=0.84, metallic=0.0, specular=0.35):
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    diff_img = load_cc0_image(diff_file, is_data=False, max_size=512)
+    if diff_img is None:
+        return make_mat(name, tint, roughness=roughness, metallic=metallic, specular=specular)
+
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    mat.use_backface_culling = False
+    nt = mat.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+
+    tex_d = nt.nodes.new("ShaderNodeTexImage")
+    tex_d.image = diff_img
+    if tint != (1.0, 1.0, 1.0):
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs["Factor"].default_value = 1.0
+        mix.inputs[7].default_value = (tint[0], tint[1], tint[2], 1.0)
+        nt.links.new(tex_d.outputs["Color"], mix.inputs[6])
+        nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    else:
+        nt.links.new(tex_d.outputs["Color"], bsdf.inputs["Base Color"])
+
+    if rough_file:
+        r_img = load_cc0_image(rough_file, is_data=True, max_size=512)
+        if r_img is not None:
+            tex_r = nt.nodes.new("ShaderNodeTexImage")
+            tex_r.image = r_img
+            nt.links.new(tex_r.outputs["Color"], bsdf.inputs["Roughness"])
+        else:
+            bsdf.inputs["Roughness"].default_value = roughness
+    else:
+        bsdf.inputs["Roughness"].default_value = roughness
+
+    bsdf.inputs["Metallic"].default_value = metallic
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = specular
+    return mat
 
 
 def gd_to_bl(x: float, y: float, z: float) -> Vector:
@@ -37,7 +102,7 @@ def clear_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def make_mat(name: str, color, roughness=0.84, metallic=0.0, specular=0.35, emission=None, emission_strength=0.0):
+def make_mat(name: str, color, roughness=0.84, metallic=0.0, specular=0.35, alpha=1.0, emission=None, emission_strength=0.0):
     if name in bpy.data.materials:
         return bpy.data.materials[name]
     mat = bpy.data.materials.new(name=name)
@@ -50,6 +115,10 @@ def make_mat(name: str, color, roughness=0.84, metallic=0.0, specular=0.35, emis
         bsdf.inputs["Metallic"].default_value = metallic
         if "Specular IOR Level" in bsdf.inputs:
             bsdf.inputs["Specular IOR Level"].default_value = specular
+        if alpha < 0.999:
+            bsdf.inputs["Alpha"].default_value = alpha
+            if hasattr(mat, "blend_method"):
+                mat.blend_method = "BLEND"
         if emission is not None and emission_strength > 0.0:
             bsdf.inputs["Emission Color"].default_value = (emission[0], emission[1], emission[2], 1.0)
             bsdf.inputs["Emission Strength"].default_value = emission_strength
@@ -142,7 +211,7 @@ class MeshCollector:
             ni = (i + 1) % n
             bm.faces.new((bot_v[i], bot_v[ni], top_v[ni], top_v[i]))
 
-    def commit_all(self, parent_empty=None, smooth_names=None):
+    def commit_all(self, parent_empty=None, smooth_names=None, uv_scale: float = 2.6):
         smooth_names = smooth_names or set()
         created = []
         for mat_name, (bm, mat_obj) in self.buckets.items():
@@ -150,6 +219,20 @@ class MeshCollector:
                 bm.free()
                 continue
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            # 按面法线自动生成世界尺度 Box-Projected UV，让所有 PBR 墙砖/瓦片/水泥贴图无缝平铺不拉伸
+            uv_layer = bm.loops.layers.uv.verify()
+            inv_s = 1.0 / max(0.25, uv_scale)
+            for f in bm.faces:
+                n = f.normal
+                ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+                for loop in f.loops:
+                    co = loop.vert.co
+                    if az >= ax and az >= ay:
+                        loop[uv_layer].uv = (co.x * inv_s, co.y * inv_s)
+                    elif ax >= ay and ax >= az:
+                        loop[uv_layer].uv = (co.y * inv_s, co.z * inv_s)
+                    else:
+                        loop[uv_layer].uv = (co.x * inv_s, co.z * inv_s)
             obj_name = f"{self.prefix}_{mat_name}"
             mesh = bpy.data.meshes.new(obj_name)
             bm.to_mesh(mesh)
@@ -244,41 +327,120 @@ def build_town_shophouse(
     col_bm.faces.new((vs_c[2], vs_c[6], vs_c[7], vs_c[3]))
     col_bm.faces.new((vs_c[3], vs_c[7], vs_c[4], vs_c[0]))
 
-    # 2) 主体墙壳（略微内收 0.25m 留出骑楼门柱与腰线层次）
+    # 2) 主体墙壳：一楼外墙退后 2.1m 腾出真实店铺内景空间，二楼以上完整挑出！
+    upper_h = total_h - gf_h
+    if upper_h > 0.1:
+        shell_col.add_local_box(
+            wall_mat_key, mats[wall_mat_key],
+            cx, 0.0, cz, yaw_deg,
+            0.0, gf_h + upper_h * 0.5, -0.10,
+            width, upper_h, depth - 0.20
+        )
+    # 一楼后半实墙 + 两侧山墙（围合出 2.1m 深的真实店铺内景）
+    recess_d = 2.15
     shell_col.add_local_box(
         wall_mat_key, mats[wall_mat_key],
         cx, 0.0, cz, yaw_deg,
-        0.0, total_h * 0.5, -0.10,
-        width, total_h, depth - 0.20
+        0.0, gf_h * 0.5, -recess_d * 0.5 - 0.10,
+        width, gf_h, depth - recess_d - 0.20
     )
+    for sx_sign in (-1.0, 1.0):
+        shell_col.add_local_box(
+            wall_mat_key, mats[wall_mat_key],
+            cx, 0.0, cz, yaw_deg,
+            sx_sign * (width * 0.5 - 0.18), gf_h * 0.5, hz - recess_d * 0.5 - 0.10,
+            0.36, gf_h, recess_d
+        )
 
-    # 3) 底层商铺门柱 + 深色橱窗玻璃门面
+    # 3) 底层商铺门柱 + 真实 3D 店内景（柜台/货架/暖光背墙） + 透明玻璃橱窗/卷帘门
     bay_count = max(2, int(round(width / 3.6)))
     bay_w = width / bay_count
     # 底层基座踢脚
     shell_col.add_local_box(
         "ConcreteTrim", mats["ConcreteTrim"],
         cx, 0.0, cz, yaw_deg,
-        0.0, 0.22, hz - 0.02,
-        width + 0.08, 0.44, 0.22
+        0.0, 0.18, hz - 0.02,
+        width + 0.08, 0.36, 0.22
     )
     for bi in range(bay_count + 1):
         px = -width * 0.5 + bi * bay_w
         shell_col.add_local_box(
             "ConcreteTrim", mats["ConcreteTrim"],
             cx, 0.0, cz, yaw_deg,
-            px, gf_h * 0.5, hz - 0.05,
-            0.46, gf_h, 0.46
+            px, gf_h * 0.5, hz - 0.04,
+            0.46, gf_h, 0.48
         )
-    # 底层门面玻璃/卷帘门底色
+    # 每一跨分别做真实店铺内景 + 玻璃橱窗 / 卷帘门
+    for bi in range(bay_count):
+        bx = -width * 0.5 + (bi + 0.5) * bay_w
+        bw = bay_w - 0.52
+        if bi % 3 == 2:
+            # 金属波纹卷帘门
+            shell_col.add_local_box(
+                "RollingShutter", mats["RollingShutter"],
+                cx, 0.0, cz, yaw_deg,
+                bx, gf_h * 0.45, hz - 0.12,
+                bw, gf_h * 0.76, 0.12
+            )
+        else:
+            # 室内暖白背墙 + 顶部暖黄吸顶灯条 + 收银柜台 + 货架商品
+            shell_col.add_local_box(
+                "ShopInteriorWall", mats["ShopInteriorWall"],
+                cx, 0.0, cz, yaw_deg,
+                bx, gf_h * 0.46, hz - recess_d + 0.12,
+                bw + 0.12, gf_h * 0.84, 0.10
+            )
+            shell_col.add_local_box(
+                "ShopInteriorLight", mats["ShopInteriorLight"],
+                cx, 0.0, cz, yaw_deg,
+                bx, gf_h - 0.55, hz - 1.05,
+                bw * 0.72, 0.08, 0.26
+            )
+            shell_col.add_local_box(
+                "ShopCounter", mats["ShopCounter"],
+                cx, 0.0, cz, yaw_deg,
+                bx, 0.52, hz - 1.05,
+                bw * 0.72, 0.88, 0.54
+            )
+            shell_col.add_local_box(
+                "ShopShelf", mats["ShopShelf"],
+                cx, 0.0, cz, yaw_deg,
+                bx, 1.35, hz - recess_d + 0.36,
+                bw * 0.82, 2.10, 0.34
+            )
+            # 货架上错落彩色商品箱
+            for gi, g_key in enumerate(("ShopGoodsRed", "ShopGoodsGold", "ShopGoodsRed")):
+                gx = bx + (gi - 1) * (bw * 0.24)
+                gy = 1.18 + (gi % 2) * 0.56
+                shell_col.add_local_box(
+                    g_key, mats[g_key],
+                    cx, 0.0, cz, yaw_deg,
+                    gx, gy, hz - recess_d + 0.52,
+                    0.42, 0.34, 0.28
+                )
+            # 半透明橱窗玻璃 + 铝合金门框竖梃
+            shell_col.add_local_box(
+                "ShopGlass", mats["ShopGlass"],
+                cx, 0.0, cz, yaw_deg,
+                bx, gf_h * 0.42, hz - 0.10,
+                bw, gf_h * 0.72, 0.05
+            )
+            shell_col.add_local_box(
+                "WindowFrame", mats["WindowFrame"],
+                cx, 0.0, cz, yaw_deg,
+                bx, gf_h * 0.42, hz - 0.05,
+                0.08, gf_h * 0.72, 0.06
+            )
+
+    # 建筑两侧竖向 PVC 排水管（真实小镇楼房必备立面轮廓）
     shell_col.add_local_box(
-        "ShopGlass", mats["ShopGlass"],
+        "DrainPipe", mats["DrainPipe"],
         cx, 0.0, cz, yaw_deg,
-        0.0, gf_h * 0.44, hz - 0.14,
-        width - 0.60, gf_h * 0.74, 0.14
+        -width * 0.5 + 0.24, total_h * 0.5, hz + 0.04,
+        0.11, total_h, 0.11
     )
 
-    # 4) 各层水平装饰腰线 & 二层以上窗户阵列 + 阳台
+    # 4) 各层水平装饰腰线 & 二层以上窗户阵列 + 防盗网 + 空调外机 + 阳台
     for fl in range(1, floors):
         y_fl = gf_h + (fl - 1) * fl_h
         # 楼层挑出腰线
@@ -289,7 +451,7 @@ def build_town_shophouse(
             width + 0.16, 0.24, 0.26
         )
         # 窗户（正面 + 背面简窗）
-        win_cols = max(2, int(round(width / 2.6)))
+        win_cols = max(2, int(round(width / 2.7)))
         win_step = (width - 1.2) / win_cols
         for wi in range(win_cols):
             wx = -(width - 1.2) * 0.5 + (wi + 0.5) * win_step
@@ -308,6 +470,29 @@ def build_town_shophouse(
                 wx, wy, hz + 0.07,
                 1.28, 1.36, 0.08
             )
+            # 窗格中梃 + 不锈钢防盗网横条（增加层次细节）
+            shell_col.add_local_box(
+                "WindowFrame", mats["WindowFrame"],
+                cx, 0.0, cz, yaw_deg,
+                wx, wy, hz + 0.11,
+                0.06, 1.36, 0.04
+            )
+            if fl == 1:
+                # 鄂东乡镇特色不锈钢防盗窗格（双横杆 + 三竖杆，近景极具生活气息）
+                for gy in (wy - 0.36, wy + 0.12):
+                    shell_col.add_local_box(
+                        "BalconyRail", mats["BalconyRail"],
+                        cx, 0.0, cz, yaw_deg,
+                        wx, gy, hz + 0.14,
+                        1.32, 0.032, 0.08
+                    )
+                for gx_off in (-0.42, 0.0, 0.42):
+                    shell_col.add_local_box(
+                        "BalconyRail", mats["BalconyRail"],
+                        cx, 0.0, cz, yaw_deg,
+                        wx + gx_off, wy - 0.12, hz + 0.14,
+                        0.028, 1.18, 0.06
+                    )
             # 突出窗台
             shell_col.add_local_box(
                 "ConcreteTrim", mats["ConcreteTrim"],
@@ -315,6 +500,36 @@ def build_town_shophouse(
                 wx, wy - 0.82, hz + 0.12,
                 1.60, 0.12, 0.24
             )
+            # 窗旁外挂空调外机（白箱 + 深色风口 + 托架 + 铜管束）
+            if wi == win_cols - 1:
+                ac_x = wx + 0.92
+                ac_y = wy - 0.32
+                shell_col.add_local_box(
+                    "ACUnit", mats["ACUnit"],
+                    cx, 0.0, cz, yaw_deg,
+                    ac_x, ac_y, hz + 0.24,
+                    0.76, 0.52, 0.32
+                )
+                shell_col.add_local_box(
+                    "BillboardFrame", mats["BillboardFrame"],
+                    cx, 0.0, cz, yaw_deg,
+                    ac_x - 0.12, ac_y, hz + 0.41,
+                    0.38, 0.38, 0.03
+                )
+                # 空调托架与白色保温铜管
+                for br_off in (-0.28, 0.28):
+                    shell_col.add_local_box(
+                        "BalconyRail", mats["BalconyRail"],
+                        cx, 0.0, cz, yaw_deg,
+                        ac_x + br_off, ac_y - 0.29, hz + 0.22,
+                        0.04, 0.04, 0.36
+                    )
+                shell_col.add_local_box(
+                    "DrainPipe", mats["DrainPipe"],
+                    cx, 0.0, cz, yaw_deg,
+                    ac_x + 0.44, ac_y - 0.10, hz + 0.16,
+                    0.06, 0.48, 0.06
+                )
             # 背面窗口（防绕后看穿成白墙）
             shell_col.add_local_box(
                 "WindowGlass", mats["WindowGlass"],
@@ -322,20 +537,20 @@ def build_town_shophouse(
                 wx, wy, -hz - 0.02,
                 1.22, 1.28, 0.10
             )
-        # 外挑小阳台（给中间楼层增加立体剪影）
-        if has_balcony and fl == 1 and width >= 9.0:
-            bal_w = min(width * 0.45, 5.2)
+        # 背面外挑小阳台（正面留给 2F/3F 广告牌，绝不遮挡任何招牌！）
+        if fl == 1 and width >= 9.0:
+            bal_w = min(width * 0.42, 4.6)
             shell_col.add_local_box(
                 "ConcreteTrim", mats["ConcreteTrim"],
                 cx, 0.0, cz, yaw_deg,
-                0.0, y_fl + 0.10, hz + 0.55,
-                bal_w, 0.20, 1.10
+                0.0, y_fl + 0.10, -hz - 0.52,
+                bal_w, 0.20, 1.04
             )
             shell_col.add_local_box(
                 "BalconyRail", mats["BalconyRail"],
                 cx, 0.0, cz, yaw_deg,
-                0.0, y_fl + 0.65, hz + 1.04,
-                bal_w, 0.92, 0.10
+                0.0, y_fl + 0.65, -hz - 0.98,
+                bal_w, 0.92, 0.08
             )
 
     # 5) 屋顶檐口 + 彩色坡屋顶（还原概念图蓝/红/灰屋顶天际线！）
@@ -366,10 +581,22 @@ def build_town_shophouse(
             0.0, total_h + 0.85, 0.0,
             width * 0.86, depth * 0.82, ridge_h=1.55, ridge_inset=1.6
         )
+        # 楼顶太阳能热水器（斜置集热管板 + 白色圆柱水箱感）
+        shell_col.add_local_box(
+            "SolarPanel", mats["SolarPanel"],
+            cx, 0.0, cz, yaw_deg,
+            width * 0.25, total_h + 1.35, -depth * 0.22,
+            1.7, 0.9, 0.14
+        )
+        shell_col.add_local_box(
+            "ACUnit", mats["ACUnit"],
+            cx, 0.0, cz, yaw_deg,
+            width * 0.25, total_h + 1.85, -depth * 0.25,
+            1.8, 0.42, 0.42
+        )
 
     # 6) 桥头标志性绿色弧角塔楼附加装饰（概念图正中央 C 位主楼！）
     if is_landmark_corner:
-        # 顶部淡蓝银色多面攒尖帽顶 + 绿色立面竖招牌框
         shell_col.add_local_box(
             "WallWhite", mats["WallWhite"],
             cx, 0.0, cz, yaw_deg,
@@ -383,55 +610,52 @@ def build_town_shophouse(
             width * 0.78, depth * 0.78, ridge_h=2.4, ridge_inset=0.8
         )
 
-    # 7) 二楼 & 三楼临街大幅商业广告牌（白天清晰彩印，晚上 19:00 后统一亮灯！）
-    # 二楼广告牌：每栋连排临街楼二楼居中悬挂宽幅广告牌 + 金属边框
-    bb2_w = width * 0.78
-    bb2_h = 1.65
-    bb2_y = gf_h + fl_h * 0.56
+    # 7) 二楼 & 三楼紧凑框式商业广告牌（置于楼层窗间墙带，不遮挡窗户和阳台！）
+    bb2_w = width * 0.68
+    bb2_h = 0.86
+    bb2_y = gf_h + 0.56
     shell_col.add_local_box(
         "BillboardFrame", mats["BillboardFrame"],
         cx, 0.0, cz, yaw_deg,
-        0.0, bb2_y, hz + 0.14,
-        bb2_w + 0.22, bb2_h + 0.22, 0.14
+        0.0, bb2_y, hz + 0.16,
+        bb2_w + 0.18, bb2_h + 0.18, 0.12
     )
     era08_col.add_local_box(
         sign08_color_key, mats[sign08_color_key],
         cx, 0.0, cz, yaw_deg,
-        0.0, bb2_y, hz + 0.22,
-        bb2_w, bb2_h, 0.10
+        0.0, bb2_y, hz + 0.23,
+        bb2_w, bb2_h, 0.08
     )
     era26_col.add_local_box(
         sign26_color_key, mats[sign26_color_key],
         cx, 0.0, cz, yaw_deg,
-        0.0, bb2_y, hz + 0.22,
-        bb2_w, bb2_h, 0.10
+        0.0, bb2_y, hz + 0.23,
+        bb2_w, bb2_h, 0.08
     )
 
-    # 三楼广告牌：所有 ≥3 层临街楼在三楼挂大幅市场/商贸广告牌（支持夜间 19:00 同步亮灯）
     if floors >= 3:
-        bb3_w = width * (0.86 if (big_billboard or is_landmark_corner) else 0.70)
-        bb3_h = 2.05 if (big_billboard or is_landmark_corner) else 1.55
-        bb3_y = gf_h + fl_h * 1.56
-        # 选用对比色灯箱让二楼与三楼广告牌色彩层次分明
+        bb3_w = width * (0.76 if (big_billboard or is_landmark_corner) else 0.60)
+        bb3_h = 1.05 if (big_billboard or is_landmark_corner) else 0.84
+        bb3_y = gf_h + fl_h + 0.58
         alt08 = {"Sign08Red": "Sign08Blue", "Sign08Blue": "Sign08Yellow", "Sign08Green": "Sign08Red", "Sign08Yellow": "Sign08Green"}.get(sign08_color_key, "Sign08Blue")
         alt26 = {"Sign26RedLit": "Sign26BlueLit", "Sign26BlueLit": "Sign26GoldLit", "Sign26GreenLit": "Sign26RedLit", "Sign26GoldLit": "Sign26BlueLit"}.get(sign26_color_key, "Sign26BlueLit")
         shell_col.add_local_box(
             "BillboardFrame", mats["BillboardFrame"],
             cx, 0.0, cz, yaw_deg,
-            0.0, bb3_y, hz + 0.14,
-            bb3_w + 0.24, bb3_h + 0.24, 0.14
+            0.0, bb3_y, hz + 0.16,
+            bb3_w + 0.20, bb3_h + 0.20, 0.12
         )
         era08_col.add_local_box(
             alt08, mats[alt08],
             cx, 0.0, cz, yaw_deg,
-            0.0, bb3_y, hz + 0.22,
-            bb3_w, bb3_h, 0.10
+            0.0, bb3_y, hz + 0.23,
+            bb3_w, bb3_h, 0.08
         )
         era26_col.add_local_box(
             alt26, mats[alt26],
             cx, 0.0, cz, yaw_deg,
-            0.0, bb3_y, hz + 0.22,
-            bb3_w, bb3_h, 0.10
+            0.0, bb3_y, hz + 0.23,
+            bb3_w, bb3_h, 0.08
         )
 
     # 8) 双年代一楼底商门头招牌与雨棚（同一栋楼壳，切 2008 / 2026 无缝换店招！）
@@ -467,28 +691,39 @@ def build_town_shophouse(
 def build_qiaodong_hub_scene():
     clear_scene()
 
-    # ======================== 统一概念图暖阳调色板 ========================
+    # ======================== 鄂东乡土 AI PBR + CC0 材质库 ========================
     mats = {
-        # 建筑外墙（鄂东乡镇瓷砖/粉刷墙真实色系）
-        "WallWhite": make_mat("WallWhite", (0.89, 0.88, 0.84), roughness=0.84),
-        "WallCream": make_mat("WallCream", (0.88, 0.82, 0.70), roughness=0.85),
-        "WallOchre": make_mat("WallOchre", (0.82, 0.71, 0.56), roughness=0.86),
-        "WallGrey": make_mat("WallGrey", (0.78, 0.79, 0.80), roughness=0.84),
-        "WallBrick": make_mat("WallBrick", (0.76, 0.58, 0.48), roughness=0.88),
-        "ConcreteTrim": make_mat("ConcreteTrim", (0.76, 0.75, 0.72), roughness=0.86),
+        # 建筑外墙（AI 鄂东马赛克白瓷砖 + 斑驳老砖灰泥 + CC0 灰泥/混凝土贴图，彻底告别纯色塑料积木！）
+        "WallWhite": make_tex_mat("WallWhite", "tex_villa_mosaic_tile.png", (0.94, 0.93, 0.90), "tex_villa_mosaic_tile_roughness.png", roughness=0.58),
+        "WallCream": make_tex_mat("WallCream", "painted_plaster_wall_diffuse.jpg", (0.91, 0.84, 0.72), "painted_plaster_wall_rough.jpg", roughness=0.86),
+        "WallOchre": make_tex_mat("WallOchre", "painted_plaster_wall_diffuse.jpg", (0.84, 0.72, 0.56), "painted_plaster_wall_rough.jpg", roughness=0.88),
+        "WallGrey": make_tex_mat("WallGrey", "concrete_pavement_diffuse.jpg", (0.80, 0.81, 0.82), "concrete_pavement_rough.jpg", roughness=0.86),
+        "WallBrick": make_tex_mat("WallBrick", "tex_old_brick_plaster.png", (0.94, 0.90, 0.86), "tex_old_brick_plaster_roughness.png", roughness=0.90),
+        "SidewalkConcrete": make_tex_mat("SidewalkConcrete", "tex_rural_cement_road.png", (0.86, 0.84, 0.80), "tex_rural_cement_road_roughness.png", roughness=0.88),
+        "ConcreteTrim": make_tex_mat("ConcreteTrim", "concrete_pavement_diffuse.jpg", (0.78, 0.77, 0.74), "concrete_pavement_rough.jpg", roughness=0.88),
+        "RollingShutter": make_tex_mat("RollingShutter", "corrugated_iron_diffuse.jpg", (0.76, 0.79, 0.82), "corrugated_iron_rough.jpg", roughness=0.52, metallic=0.45),
         "WindowFrame": make_mat("WindowFrame", (0.93, 0.94, 0.95), roughness=0.55),
-        "WindowGlass": make_mat("WindowGlass", (0.20, 0.34, 0.44), roughness=0.16, metallic=0.15, specular=0.75),
-        "ShopGlass": make_mat("ShopGlass", (0.16, 0.22, 0.28), roughness=0.22, specular=0.65),
-        "BalconyRail": make_mat("BalconyRail", (0.34, 0.38, 0.42), roughness=0.50, metallic=0.45),
+        "WindowGlass": make_mat("WindowGlass", (0.18, 0.32, 0.42), roughness=0.14, metallic=0.18, specular=0.78),
+        "ShopGlass": make_mat("ShopGlass", (0.62, 0.78, 0.88), roughness=0.08, metallic=0.10, specular=0.85, alpha=0.26),
+        "ShopInteriorWall": make_mat("ShopInteriorWall", (0.92, 0.88, 0.80), roughness=0.88),
+        "ShopInteriorLight": make_mat("ShopInteriorLight", (1.0, 0.95, 0.82), roughness=0.25, emission=(1.0, 0.92, 0.72), emission_strength=1.2),
+        "ShopCounter": make_mat("ShopCounter", (0.52, 0.36, 0.22), roughness=0.72),
+        "ShopShelf": make_mat("ShopShelf", (0.72, 0.68, 0.62), roughness=0.65, metallic=0.25),
+        "ShopGoodsRed": make_mat("ShopGoodsRed", (0.78, 0.22, 0.18), roughness=0.72),
+        "ShopGoodsGold": make_mat("ShopGoodsGold", (0.86, 0.64, 0.20), roughness=0.68),
+        "BalconyRail": make_mat("BalconyRail", (0.34, 0.38, 0.42), roughness=0.48, metallic=0.48),
+        "DrainPipe": make_mat("DrainPipe", (0.74, 0.75, 0.76), roughness=0.55),
+        "ACUnit": make_mat("ACUnit", (0.90, 0.90, 0.88), roughness=0.62),
+        "SolarPanel": make_mat("SolarPanel", (0.12, 0.20, 0.36), roughness=0.24, metallic=0.35, specular=0.75),
         "BillboardFrame": make_mat("BillboardFrame", (0.24, 0.26, 0.30), roughness=0.55, metallic=0.40),
         "LampPole": make_mat("LampPole", (0.30, 0.33, 0.36), roughness=0.48, metallic=0.55),
         "LampBulb": make_mat("LampBulb", (1.0, 0.92, 0.72), roughness=0.25, emission=(1.0, 0.86, 0.54), emission_strength=0.05),
 
-        # 屋顶（概念图标志性的青灰瓦 / 砖红瓦 / 蓝彩钢！饱和度适配 AgX/Godot ACES）
-        "RoofSlate": make_mat("RoofSlate", (0.20, 0.23, 0.27), roughness=0.82),
-        "RoofRed": make_mat("RoofRed", (0.62, 0.22, 0.16), roughness=0.78),
-        "RoofBlue": make_mat("RoofBlue", (0.16, 0.40, 0.68), roughness=0.58, metallic=0.20),
-        "RoofSteelBlue": make_mat("RoofSteelBlue", (0.38, 0.56, 0.68), roughness=0.52, metallic=0.25),
+        # 屋顶（CC0 真实青灰瓦 / 砖红陶瓦 / 蓝色波纹彩钢贴图）
+        "RoofSlate": make_tex_mat("RoofSlate", "grey_roof_tiles_diffuse.jpg", (0.78, 0.80, 0.84), "grey_roof_tiles_rough.jpg", roughness=0.84),
+        "RoofRed": make_tex_mat("RoofRed", "clay_roof_tiles_02_diffuse.jpg", (0.92, 0.78, 0.72), "clay_roof_tiles_02_rough.jpg", roughness=0.80),
+        "RoofBlue": make_tex_mat("RoofBlue", "corrugated_iron_diffuse.jpg", (0.24, 0.50, 0.82), "corrugated_iron_rough.jpg", roughness=0.56, metallic=0.25),
+        "RoofSteelBlue": make_tex_mat("RoofSteelBlue", "corrugated_iron_diffuse.jpg", (0.48, 0.66, 0.78), "corrugated_iron_rough.jpg", roughness=0.52, metallic=0.28),
 
         # 2008 年底商招牌（柔和怀旧色）
         "Sign08Red": make_mat("Sign08Red", (0.72, 0.18, 0.15), roughness=0.78),
@@ -578,8 +813,8 @@ def build_qiaodong_hub_scene():
             shell_col.add_local_box(
                 "CrosswalkWhite", mats["CrosswalkWhite"],
                 cw_x, 0.0, cw_z, cw_yaw,
-                off, 0.026, 0.0,
-                0.52, 0.016, 2.8
+                off, 0.036, 0.0,
+                0.52, 0.014, 2.8
             )
 
     # ==========================================================================
@@ -591,10 +826,10 @@ def build_qiaodong_hub_scene():
 
     # 石砌路缘台基（高 0.28m）
     shell_col.add_polygon_prism("ParkCurb", mats["ParkCurb"], tri_outer, -0.05, 0.28)
-    # 公园碰撞体（让车辆顺着三角绿岛外缘绕行，不可压穿花坛）
+    # 公园台基碰撞体（顶面贴合 y=0.36 草坪高度，玩家可登岛漫步且长椅精准落座零悬空！）
     n_t = len(tri_outer)
     tb = [col_bm.verts.new(gd_to_bl(px, 0.0, pz)) for (px, pz) in tri_outer]
-    tt = [col_bm.verts.new(gd_to_bl(px, 0.9, pz)) for (px, pz) in tri_outer]
+    tt = [col_bm.verts.new(gd_to_bl(px, 0.36, pz)) for (px, pz) in tri_outer]
     col_bm.faces.new(tuple(tt))
     for i in range(n_t):
         ni = (i + 1) % n_t
@@ -621,69 +856,42 @@ def build_qiaodong_hub_scene():
         cap_ends=True, cap_tris=False, segments=16, radius1=2.4, radius2=2.3, depth=0.16, matrix=m_ring
     )
 
-    # 三角公园内 1 棵中心大香樟 + 3 棵景观中树 + 12 簇修剪圆灌木
-    def add_park_tree(gx, gy, gz, sc=1.0):
-        bm_tr = shell_col.get_bm("ParkTrunk", mats["ParkTrunk"])
-        bm_fo = shell_col.get_bm("ParkGrass", mats["ParkGrass"])
-        th = 2.6 * sc
-        bmesh.ops.create_cone(
-            bm_tr, cap_ends=True, cap_tris=False, segments=7,
-            radius1=0.26 * sc, radius2=0.14 * sc, depth=th,
-            matrix=Matrix.Translation(gd_to_bl(gx, gy + th * 0.5, gz))
-        )
-        for ox, oy, oz, rad in (
-            (0.0, th + 1.45 * sc, 0.0, 2.25 * sc),
-            (0.95 * sc, th + 0.95 * sc, 0.55 * sc, 1.55 * sc),
-            (-0.85 * sc, th + 1.05 * sc, -0.55 * sc, 1.50 * sc),
-        ):
-            bmesh.ops.create_icosphere(
-                bm_fo, subdivisions=2, radius=rad,
-                matrix=Matrix.Translation(gd_to_bl(gx + ox, gy + oy, gz + oz))
-            )
+    # 三角公园真树坐标清单（导出至 qiaodong_signs_and_lamps.json 供 Godot MultiMesh 实例化真实香樟，告别绿圆球！）
+    park_tree_records = [
+        {"x": round(tri_center[0], 2), "y": 0.44, "z": round(tri_center[1], 2), "scale": 1.05, "yaw": 25.0, "kind": "camphor"},
+        {"x": 28.5, "y": 0.36, "z": 34.5, "scale": 0.68, "yaw": 140.0, "kind": "camphor"},
+        {"x": 37.8, "y": 0.36, "z": 33.8, "scale": 0.72, "yaw": 265.0, "kind": "camphor"},
+        {"x": 33.8, "y": 0.36, "z": 41.2, "scale": 0.66, "yaw": 82.0, "kind": "camphor"},
+    ]
 
-    add_park_tree(tri_center[0], 0.48, tri_center[1], sc=1.22)
-    add_park_tree(28.5, 0.36, 34.5, sc=0.72)
-    add_park_tree(37.8, 0.36, 33.8, sc=0.76)
-    add_park_tree(33.8, 0.36, 41.2, sc=0.70)
-
+    # 公园内低矮绿化灌木保持简洁平缓（压低缩放配合真香樟层次）
     bm_hedge = shell_col.get_bm("ParkHedge", mats["ParkHedge"])
     shrub_pts = [
-        (25.2, 33.6), (27.4, 36.8), (30.2, 33.0), (32.5, 32.8),
-        (35.8, 32.5), (39.6, 34.8), (38.2, 38.0), (36.4, 41.2),
-        (31.4, 41.8), (29.8, 39.2), (35.5, 36.2), (31.5, 35.8),
+        (25.6, 33.8), (27.6, 36.8), (30.4, 33.1), (32.8, 32.9),
+        (35.8, 32.6), (39.2, 34.8), (38.0, 38.0), (36.2, 41.0),
+        (31.5, 41.6), (30.0, 39.0),
     ]
     for sx_p, sz_p in shrub_pts:
-        m_sh = Matrix.Translation(gd_to_bl(sx_p, 0.72, sz_p)) @ Matrix.Scale(0.68, 4, (0, 0, 1))
-        bmesh.ops.create_icosphere(bm_hedge, subdivisions=2, radius=0.92, matrix=m_sh)
+        m_sh = Matrix.Translation(gd_to_bl(sx_p, 0.54, sz_p)) @ Matrix.Scale(0.45, 4, (0, 0, 1))
+        bmesh.ops.create_icosphere(bm_hedge, subdivisions=2, radius=0.62, matrix=m_sh)
 
-    # 概念图招牌细节：沿三角绿岛外圈整齐停放一排电动摩托/摩托车（低面氛围集群！）
-    scooter_spots = []
-    # 沿北边和东南边外沿排布 14 辆小电驴
+    # 沿三角绿岛外圈停放电动车坐标清单（供 Godot 实例化精雕 veh_parked_scooter.glb，告别像素方块电驴！）
+    scooter_records = []
     for i in range(6):
         t = 0.16 + (i / 5.0) * 0.68
         sx_m = 22.5 + (43.0 - 22.5) * t
-        sz_m = 32.5 + (31.0 - 32.5) * t - 1.15
-        scooter_spots.append((sx_m, sz_m, 175.0, i % 2 == 0))
+        sz_m = 32.5 + (31.0 - 32.5) * t - 1.25
+        scooter_records.append({"x": round(sx_m, 2), "y": 0.03, "z": round(sz_m, 2), "yaw": 175.0})
     for i in range(5):
         t = 0.18 + (i / 4.0) * 0.64
-        sx_m = 43.0 + (34.5 - 43.0) * t + 1.05
-        sz_m = 31.0 + (47.0 - 31.0) * t + 0.65
-        scooter_spots.append((sx_m, sz_m, -58.0, i % 2 == 1))
+        sx_m = 43.0 + (34.5 - 43.0) * t + 1.15
+        sz_m = 31.0 + (47.0 - 31.0) * t + 0.72
+        scooter_records.append({"x": round(sx_m, 2), "y": 0.03, "z": round(sz_m, 2), "yaw": -58.0})
     for i in range(4):
         t = 0.22 + (i / 3.0) * 0.56
-        sx_m = 22.5 + (34.5 - 22.5) * t - 1.05
-        sz_m = 32.5 + (47.0 - 32.5) * t + 0.72
-        scooter_spots.append((sx_m, sz_m, 50.0, i % 2 == 0))
-
-    for mx, mz, myaw, is_red in scooter_spots:
-        bkey = "ScooterRed" if is_red else "ScooterBody"
-        # 车身踏板 + 坐垫 + 前挡风立板 + 车把 + 前后轮（近看也有小电驴剪影）
-        shell_col.add_local_box(bkey, mats[bkey], mx, 0.0, mz, myaw, 0.0, 0.42, -0.08, 0.44, 0.24, 1.18)
-        shell_col.add_local_box("ScooterDark", mats["ScooterDark"], mx, 0.0, mz, myaw, 0.0, 0.62, -0.26, 0.36, 0.16, 0.68)
-        shell_col.add_local_box(bkey, mats[bkey], mx, 0.0, mz, myaw, 0.0, 0.68, 0.40, 0.42, 0.56, 0.22)
-        shell_col.add_local_box("ScooterDark", mats["ScooterDark"], mx, 0.0, mz, myaw, 0.0, 0.98, 0.36, 0.64, 0.08, 0.10)
-        shell_col.add_local_box("ScooterDark", mats["ScooterDark"], mx, 0.0, mz, myaw, 0.0, 0.22, 0.46, 0.14, 0.42, 0.42)
-        shell_col.add_local_box("ScooterDark", mats["ScooterDark"], mx, 0.0, mz, myaw, 0.0, 0.22, -0.46, 0.14, 0.42, 0.42)
+        sx_m = 22.5 + (34.5 - 22.5) * t - 1.15
+        sz_m = 32.5 + (47.0 - 32.5) * t + 0.78
+        scooter_records.append({"x": round(sx_m, 2), "y": 0.03, "z": round(sz_m, 2), "yaw": 50.0})
 
     # ==========================================================================
     # 3. 沿街紧密连排建筑群（严格面向各自街道、楼体零缝隙紧挨、一楼商户 + 二三楼广告牌！）
@@ -706,14 +914,14 @@ def build_qiaodong_hub_scene():
         if label_2f is not None:
             s08, s26 = label_2f
             sign_records.append({
-                "pos": [round(b_dict["cx"] + nx * (hz + 0.34), 2), 5.58, round(b_dict["cz"] + nz * (hz + 0.34), 2)],
+                "pos": [round(b_dict["cx"] + nx * (hz + 0.32), 2), 4.41, round(b_dict["cz"] + nz * (hz + 0.32), 2)],
                 "yaw": round(b_dict["yaw_deg"], 1),
                 "s08": s08, "s26": s26, "tier": 2,
             })
         if label_3f is not None and b_dict.get("floors", 3) >= 3:
             s08, s26 = label_3f
             sign_records.append({
-                "pos": [round(b_dict["cx"] + nx * (hz + 0.34), 2), 8.68, round(b_dict["cz"] + nz * (hz + 0.34), 2)],
+                "pos": [round(b_dict["cx"] + nx * (hz + 0.32), 2), 7.53, round(b_dict["cz"] + nz * (hz + 0.32), 2)],
                 "yaw": round(b_dict["yaw_deg"], 1),
                 "s08": s08, "s26": s26, "tier": 3,
             })
@@ -764,6 +972,20 @@ def build_qiaodong_hub_scene():
             )
             cursor += w  # 零缝隙紧密相连！
 
+        # 为整排商铺铺设宽阔硬化水泥人行道（无缝衔接马路路缘至商铺门前，彻底消除草皮窄缝！）
+        row_len = cursor - start_along + 5.0
+        row_mid = start_along + (cursor - start_along) * 0.5
+        sw_depth = max(5.4, setback - 2.4) + 2.4
+        sw_offset = setback - sw_depth * 0.5 + 1.4
+        sw_cx = p0[0] + ux * row_mid + ox * sw_offset
+        sw_cz = p0[1] + uz * row_mid + oz * sw_offset
+        shell_col.add_local_box(
+            "SidewalkConcrete", mats["SidewalkConcrete"],
+            sw_cx, 0.0, sw_cz, yaw_deg,
+            0.0, 0.022, 0.0,
+            row_len, 0.06, sw_depth
+        )
+
     # 桥头正北 C 位绿标主楼（正对五岔路口广场，面向桥头）
     add_building_with_signs(
         dict(cx=25.5, cz=6.2, yaw_deg=-18.0, width=11.5, depth=9.5, floors=3,
@@ -774,6 +996,35 @@ def build_qiaodong_hub_scene():
         label_2f=("供销社综合门市", "惠民金融服务站"),
         label_3f=("张塝镇农贸百货大楼", "中国邮政储蓄 · 24H"),
     )
+
+    # 东大街与 236 省道交汇空旷转角处：建 4 层转角地标商住楼 + 醒目竖招牌「喜良缘家纺」！
+    xl_cx, xl_cz, xl_yaw, xl_w, xl_d = 56.5, 55.0, -135.0, 14.5, 9.5
+    add_building_with_signs(
+        dict(cx=xl_cx, cz=xl_cz, yaw_deg=xl_yaw, width=xl_w, depth=xl_d, floors=4,
+             wall_mat_key="WallCream", roof_mat_key="RoofRed",
+             sign08_color_key="Sign08Red", sign26_color_key="Sign26RedLit",
+             has_balcony=False, roof_type="flat_shed", big_billboard=True),
+        label_1f=("喜良缘床上用品店", "喜良缘家纺 · 婚庆专卖"),
+        label_2f=("被芯四件套批发", "精品蚕丝被 · 婚庆礼盒"),
+        label_3f=("张塝镇喜良缘布艺", "喜良缘家纺旗舰店"),
+    )
+    # 在大楼正面右前方挂出一块醒目的红底竖招牌箱 + 竖排文字「喜良缘家纺」
+    xl_rad = math.radians(xl_yaw)
+    xl_nx, xl_nz = math.sin(xl_rad), math.cos(xl_rad)
+    xl_rx, xl_rz = math.cos(xl_rad), -math.sin(xl_rad)
+    vs_lx = xl_w * 0.5 - 1.35
+    vs_lz = xl_d * 0.5 + 0.42
+    shell_col.add_local_box("BillboardFrame", mats["BillboardFrame"], xl_cx, 0.0, xl_cz, xl_yaw, vs_lx, 7.2, vs_lz - 0.06, 1.35, 5.2, 0.16)
+    era08_col.add_local_box("Sign08Red", mats["Sign08Red"], xl_cx, 0.0, xl_cz, xl_yaw, vs_lx, 7.2, vs_lz + 0.05, 1.15, 5.0, 0.14)
+    era26_col.add_local_box("Sign26RedLit", mats["Sign26RedLit"], xl_cx, 0.0, xl_cz, xl_yaw, vs_lx, 7.2, vs_lz + 0.05, 1.15, 5.0, 0.14)
+    sign_records.append({
+        "pos": [round(xl_cx + xl_rx * vs_lx + xl_nx * (vs_lz + 0.15), 2), 7.2, round(xl_cz + xl_rz * vs_lx + xl_nz * (vs_lz + 0.15), 2)],
+        "yaw": round(xl_yaw, 1),
+        "s08": "喜\n良\n缘\n家\n纺",
+        "s26": "喜\n良\n缘\n家\n纺",
+        "tier": 4,
+        "vertical": True,
+    })
 
     # Row 1: 东北沿河商业街北排（严格面向东北街，无缝紧挨 6 栋）
     add_street_row(
@@ -945,21 +1196,32 @@ def build_qiaodong_hub_scene():
     shell_col.add_local_box("TrackGrass", mats["TrackGrass"], tr_cx, 0.0, tr_cz, tr_yaw, 0.0, 0.045, 0.0, 26.0, 0.05, 12.5)
 
     # ==========================================================================
-    # 5. 沿街行道树（退在广场外缘与后院空地，绝不挡商铺门面或路网）
+    # 5. 沿街行道树（并入真实香樟清单，绝不占路！）
     # ==========================================================================
     street_trees = [
-        (17.0, 12.0, 0.82), (48.0, 15.0, 0.78), (58.0, 30.0, 0.76),
-        (16.0, 49.0, 0.80), (45.0, 56.0, 0.78), (74.0, -54.0, 0.90),
+        (15.5, 10.5, 0.85),
+        (12.5, 56.5, 0.82),
+        (74.0, -54.0, 0.92),
     ]
     for stx, stz, stsc in street_trees:
-        add_park_tree(stx, 0.0, stz, sc=stsc)
+        park_tree_records.append({"x": stx, "y": 0.0, "z": stz, "scale": stsc, "yaw": 45.0, "kind": "camphor"})
 
-    # 导出招牌与路灯精确世界坐标 JSON 供 town_world.gd 挂载文字与 19:00 夜间灯光
+    # 导出招牌、路灯、真树与电动车精确世界坐标 JSON 供 town_world.gd / town_dressing_manager.gd 挂载
     os.makedirs(ENV_OUT_DIR, exist_ok=True)
     meta_path = os.path.join(ENV_OUT_DIR, "qiaodong_signs_and_lamps.json")
     with open(meta_path, "w", encoding="utf-8") as mf:
-        json.dump({"signs": sign_records, "lamps": lamp_positions}, mf, ensure_ascii=False, indent=2)
-    print(f"[QiaodongHub] Exported signs({len(sign_records)}) & lamps({len(lamp_positions)}) -> {meta_path}")
+        json.dump(
+            {
+                "signs": sign_records,
+                "lamps": lamp_positions,
+                "trees": park_tree_records,
+                "scooters": scooter_records,
+            },
+            mf,
+            ensure_ascii=False,
+            indent=2,
+        )
+    print(f"[QiaodongHub] Exported signs({len(sign_records)}) lamps({len(lamp_positions)}) trees({len(park_tree_records)}) scooters({len(scooter_records)}) -> {meta_path}")
 
     # 提交所有分桶网格与碰撞代理
     shell_col.commit_all(parent_empty=root_shell, smooth_names={"ParkGrass", "ParkHedge"})

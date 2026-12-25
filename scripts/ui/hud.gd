@@ -40,6 +40,12 @@ var _subtitle_tween: Tween = null
 var _journal_open: bool = false
 var _backpack_open: bool = false
 var _photo_mode_active: bool = false
+var _aerial_mode_active: bool = false
+var _flight_active: bool = false
+var _aerial_bar: PanelContainer = null
+var _flight_alt_lbl: Label = null
+var _aerial_btn: Button = null
+var _flight_btn: Button = null
 var _toast_label: Label = null
 var _toast_tween: Tween = null
 var _flash_rect: ColorRect = null
@@ -79,6 +85,13 @@ var _vehicle_picker_box: VBoxContainer = null
 
 
 func _ready() -> void:
+	if ResourceLoader.exists("res://assets/fonts/SourceHanSerifSC-Heavy.ttf"):
+		var serif := load("res://assets/fonts/SourceHanSerifSC-Heavy.ttf") as Font
+		if serif != null:
+			if era_badge != null:
+				era_badge.add_theme_font_override("font", serif)
+			if subtitle_label != null:
+				subtitle_label.add_theme_font_override("font", serif)
 	interaction_prompt.visible = false
 	subtitle_label.visible = false
 	subtitle_background.visible = false
@@ -106,10 +119,12 @@ func _ready() -> void:
 		_fade_controls_hint()
 	_create_toast_and_flash()
 	_create_photo_mode_bar()
+	_create_aerial_mode_bar()
 	_create_backpack_overlay()
 	_create_quest_and_compass_ui()
 	_create_time_weather_ui()
 	_create_vehicle_picker_ui()
+	_create_flight_and_aerial_pills()
 	_connect_quest_signals()
 
 
@@ -298,7 +313,7 @@ func is_backpack_open() -> bool:
 
 func is_any_overlay_open() -> bool:
 	var dlg_open := DialogueManager != null and DialogueManager.is_active
-	return _journal_open or _backpack_open or _photo_mode_active or _town_map_open or _time_weather_open or _vehicle_picker_open or dlg_open
+	return _journal_open or _backpack_open or _photo_mode_active or _aerial_mode_active or _town_map_open or _time_weather_open or _vehicle_picker_open or dlg_open
 
 
 func register_town_map_ui(map_ui: Node) -> void:
@@ -452,15 +467,171 @@ func _create_photo_mode_bar() -> void:
 	)
 	hbox.add_child(snap_btn)
 
+	if not OS.has_feature("android"):
+		var album_btn := Button.new()
+		album_btn.text = "打开相册"
+		album_btn.custom_minimum_size = Vector2(98, 36)
+		album_btn.pressed.connect(func():
+			PhotoSaver.open_album_folder()
+		)
+		hbox.add_child(album_btn)
+
 	var exit_btn := Button.new()
 	exit_btn.text = "退出 (ESC)"
-	exit_btn.custom_minimum_size = Vector2(105, 36)
+	exit_btn.custom_minimum_size = Vector2(100, 36)
 	exit_btn.pressed.connect(func():
 		var player := get_tree().get_first_node_in_group("player")
 		if player != null and player.has_method("exit_photo_mode"):
 			player.call("exit_photo_mode")
 	)
 	hbox.add_child(exit_btn)
+
+
+func _create_aerial_mode_bar() -> void:
+	var root_ctrl := get_node_or_null("Root")
+	if root_ctrl == null:
+		return
+	_aerial_bar = PanelContainer.new()
+	_aerial_bar.name = "AerialModeBar"
+	_aerial_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_aerial_bar.offset_left = -410.0
+	_aerial_bar.offset_top = -90.0
+	_aerial_bar.offset_right = 410.0
+	_aerial_bar.offset_bottom = -26.0
+	_aerial_bar.visible = false
+	root_ctrl.add_child(_aerial_bar)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	_aerial_bar.add_child(margin)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 10)
+	margin.add_child(hbox)
+
+	var lbl := Label.new()
+	lbl.text = "高空鸟瞰全景 · WASD 平移 · 拖拽旋转 · 滚轮高度"
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.add_theme_font_size_override("font_size", 14)
+	hbox.add_child(lbl)
+
+	var zoom_in_b := Button.new()
+	zoom_in_b.text = "拉近"
+	zoom_in_b.custom_minimum_size = Vector2(64, 34)
+	zoom_in_b.pressed.connect(func():
+		var cur := get_tree().current_scene
+		if cur != null and cur.has_method("zoom_aerial"):
+			cur.call("zoom_aerial", -22.0)
+	)
+	hbox.add_child(zoom_in_b)
+
+	var zoom_out_b := Button.new()
+	zoom_out_b.text = "拉远"
+	zoom_out_b.custom_minimum_size = Vector2(64, 34)
+	zoom_out_b.pressed.connect(func():
+		var cur := get_tree().current_scene
+		if cur != null and cur.has_method("zoom_aerial"):
+			cur.call("zoom_aerial", 22.0)
+	)
+	hbox.add_child(zoom_out_b)
+
+	var snap_b := Button.new()
+	snap_b.text = "航拍保存 (P)"
+	snap_b.custom_minimum_size = Vector2(118, 34)
+	snap_b.pressed.connect(func():
+		var cur := get_tree().current_scene
+		if cur != null and cur.has_method("capture_aerial_photo"):
+			cur.call("capture_aerial_photo")
+	)
+	hbox.add_child(snap_b)
+
+	var exit_b := Button.new()
+	exit_b.text = "返回地面 (N)"
+	exit_b.custom_minimum_size = Vector2(114, 34)
+	exit_b.pressed.connect(func():
+		var cur := get_tree().current_scene
+		if cur != null and cur.has_method("exit_aerial_overview"):
+			cur.call("exit_aerial_overview")
+	)
+	hbox.add_child(exit_b)
+
+
+func _create_flight_and_aerial_pills() -> void:
+	var root_ctrl := get_node_or_null("Root")
+	if root_ctrl == null:
+		return
+	var is_mobile := OS.has_feature("android")
+
+	_flight_alt_lbl = Label.new()
+	_flight_alt_lbl.name = "FlightAltitudeBadge"
+	_flight_alt_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_flight_alt_lbl.offset_left = -130.0
+	_flight_alt_lbl.offset_top = 104.0
+	_flight_alt_lbl.offset_right = 130.0
+	_flight_alt_lbl.offset_bottom = 134.0
+	_flight_alt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_flight_alt_lbl.add_theme_font_size_override("font_size", 16)
+	_flight_alt_lbl.add_theme_color_override("font_color", Color(0.55, 0.96, 1.0, 0.96))
+	_flight_alt_lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.85))
+	_flight_alt_lbl.visible = false
+	root_ctrl.add_child(_flight_alt_lbl)
+
+	if is_mobile:
+		return
+
+	_flight_btn = Button.new()
+	_flight_btn.name = "FlightPill"
+	_flight_btn.focus_mode = Control.FOCUS_NONE
+	_flight_btn.text = "🪂 飞行 [F]"
+	_flight_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_flight_btn.offset_left = -504.0
+	_flight_btn.offset_top = 60.0
+	_flight_btn.offset_right = -402.0
+	_flight_btn.offset_bottom = 96.0
+	_flight_btn.add_theme_font_size_override("font_size", 14)
+	_flight_btn.pressed.connect(func():
+		var p := get_tree().get_first_node_in_group("player")
+		if p != null and p.has_method("toggle_flight_mode"):
+			p.call("toggle_flight_mode")
+	)
+	root_ctrl.add_child(_flight_btn)
+
+	_aerial_btn = Button.new()
+	_aerial_btn.name = "AerialPill"
+	_aerial_btn.focus_mode = Control.FOCUS_NONE
+	_aerial_btn.text = "🦅 鸟瞰 [N]"
+	_aerial_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_aerial_btn.offset_left = -616.0
+	_aerial_btn.offset_top = 60.0
+	_aerial_btn.offset_right = -514.0
+	_aerial_btn.offset_bottom = 96.0
+	_aerial_btn.add_theme_font_size_override("font_size", 14)
+	_aerial_btn.pressed.connect(func():
+		var cur := get_tree().current_scene
+		if cur != null and cur.has_method("enter_aerial_overview"):
+			cur.call("enter_aerial_overview")
+	)
+	root_ctrl.add_child(_aerial_btn)
+
+
+func set_aerial_mode_ui(active: bool) -> void:
+	_aerial_mode_active = active
+	if _aerial_bar != null:
+		_aerial_bar.visible = active
+	if crosshair != null:
+		crosshair.visible = not is_any_overlay_open()
+	_sync_quest_hud_visibility()
+
+
+func set_flight_hud_active(active: bool) -> void:
+	_flight_active = active
+	if _flight_alt_lbl != null:
+		_flight_alt_lbl.visible = active
+	if _flight_btn != null:
+		_flight_btn.modulate = Color(0.55, 0.96, 1.0) if active else Color(1.0, 1.0, 1.0)
 
 
 func set_photo_mode_ui(active: bool) -> void:
@@ -808,7 +979,7 @@ func _refresh_quest_tracker() -> void:
 
 
 func _sync_quest_hud_visibility() -> void:
-	var hide_hud := _photo_mode_active or (DialogueManager != null and DialogueManager.is_active)
+	var hide_hud := _photo_mode_active or _aerial_mode_active or (DialogueManager != null and DialogueManager.is_active)
 	if _quest_panel != null:
 		_quest_panel.visible = not hide_hud and QuestManager != null and not QuestManager.get_tracked_objective().is_empty()
 	if _compass_panel != null:
@@ -817,6 +988,10 @@ func _sync_quest_hud_visibility() -> void:
 		_time_weather_btn.visible = not hide_hud
 	if _vehicle_picker_btn != null:
 		_vehicle_picker_btn.visible = not hide_hud and not OS.has_feature("android")
+	if _flight_btn != null:
+		_flight_btn.visible = not hide_hud and not OS.has_feature("android")
+	if _aerial_btn != null:
+		_aerial_btn.visible = not hide_hud and not OS.has_feature("android")
 
 
 func set_custom_waypoint(world_pos: Vector3, label: String = "导航点") -> void:
@@ -837,11 +1012,13 @@ func clear_custom_waypoint(silent: bool = false) -> void:
 
 
 func _process(_delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if _flight_active and _flight_alt_lbl != null and player != null:
+		_flight_alt_lbl.text = "🪂 自由飞行 · 海拔 %d m" % int(round(maxf(0.0, player.global_position.y)))
 	if _compass_panel == null or not _compass_panel.visible:
 		return
 	if not _has_tracked_pos and not _has_custom_waypoint:
 		return
-	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null:
 		return
 	var target_pos := _custom_waypoint_pos if _has_custom_waypoint else _tracked_world_pos
@@ -869,7 +1046,11 @@ func _process(_delta: float) -> void:
 		arrow = "▼"
 
 	if _has_custom_waypoint:
-		_compass_lbl.text = "%s %s · %d m" % [arrow, _custom_waypoint_label, int(round(flat_dist))]
+		var nav_d := flat_dist
+		var scene_root := get_tree().current_scene
+		if scene_root != null and scene_root.has_method("get_route_distance_to"):
+			nav_d = float(scene_root.call("get_route_distance_to", target_pos))
+		_compass_lbl.text = "%s %s · 沿路 %d m" % [arrow, _custom_waypoint_label, int(round(nav_d))]
 	else:
 		var obj := QuestManager.get_tracked_objective() if QuestManager != null else {}
 		var req_era := str(obj.get("required_era", ""))

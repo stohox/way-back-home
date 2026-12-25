@@ -120,12 +120,13 @@ func _ensure_visuals_and_labels() -> void:
 	if _name_label == null:
 		_name_label = Label3D.new()
 		_name_label.name = "NameLabel3D"
-		_name_label.position = Vector3(0.0, 1.92, 0.0)
+		_name_label.position = Vector3(0.0, 1.88, 0.0)
 		_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_name_label.font_size = 34
-		_name_label.pixel_size = 0.0085
-		_name_label.outline_size = 8
-		_name_label.modulate = Color(0.96, 0.93, 0.84, 0.92)
+		_name_label.font_size = 46
+		_name_label.pixel_size = 0.0028
+		_name_label.outline_size = 6
+		_name_label.modulate = Color(0.98, 0.95, 0.86, 0.94)
+		_name_label.outline_modulate = Color(0.08, 0.08, 0.12, 0.80)
 		add_child(_name_label)
 	_name_label.text = display_name
 
@@ -133,11 +134,11 @@ func _ensure_visuals_and_labels() -> void:
 	if _marker_label == null:
 		_marker_label = Label3D.new()
 		_marker_label.name = "QuestMarker3D"
-		_marker_label.position = Vector3(0.0, 2.25, 0.0)
+		_marker_label.position = Vector3(0.0, 2.16, 0.0)
 		_marker_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_marker_label.font_size = 64
-		_marker_label.pixel_size = 0.011
-		_marker_label.outline_size = 12
+		_marker_label.font_size = 56
+		_marker_label.pixel_size = 0.0046
+		_marker_label.outline_size = 8
 		add_child(_marker_label)
 
 
@@ -156,7 +157,18 @@ func _build_era_visual(node_name: String, glb_path: String, shirt_color: Color, 
 				_play_idle_if_present(inst)
 				return inst
 
-	# 风格化高辨识度占位人偶（待 Tripo 成品 .glb 放入后自动热替换）
+	# 若尚未配置专属成品 GLB，优先通过 NpcVariantFactory 实例化真实骨骼动画镇民（告别胶囊雪人占位！）
+	var seed_val := absi((npc_id + ("_26" if is_modern else "_08")).hash())
+	var recipe := NpcVariantFactory.build_random_recipe(seed_val, ["uncle"], false)
+	var built := NpcVariantFactory.instantiate_variant(recipe, node_name)
+	if bool(built.get("ok", false)):
+		var vroot := built["root"] as Node3D
+		if vroot != null:
+			vroot.name = node_name
+			_visual_root.add_child(vroot)
+			return vroot
+
+	# 极端兜底：仅在所有基础原型均不可用时使用极简占位
 	var rig := Node3D.new()
 	rig.name = node_name
 
@@ -220,6 +232,7 @@ func _build_era_visual(node_name: String, glb_path: String, shirt_color: Color, 
 
 func _play_idle_if_present(root: Node) -> void:
 	var ap := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var skel := root.find_child("Skeleton3D", true, false) as Skeleton3D
 	if ap != null:
 		for candidate in ["Idle", "idle"]:
 			if ap.has_animation(candidate):
@@ -227,6 +240,8 @@ func _play_idle_if_present(root: Node) -> void:
 				if anim != null:
 					anim.loop_mode = Animation.LOOP_LINEAR
 				ap.play(candidate)
+				if skel != null:
+					NpcVariantFactory.attach_natural_arm_relax(ap, skel)
 				return
 
 

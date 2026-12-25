@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "feature_id": "wanted_stars_2008",
+  "module_key": "wanted_stars",
+  "active_eras": ["2008"],
+  "max_stars": 5,
+  "max_heat": 100.0,
+  "decay_delay_sec": 6.0,
+  "base_decay_per_sec": 2.4,
+  "hidden_decay_multiplier": 3.5,
+  "crouch_decay_multiplier": 1.6,
+  "star_levels": [
+    {
+      "stars": 1,
+      "min_heat": 10.0,
+      "role": "neighbor",
+      "title": "邻居告状",
+      "alert_text": "“我看见你了啊，等会儿告诉你妈！”",
+      "penalty_coins": 0
+    },
+    {
+      "stars": 2,
+      "min_heat": 28.0,
+      "role": "keeper",
+      "title": "扫帚追击",
+      "alert_text": "瓜田大爷拎起扫帚追过来了！",
+      "penalty_coins": 1
+    },
+    {
+      "stars": 3,
+      "min_heat": 50.0,
+      "role": "mom",
+      "title": "鸡毛掸子",
+      "alert_text": "妈妈提着鸡毛掸子沿村道搜捕！",
+      "penalty_coins": 2
+    },
+    {
+      "stars": 4,
+      "min_heat": 74.0,
+      "role": "teacher",
+      "title": "班主任巡逻",
+      "alert_text": "妈妈 + 班主任联合巡逻，路口全是眼线！",
+      "penalty_coins": 3
+    },
+    {
+      "stars": 5,
+      "min_heat": 92.0,
+      "role": "dad",
+      "title": "爸爸回来了",
+      "alert_text": "终极警报：你爸骑摩托车回村了！",
+      "penalty_coins": 5
+    }
+  ],
+  "mischief_actions": {
+    "steal_melon": {
+      "label": "偷摘西瓜",
+      "heat": 30.0,
+      "cooldown_sec": 8.0,
+      "bark": "抱了个大西瓜就跑！"
+    },
+    "firecracker_scare": {
+      "label": "摔炮吓鸡",
+      "heat": 16.0,
+      "cooldown_sec": 5.0,
+      "bark": "啪！鸡飞狗跳！"
+    },
+    "skip_school": {
+      "label": "翻墙逃学",
+      "heat": 26.0,
+      "cooldown_sec": 10.0,
+      "bark": "溜去网吧的路被小卖部老板瞧见了！"
+    },
+    "swim_river": {
+      "label": "偷下大河",
+      "heat": 22.0,
+      "cooldown_sec": 8.0,
+      "bark": "大热天下河玩水，可别被大人撞见！"
+    }
+  },
+  "safe_zones": {
+    "grandma_house": {
+      "label": "奶奶家院门",
+      "instant_clear": true,
+      "bark": "奶奶往门口一站护短：“孩子还小，不许打！”"
+    },
+    "haystack": {
+      "label": "稻草垛",
+      "instant_clear": false,
+      "decay_multiplier": 4.2,
+      "bark": "屏住呼吸躲进草垛后面……"
+    },
+    "bridge_arch": {
+      "label": "桥洞阴凉处",
+      "instant_clear": false,
+      "decay_multiplier": 3.8,
+      "bark": "缩在桥洞底下，大人暂时看不见。"
+    }
+  },
+  "caught_lines": {
+    "neighbor": "被邻居大婶拽住耳朵送回门口念叨了五分钟。",
+    "keeper": "被看瓜大爷挥着扫帚吓得把瓜放回田埂，鞠躬道歉。",
+    "mom": "妈妈举着鸡毛掸子追上来了：“今天晚饭别想吃排骨！”",
+    "teacher": "班主任把你领回办公室：“把这篇课文抄三遍！”",
+    "dad": "爸爸把摩托车停在门口，沉默三秒——全村瞬间安静了。"
+  },
+  "chasers": {
+    "keeper": {
+      "label": "看瓜大爷",
+      "badge": "扫帚",
+      "prototype": "uncle",
+      "min_stars": 2,
+      "walk_speed": 1.45,
+      "chase_speed": 3.05,
+      "catch_radius": 1.45,
+      "vision_range": 18.0,
+      "bark": "站住！小兔崽子放下我的大西瓜！"
+    },
+    "mom": {
+      "label": "妈妈",
+      "badge": "鸡毛掸子",
+      "prototype": "aunt",
+      "min_stars": 3,
+      "walk_speed": 1.65,
+      "chase_speed": 3.45,
+      "catch_radius": 1.50,
+      "vision_range": 22.0,
+      "bark": "还敢偷跑！今天看我不收拾你！"
+    }
+  },
+  "melon_heist": {
+    "id": "watermelon_raid_2008",
+    "title": "《西瓜田大作战》",
+    "heat_on_grab": 32.0,
+    "npc_flag": "heist_melon_2008_split",
+    "default_split": "shared_with_friends",
+    "grab_bark": "得手！抱紧大西瓜甩掉追击，送回秘密基地！",
+    "caught_bark": "大西瓜被大爷没收了，等风头过了再来！",
+    "success_bark": "大作战成功！冰镇西瓜分给胖墩和小宇，这个夏天值了！"
+  }
+}

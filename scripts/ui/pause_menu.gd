@@ -18,6 +18,11 @@ const SCENE_NAMES := {
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	root_control.visible = false
+	if ResourceLoader.exists("res://assets/fonts/SourceHanSerifSC-Heavy.ttf"):
+		var serif := load("res://assets/fonts/SourceHanSerifSC-Heavy.ttf") as Font
+		var title_lbl := get_node_or_null("Root/Panel/Margin/VBoxContainer/TitleLabel") as Label
+		if serif != null and title_lbl != null:
+			title_lbl.add_theme_font_override("font", serif)
 	_ensure_touch_layout_button()
 
 

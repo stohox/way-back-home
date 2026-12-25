@@ -80,10 +80,20 @@ var pending_object: Node = null
 var is_third_person: bool = true
 var is_inspect_camera: bool = false
 var is_photo_mode: bool = false
+var is_flying: bool = false
 var is_crouching: bool = false
 var is_sprinting: bool = false
 var is_focus_zooming: bool = false
 var current_anim_state: String = "Idle"
+
+## 飞行模式参数（m/s）
+@export var flight_speed: float = 13.5
+@export var flight_boost_speed: float = 26.0
+@export var flight_vertical_speed: float = 10.5
+@export var flight_max_altitude: float = 155.0
+
+var mobile_fly_up: bool = false
+var mobile_fly_down: bool = false
 
 ## 脚步与动画同步遥测（供自动化测试校验）
 var footstep_count: int = 0
@@ -374,8 +384,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	# C 键切换下蹲（Ctrl 按住下蹲见 _physics_process）
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_C:
+	# F 键切换自由飞行模式（仅非战斗探索场景）
+	if not combat_mode_active and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F:
+		toggle_flight_mode()
+		get_viewport().set_input_as_handled()
+		return
+
+	# C 键切换下蹲（飞行模式下 C 用于下降，不切换下蹲）
+	if not is_flying and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_C:
 		if is_crouching:
 			if _can_stand_up():
 				is_crouching = false
@@ -409,11 +425,35 @@ func set_third_person(enabled: bool) -> void:
 	_update_head_visibility_mode()
 
 
-func toggle_inspect_camera() -> void:
-	set_inspect_camera(not is_inspect_camera)
+func toggle_flight_mode() -> void:
+	set_flight_mode(not is_flying)
+
+
+func set_flight_mode(enabled: bool) -> void:
+	if combat_mode_active:
+		return
+	if is_flying == enabled:
+		return
+	is_flying = enabled
+	mobile_fly_up = false
+	mobile_fly_down = false
+	if is_flying:
+		is_crouching = false
+		velocity.y = maxf(velocity.y, 4.2)
+		if global_position.y < 1.2:
+			global_position.y += 1.2
+	else:
+		velocity.y = minf(velocity.y, 0.0)
+	var mc := get_tree().get_first_node_in_group("mobile_controls")
+	if mc != null and mc.has_method("set_flight_mode"):
+		mc.call("set_flight_mode", is_flying)
 	var hud := _get_hud()
-	if hud != null and hud.has_method("show_toast"):
-		hud.call("show_toast", "已开启主角全身观察视角（移动鼠标环绕 · 滚轮缩放 · 按 O 退出）" if is_inspect_camera else "已退出全身观察视角", 2.2)
+	if hud != null:
+		if hud.has_method("set_flight_hud_active"):
+			hud.call("set_flight_hud_active", is_flying)
+		if hud.has_method("show_toast"):
+			var tip := "已开启自由飞行（Space 上升 · C/Ctrl 下降 · Shift 加速 · P 航拍 · F 降落）" if not OS.has_feature("android") else "已开启自由飞行（右侧上升/下降按钮 · 左摇杆飞行 · F/按钮降落）"
+			hud.call("show_toast", tip if is_flying else "已退出飞行模式", 2.6)
 
 
 func set_inspect_camera(enabled: bool) -> void:
@@ -456,12 +496,21 @@ func exit_photo_mode() -> void:
 	_update_head_visibility_mode()
 
 
+func toggle_inspect_camera() -> void:
+	set_inspect_camera(not is_inspect_camera)
+	var hud := _get_hud()
+	if hud != null and hud.has_method("show_toast"):
+		hud.call("show_toast", "已开启主角全身观察视角（移动鼠标环绕 · 滚轮缩放 · 按 O 退出）" if is_inspect_camera else "已退出全身观察视角", 2.2)
+
+
 func _physics_process(delta: float) -> void:
 	if input_locked:
 		velocity.x = move_toward(velocity.x, 0.0, ground_decel * delta)
 		velocity.z = move_toward(velocity.z, 0.0, ground_decel * delta)
-		if not is_on_floor():
+		if not is_flying and not is_on_floor():
 			velocity.y -= gravity * delta
+		elif is_flying:
+			velocity.y = 0.0
 		move_and_slide()
 		_update_animation_and_footsteps(delta, 0.0)
 		return
@@ -469,9 +518,41 @@ func _physics_process(delta: float) -> void:
 	if is_photo_mode:
 		velocity.x = move_toward(velocity.x, 0.0, ground_decel * delta)
 		velocity.z = move_toward(velocity.z, 0.0, ground_decel * delta)
-		if not is_on_floor():
+		if not is_flying and not is_on_floor():
 			velocity.y -= gravity * delta
+		elif is_flying:
+			velocity.y = 0.0
 		move_and_slide()
+		_update_animation_and_footsteps(delta, 0.0)
+		return
+
+	# 自由飞行物理分支：无重力、全方向滑翔、软顶与边界保护
+	if is_flying:
+		var inp_f := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		var joy_f := Vector2.ZERO
+		var mc_f := get_tree().get_first_node_in_group("mobile_controls")
+		if mc_f != null and mc_f.visible and mc_f.has_method("get_joystick_vector"):
+			joy_f = mc_f.call("get_joystick_vector")
+			if joy_f.length() > 0.08:
+				inp_f = joy_f
+		var boost := Input.is_action_pressed("sprint") or Input.is_key_pressed(KEY_SHIFT)
+		var f_spd := flight_boost_speed if boost else flight_speed
+		var cam_basis := transform.basis
+		var horiz := (cam_basis * Vector3(inp_f.x, 0.0, inp_f.y))
+		var v_in := 0.0
+		if Input.is_key_pressed(KEY_SPACE) or mobile_fly_up:
+			v_in += 1.0
+		if Input.is_key_pressed(KEY_C) or Input.is_key_pressed(KEY_CTRL) or mobile_fly_down:
+			v_in -= 1.0
+		# 按住 W 向前且抬头/低头时略微顺着视线俯仰爬升/俯冲，操控更丝滑
+		var pitch_lift := -sin(head.rotation.x) * (-inp_f.y) * 0.45 if absf(inp_f.y) > 0.1 else 0.0
+		var target_vel := Vector3(horiz.x * f_spd, (v_in + pitch_lift) * flight_vertical_speed, horiz.z * f_spd)
+		velocity = velocity.lerp(target_vel, minf(1.0, delta * 6.5))
+		move_and_slide()
+		global_position.x = clampf(global_position.x, -260.0, 260.0)
+		global_position.z = clampf(global_position.z, -540.0, 280.0)
+		global_position.y = clampf(global_position.y, -3.5, flight_max_altitude)
+		is_sprinting = boost and horiz.length() > 0.2
 		_update_animation_and_footsteps(delta, 0.0)
 		return
 
@@ -594,8 +675,7 @@ func try_jump() -> bool:
 		is_crouching = false
 	velocity.y = jump_velocity
 	_coyote_timer = 0.0
-	var step_sfx := "step_dirt" if EraController.current_era == "2008" else "step_concrete"
-	AudioBus.play_sfx(step_sfx, -11.0, 1.18)
+	AudioBus.play_sfx(_resolve_footstep_sfx(), -11.0, 1.18)
 	return true
 
 
@@ -745,10 +825,17 @@ func _crossed_phase(prev_p: float, curr_p: float, target: float) -> bool:
 	return prev_p < target or curr_p >= target
 
 
+func _resolve_footstep_sfx() -> String:
+	var zones := get_tree().get_first_node_in_group("town_audio_zones")
+	if zones != null and zones.has_method("get_surface_step_sfx_at"):
+		return str(zones.call("get_surface_step_sfx_at", global_position, EraController.current_era))
+	return "step_dirt" if EraController.current_era == "2008" else "step_concrete"
+
+
 func _play_footstep(phase: float) -> void:
 	footstep_count += 1
 	last_footstep_anim_phase = phase
-	var step_sfx := "step_dirt" if EraController.current_era == "2008" else "step_concrete"
+	var step_sfx := _resolve_footstep_sfx()
 	var vol_db := -14.0 if is_crouching else (-7.5 if is_sprinting else -9.5)
 	var pitch_base := 1.08 if _current_era == "2008" else 0.96
 	AudioBus.play_sfx(step_sfx, vol_db, pitch_base * randf_range(0.92, 1.08))
@@ -851,35 +938,30 @@ func _play_interact_and_trigger(obj: Node) -> void:
 	_is_interacting = false
 
 
-## 拍照留念（P 键隐藏 HUD 截屏存至 user://photos/ + 快门音效 + 柔和曝光闪白）
+## 拍照留念（P 键隐藏 UI 截屏并保存至电脑/手机相册 WayBackHome 目录 + 快门音效 + 闪白提示）
 func take_photo() -> String:
 	if _is_taking_photo:
 		return ""
 	_is_taking_photo = true
 	var hud := _get_hud()
-	var prev_vis := true
-	if hud != null and hud is CanvasLayer:
-		prev_vis = (hud as CanvasLayer).visible
-		(hud as CanvasLayer).visible = false
+	var mc := get_tree().get_first_node_in_group("mobile_controls")
+	var hide_list: Array = []
+	if hud != null:
+		hide_list.append(hud)
+	if mc != null:
+		hide_list.append(mc)
 
-	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
-	var saved_path := ""
-	if img != null:
-		var dir := DirAccess.open("user://")
-		if dir != null and not dir.dir_exists("photos"):
-			dir.make_dir("photos")
-		var stamp := Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")
-		saved_path = "user://photos/way_back_home_%s_%s.png" % [_current_era, stamp]
-		img.save_png(saved_path)
-		GameLogger.info("拍照留念已保存: %s" % saved_path)
+	var result := await PhotoSaver.capture_and_save(get_tree(), _current_era, hide_list, "way_back_home")
+	var saved_path := str(result.get("path", ""))
 
-	if hud != null and hud is CanvasLayer:
-		(hud as CanvasLayer).visible = prev_vis
+	if hud != null:
 		if hud.has_method("play_photo_flash"):
 			hud.call("play_photo_flash")
 		if hud.has_method("show_toast"):
-			hud.call("show_toast", "咔嚓 · 已保存留念照片 (%s)" % _current_era, 2.2)
+			if bool(result.get("ok", false)):
+				hud.call("show_toast", "📸 已保存至 %s/%s" % [str(result.get("label", "相册")), str(result.get("filename", ""))], 3.2)
+			else:
+				hud.call("show_toast", "拍照保存失败，请检查存储权限", 2.6)
 
 	AudioBus.play_sfx("shutter", -4.0, randf_range(0.97, 1.03))
 	_is_taking_photo = false

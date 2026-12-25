@@ -1,4 +1,4 @@
-## 数据驱动技能配置 Resource（闪避推开 / 时空闪切震荡）
+## 数据驱动技能配置 Resource（闪避推开 / 时空闪切震荡 / 土制燃烧瓶 / 归乡战意过载）
 class_name SkillConfig
 extends Resource
 
@@ -19,16 +19,16 @@ extends Resource
 static func create_emergency_evade() -> SkillConfig:
 	var cfg := SkillConfig.new()
 	cfg.skill_id = "emergency_evade"
-	cfg.display_name = "紧急闪避 / 推开"
-	cfg.cooldown = 1.15
-	cfg.duration = 0.32
-	cfg.iframes_duration = 0.35
-	cfg.radius = 2.05
+	cfg.display_name = "垫步侧翻 / 见切识破"
+	cfg.cooldown = 0.24
+	cfg.duration = 0.30
+	cfg.iframes_duration = 0.42
+	cfg.radius = 2.15
 	cfg.damage = 10.0
 	cfg.poise_damage = 55.0
 	cfg.knockback_strength = 6.8
 	cfg.hitstop_duration = 0.050
-	cfg.dash_speed = 7.8
+	cfg.dash_speed = 9.2
 	cfg.perfect_refund_ratio = 0.5
 	return cfg
 
@@ -47,4 +47,34 @@ static func create_chrono_rift() -> SkillConfig:
 	cfg.hitstop_duration = 0.055
 	cfg.dash_speed = 0.0
 	cfg.perfect_refund_ratio = 0.0
+	return cfg
+
+
+static func create_firebomb() -> SkillConfig:
+	var cfg := SkillConfig.new()
+	cfg.skill_id = "firebomb"
+	cfg.display_name = "土制燃烧瓶"
+	cfg.cooldown = 10.0
+	cfg.duration = 4.5 # 火焰区域持续时间
+	cfg.iframes_duration = 0.0
+	cfg.radius = 3.2
+	cfg.damage = 28.0 # 落地爆炸伤害（另加持续灼烧 16/s）
+	cfg.poise_damage = 42.0
+	cfg.knockback_strength = 5.5
+	cfg.hitstop_duration = 0.045
+	return cfg
+
+
+static func create_fury_overdrive() -> SkillConfig:
+	var cfg := SkillConfig.new()
+	cfg.skill_id = "fury_overdrive"
+	cfg.display_name = "归乡战意 · 子弹时间"
+	cfg.cooldown = 0.5 # 依靠 100% 战意槽驱动，无额外长冷却
+	cfg.duration = 5.5
+	cfg.iframes_duration = 0.65
+	cfg.radius = 4.5
+	cfg.damage = 15.0
+	cfg.poise_damage = 35.0
+	cfg.knockback_strength = 6.0
+	cfg.hitstop_duration = 0.055
 	return cfg

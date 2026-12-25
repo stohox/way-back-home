@@ -23,7 +23,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.04, 0.06, 0.78)
+color = Color(0.03, 0.04, 0.06, 0.80)
 
 [node name="Panel" type="PanelContainer" parent="Root"]
 layout_mode = 1
@@ -32,40 +32,97 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -450.0
-offset_top = -310.0
-offset_right = 450.0
-offset_bottom = 310.0
+offset_left = -560.0
+offset_top = -345.0
+offset_right = 560.0
+offset_bottom = 345.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Margin" type="MarginContainer" parent="Root/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
 
 [node name="VBox" type="VBoxContainer" parent="Root/Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
-[node name="Header" type="Label" parent="Root/Panel/Margin/VBox"]
+[node name="HeaderRow" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="Label" parent="Root/Panel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
-text = "张塝镇生活圈 · 实时地图与导航"
-horizontal_alignment = 1
+text = "张塝镇生活圈 · 精细交互地图与沿路导航"
+
+[node name="BtnZoomOut" type="Button" parent="Root/Panel/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(44, 34)
+layout_mode = 2
+text = "－"
+
+[node name="BtnZoomReset" type="Button" parent="Root/Panel/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(68, 34)
+layout_mode = 2
+text = "100%"
+
+[node name="BtnZoomIn" type="Button" parent="Root/Panel/Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(44, 34)
+layout_mode = 2
+text = "＋"
 
 [node name="InfoLabel" type="Label" parent="Root/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.89, 0.76, 1)
 theme_override_font_sizes/font_size = 14
-text = "绿点为你的实时位置与朝向 · 点击任意位置设置导航 · 双击已解锁地标快速传送"
+text = "点击地图任意位置沿马路导航 · 滚轮缩放 / 右键拖拽平移 · 左侧点位一键直达传送"
 horizontal_alignment = 1
 
-[node name="MapCanvas" type="Control" parent="Root/Panel/Margin/VBox"]
-custom_minimum_size = Vector2(840, 445)
+[node name="BodyRow" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
 layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="TeleportSidebar" type="PanelContainer" parent="Root/Panel/Margin/VBox/BodyRow"]
+custom_minimum_size = Vector2(236, 0)
+layout_mode = 2
+
+[node name="SideMargin" type="MarginContainer" parent="Root/Panel/Margin/VBox/BodyRow/TeleportSidebar"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="SideVBox" type="VBoxContainer" parent="Root/Panel/Margin/VBox/BodyRow/TeleportSidebar/SideMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SideTitle" type="Label" parent="Root/Panel/Margin/VBox/BodyRow/TeleportSidebar/SideMargin/SideVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.56, 1)
+theme_override_font_sizes/font_size = 15
+text = "直达传送点位"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Panel/Margin/VBox/BodyRow/TeleportSidebar/SideMargin/SideVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LandmarkList" type="VBoxContainer" parent="Root/Panel/Margin/VBox/BodyRow/TeleportSidebar/SideMargin/SideVBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="MapCanvas" type="Control" parent="Root/Panel/Margin/VBox/BodyRow"]
+clip_contents = true
+custom_minimum_size = Vector2(820, 480)
+layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="Footer" type="HBoxContainer" parent="Root/Panel/Margin/VBox"]
@@ -74,26 +131,35 @@ theme_override_constants/separation = 10
 alignment = 1
 
 [node name="BtnTeleport" type="Button" parent="Root/Panel/Margin/VBox/Footer"]
-custom_minimum_size = Vector2(180, 38)
+custom_minimum_size = Vector2(180, 40)
 layout_mode = 2
 text = "🚀 快速传送"
 
 [node name="BtnNavigate" type="Button" parent="Root/Panel/Margin/VBox/Footer"]
-custom_minimum_size = Vector2(160, 42)
+custom_minimum_size = Vector2(165, 40)
 layout_mode = 2
-text = "🧭 设为导航"
+text = "🧭 沿路导航"
+
+[node name="BtnAerial" type="Button" parent="Root/Panel/Margin/VBox/Footer"]
+custom_minimum_size = Vector2(145, 40)
+layout_mode = 2
+text = "🦅 鸟瞰全景 (N)"
 
 [node name="BtnClearNav" type="Button" parent="Root/Panel/Margin/VBox/Footer"]
-custom_minimum_size = Vector2(130, 42)
+custom_minimum_size = Vector2(125, 40)
 layout_mode = 2
 text = "✖ 清除导航"
 
 [node name="CloseBtn" type="Button" parent="Root/Panel/Margin/VBox/Footer"]
-custom_minimum_size = Vector2(140, 42)
+custom_minimum_size = Vector2(125, 40)
 layout_mode = 2
 text = "关闭 (M)"
 
+[connection signal="pressed" from="Root/Panel/Margin/VBox/HeaderRow/BtnZoomOut" to="." method="_on_zoom_out_pressed"]
+[connection signal="pressed" from="Root/Panel/Margin/VBox/HeaderRow/BtnZoomReset" to="." method="_on_zoom_reset_pressed"]
+[connection signal="pressed" from="Root/Panel/Margin/VBox/HeaderRow/BtnZoomIn" to="." method="_on_zoom_in_pressed"]
 [connection signal="pressed" from="Root/Panel/Margin/VBox/Footer/BtnTeleport" to="." method="_on_teleport_pressed"]
 [connection signal="pressed" from="Root/Panel/Margin/VBox/Footer/BtnNavigate" to="." method="_on_navigate_pressed"]
+[connection signal="pressed" from="Root/Panel/Margin/VBox/Footer/BtnAerial" to="." method="_on_aerial_pressed"]
 [connection signal="pressed" from="Root/Panel/Margin/VBox/Footer/BtnClearNav" to="." method="_on_clear_nav_pressed"]
 [connection signal="pressed" from="Root/Panel/Margin/VBox/Footer/CloseBtn" to="." method="_on_close_pressed"]

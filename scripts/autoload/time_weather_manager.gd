@@ -164,14 +164,14 @@ func get_lighting_profile(era: String = "2008") -> Dictionary:
 		dir_energy = lerpf(0.22, 0.40, clampf(moon_dir.y, 0.0, 1.0))
 	else:
 		var warm_sun := Color(1.0, 0.68, 0.38)
-		var noon_sun := Color(1.0, 0.95, 0.86) if era == "2008" else Color(1.0, 0.97, 0.92)
+		var noon_sun := Color(1.0, 0.93, 0.80) if era == "2008" else Color(1.0, 0.96, 0.90)
 		dir_color = noon_sun.lerp(warm_sun, sunset_glow * 0.85)
-		dir_energy = lerpf(0.35, 1.55, daylight)
+		dir_energy = lerpf(0.32, 1.24, daylight)
 
-	var ambient_color := Color(0.14, 0.18, 0.30).lerp(Color(0.86, 0.90, 0.96), daylight).lerp(Color(0.96, 0.72, 0.52), sunset_glow * 0.45)
-	var ambient_energy := lerpf(0.32, 0.72, daylight)
+	var ambient_color := Color(0.14, 0.18, 0.30).lerp(Color(0.76, 0.82, 0.88), daylight).lerp(Color(0.92, 0.68, 0.48), sunset_glow * 0.45)
+	var ambient_energy := lerpf(0.28, 0.48, daylight)
 	var fog_color := sky_horizon
-	var fog_density := lerpf(0.0032, 0.0022, daylight)
+	var fog_density := lerpf(0.0024, 0.0014, daylight)
 	var cloud_coverage := 0.22
 	var cloud_color := Color(0.22, 0.26, 0.38).lerp(Color(0.98, 0.98, 0.99), daylight).lerp(Color(1.0, 0.74, 0.52), sunset_glow * 0.7)
 

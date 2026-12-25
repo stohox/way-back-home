@@ -19,6 +19,7 @@ const LAYOUT_CFG_PATH := "user://mobile_layout.cfg"
 
 var _is_combat_mode: bool = false
 var _is_vehicle_mode: bool = false
+var _is_flight_mode: bool = false
 var _is_editing_layout: bool = false
 var _joystick_base: Panel = null
 var _joystick_stick: Panel = null
@@ -109,6 +110,19 @@ func set_vehicle_mode(enabled: bool, _vehicle_type: String = "car") -> void:
 				veh.call("set_mobile_boost", false)
 			if veh.has_method("set_mobile_brake"):
 				veh.call("set_mobile_brake", false)
+
+
+func set_flight_mode(enabled: bool) -> void:
+	_is_flight_mode = enabled
+	if _jump_btn != null:
+		_jump_btn.text = "上升" if enabled else ("加速" if _is_vehicle_mode else "跳跃")
+	if _crouch_btn != null:
+		_crouch_btn.text = "下降" if enabled else ("刹车" if _is_vehicle_mode else "下蹲")
+	if not enabled:
+		var p := _get_player()
+		if p != null:
+			p.set("mobile_fly_up", false)
+			p.set("mobile_fly_down", false)
 
 
 func _process(_delta: float) -> void:
@@ -252,10 +266,15 @@ func _create_explore_controls(parent: Control) -> void:
 	_explore_group.add_child(_aim_explore_btn)
 	_register_layout_item("explore_aim", _aim_explore_btn, "凝视缩放", "BR", Vector2(-446.0, -314.0), Vector2(116.0, 116.0))
 
-	# 上方弧位 (RB): 跳跃 / 载具加速（按住持续加速）
+	# 上方弧位 (RB): 跳跃 / 载具加速 / 飞行上升
 	_jump_btn = _make_circle_btn("跳跃", 114.0, 22, Color(0.10, 0.11, 0.14, 0.54), Color(1.0, 1.0, 1.0, 0.34))
 	_jump_btn.button_down.connect(func():
 		if _is_editing_layout:
+			return
+		if _is_flight_mode:
+			var pf := _get_player()
+			if pf != null:
+				pf.set("mobile_fly_up", true)
 			return
 		var veh := _get_active_vehicle()
 		if veh != null and veh.has_method("set_mobile_boost"):
@@ -266,6 +285,9 @@ func _create_explore_controls(parent: Control) -> void:
 			p.call("try_jump")
 	)
 	_jump_btn.button_up.connect(func():
+		var pf := _get_player()
+		if pf != null:
+			pf.set("mobile_fly_up", false)
 		var veh := _get_active_vehicle()
 		if veh != null and veh.has_method("set_mobile_boost"):
 			veh.call("set_mobile_boost", false)
@@ -273,10 +295,15 @@ func _create_explore_controls(parent: Control) -> void:
 	_explore_group.add_child(_jump_btn)
 	_register_layout_item("explore_jump", _jump_btn, "跳跃 / 加速", "BR", Vector2(-286.0, -392.0), Vector2(114.0, 114.0))
 
-	# 右侧弧位 (B): 下蹲 / 载具刹车与鸣笛
+	# 右侧弧位 (B): 下蹲 / 载具刹车与鸣笛 / 飞行下降
 	_crouch_btn = _make_circle_btn("下蹲", 112.0, 22, Color(0.10, 0.11, 0.14, 0.54), Color(1.0, 1.0, 1.0, 0.34))
 	_crouch_btn.button_down.connect(func():
 		if _is_editing_layout:
+			return
+		if _is_flight_mode:
+			var pf := _get_player()
+			if pf != null:
+				pf.set("mobile_fly_down", true)
 			return
 		var veh := _get_active_vehicle()
 		if veh != null and veh.has_method("set_mobile_brake"):
@@ -285,6 +312,9 @@ func _create_explore_controls(parent: Control) -> void:
 		_tap_key(KEY_C)
 	)
 	_crouch_btn.button_up.connect(func():
+		var pf := _get_player()
+		if pf != null:
+			pf.set("mobile_fly_down", false)
 		var veh := _get_active_vehicle()
 		if veh != null and veh.has_method("set_mobile_brake"):
 			veh.call("set_mobile_brake", false)
@@ -313,20 +343,20 @@ func _create_explore_controls(parent: Control) -> void:
 	_explore_group.add_child(_era_btn)
 	_register_layout_item("explore_era", _era_btn, "时空穿越", "BL", Vector2(284.0, -392.0), Vector2(104.0, 104.0))
 
-	# 右上胶囊快捷栏（精简为 4 枚工具键：地图 / 背包 / 手账 / 拍照，清爽不拥挤）
+	# 右上胶囊快捷栏（地图 / 飞行 / 鸟瞰 / 背包 / 手账 / 拍照）
 	var top_bar := HBoxContainer.new()
 	top_bar.alignment = BoxContainer.ALIGNMENT_END
-	top_bar.add_theme_constant_override("separation", 10)
+	top_bar.add_theme_constant_override("separation", 8)
 	_explore_group.add_child(top_bar)
-	for item in [["地图", KEY_M], ["背包", KEY_B], ["手账", KEY_TAB], ["拍照", KEY_P]]:
-		var b := _make_pill_btn(str(item[0]), 88.0, 54.0, 20, Color(0.10, 0.11, 0.14, 0.60), Color(1.0, 1.0, 1.0, 0.35))
+	for item in [["地图", KEY_M], ["飞行", KEY_F], ["鸟瞰", KEY_N], ["背包", KEY_B], ["拍照", KEY_P]]:
+		var b := _make_pill_btn(str(item[0]), 82.0, 52.0, 19, Color(0.10, 0.11, 0.14, 0.60), Color(1.0, 1.0, 1.0, 0.35))
 		var kc: Key = item[1]
 		b.pressed.connect(func():
 			if not _is_editing_layout:
 				_tap_key(kc)
 		)
 		top_bar.add_child(b)
-	_register_layout_item("explore_top_bar", top_bar, "顶部快捷栏", "TR", Vector2(-332.0, 50.0), Vector2(390.0, 54.0))
+	_register_layout_item("explore_top_bar", top_bar, "顶部快捷栏", "TR", Vector2(-362.0, 50.0), Vector2(452.0, 52.0))
 
 
 func _create_combat_controls(parent: Control) -> void:
@@ -892,6 +922,14 @@ func _get_active_vehicle() -> Node:
 
 
 func _set_player_focus_zoom(on: bool) -> void:
+	var scene := get_tree().current_scene
+	if _is_combat_mode and scene != null:
+		var cc := scene.get_node_or_null("CombatComponent")
+		if cc != null and cc.has_method("get_active_weapon") and cc.has_method("set_melee_guard"):
+			var w: WeaponConfig = cc.call("get_active_weapon")
+			if w != null and w.kind == WeaponConfig.WeaponKind.MELEE:
+				cc.call("set_melee_guard", on)
+				return
 	var p := _get_player()
 	if p != null:
 		p.set("mobile_focus_zoom", on)
@@ -912,7 +950,8 @@ func _on_switch_weapon_pressed() -> void:
 		return
 	var cc := scene.get_node_or_null("CombatComponent")
 	if cc != null and cc.has_method("switch_weapon"):
-		_weapon_idx_hint = 1 - _weapon_idx_hint
+		var count: int = cc.weapons.size() if "weapons" in cc and cc.weapons.size() > 0 else 2
+		_weapon_idx_hint = (_weapon_idx_hint + 1) % count
 		cc.call("switch_weapon", _weapon_idx_hint)
 
 

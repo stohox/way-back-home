@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b83ec3qtwpud3"
-path="res://.godot/imported/tianliu_homecoming_2008_stone_well_rough.png-ba07486f5677b615eae857f0ac82fd44.ctex"
+path.s3tc="res://.godot/imported/tianliu_homecoming_2008_stone_well_rough.png-ba07486f5677b615eae857f0ac82fd44.s3tc.ctex"
+path.etc2="res://.godot/imported/tianliu_homecoming_2008_stone_well_rough.png-ba07486f5677b615eae857f0ac82fd44.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "47cf4550b3c22d1d01e22141913b657b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/tianliu_homecoming_2008_stone_well_rough.png"
-dest_files=["res://.godot/imported/tianliu_homecoming_2008_stone_well_rough.png-ba07486f5677b615eae857f0ac82fd44.ctex"]
+dest_files=["res://.godot/imported/tianliu_homecoming_2008_stone_well_rough.png-ba07486f5677b615eae857f0ac82fd44.s3tc.ctex", "res://.godot/imported/tianliu_homecoming_2008_stone_well_rough.png-ba07486f5677b615eae857f0ac82fd44.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -4,16 +4,19 @@
       "id": "tianliu_village",
       "name": "田六村",
       "subtitle": "205省道西岸 · 老屋与水井",
+      "icon": "🏡",
       "scene_id": "zhangbang_town",
       "chunk_id": "tianliu_village",
-      "position": {"x": -48.0, "y": 0.02, "z": -376.0, "rotation_y": 180.0},
+      "position": {"x": -48.0, "y": 0.05, "z": -376.0, "rotation_y": 180.0},
       "map_uv": {"x": 0.42, "y": 0.14},
-      "unlocked_by_default": true
+      "unlocked_by_default": true,
+      "direct_teleport": true
     },
     {
       "id": "qiaodong_market",
       "name": "桥东市场",
       "subtitle": "多岔路口广场 · 蜜雪与烧烤夜市",
+      "icon": "🏪",
       "scene_id": "zhangbang_town",
       "chunk_id": "qiaodong_market",
       "position": {"x": 20.0, "y": 0.05, "z": 42.0, "rotation_y": -148.0},
@@ -24,11 +27,89 @@
       "id": "central_school",
       "name": "中心小学 / 华一学校",
       "subtitle": "236省道东南段 · 校门与操场",
+      "icon": "🏫",
       "scene_id": "zhangbang_town",
       "chunk_id": "central_school",
-      "position": {"x": 122.0, "y": 0.02, "z": 151.0, "rotation_y": -145.0},
+      "position": {"x": 122.0, "y": 0.05, "z": 151.0, "rotation_y": -145.0},
       "map_uv": {"x": 0.82, "y": 0.84},
       "unlocked_by_default": false
+    },
+    {
+      "id": "qiaodong_plaza",
+      "name": "三角绿岛广场",
+      "subtitle": "桥东五岔路口 · 香樟树与电驴群",
+      "icon": "🌳",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "qiaodong_market",
+      "position": {"x": 24.5, "y": 0.12, "z": 39.5, "rotation_y": -135.0},
+      "unlocked_by_default": true,
+      "direct_teleport": true
+    },
+    {
+      "id": "qiaodong_nightmarket",
+      "name": "桥东烧烤夜市",
+      "subtitle": "236省道步行街 · 老王烧烤与羊肉串",
+      "icon": "🍢",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "qiaodong_market",
+      "position": {"x": 54.5, "y": 0.08, "z": 79.0, "rotation_y": 132.0},
+      "unlocked_by_default": true,
+      "direct_teleport": true
+    },
+    {
+      "id": "zhangbang_bridge_top",
+      "name": "张塝大桥桥心",
+      "subtitle": "蕲水河面全景 · 远眺双沙洲",
+      "icon": "🌉",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "qiaodong_market",
+      "position": {"x": -16.0, "y": 1.85, "z": -14.5, "rotation_y": -38.0},
+      "unlocked_by_default": true,
+      "direct_teleport": true
+    },
+    {
+      "id": "qiaoxi_riverbank",
+      "name": "桥西下河滩",
+      "subtitle": "下河石阶与金色沙滩 · 观水休憩",
+      "icon": "🌊",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "qiaodong_market",
+      "position": {"x": -52.5, "y": 0.12, "z": -28.0, "rotation_y": -100.0},
+      "unlocked_by_default": true,
+      "direct_teleport": true
+    },
+    {
+      "id": "s205_paddy_lookout",
+      "name": "205省道稻浪",
+      "subtitle": "田六村南侧乡道 · 风吹稻田与电杆",
+      "icon": "🌾",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "tianliu_village",
+      "position": {"x": -72.0, "y": 0.08, "z": -230.0, "rotation_y": 180.0},
+      "unlocked_by_default": true,
+      "direct_teleport": true
+    },
+    {
+      "id": "dongsheng_junction",
+      "name": "东升驾校路口",
+      "subtitle": "205省道西支路 · 预留学车场地",
+      "icon": "🚗",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "tianliu_village",
+      "position": {"x": -120.0, "y": 0.08, "z": -236.0, "rotation_y": 80.0},
+      "unlocked_by_default": true,
+      "direct_teleport": true
+    },
+    {
+      "id": "middle_school_gate",
+      "name": "张塝中学路口",
+      "subtitle": "田六村西北支路 · 远景山麓路口",
+      "icon": "🎓",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "tianliu_village",
+      "position": {"x": -96.0, "y": 0.08, "z": -468.0, "rotation_y": 54.0},
+      "unlocked_by_default": true,
+      "direct_teleport": true
     }
   ]
 }

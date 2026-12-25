@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnbuw2t2yalj7"
-path="res://.godot/imported/prop_nightmarket_table_set_Image_1.jpg-41bb0a39eb10b82c1319d131396a195b.ctex"
+path.s3tc="res://.godot/imported/prop_nightmarket_table_set_Image_1.jpg-41bb0a39eb10b82c1319d131396a195b.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_nightmarket_table_set_Image_1.jpg-41bb0a39eb10b82c1319d131396a195b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "569bd44a20f405d3cee5ed047d836112"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/prop_nightmarket_table_set_Image_1.jpg"
-dest_files=["res://.godot/imported/prop_nightmarket_table_set_Image_1.jpg-41bb0a39eb10b82c1319d131396a195b.ctex"]
+dest_files=["res://.godot/imported/prop_nightmarket_table_set_Image_1.jpg-41bb0a39eb10b82c1319d131396a195b.s3tc.ctex", "res://.godot/imported/prop_nightmarket_table_set_Image_1.jpg-41bb0a39eb10b82c1319d131396a195b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -8,7 +8,7 @@
       "giver_npc": "npc_uyghur_uncle",
       "giver_era": "2026",
       "giver_landmark": "qiaodong_market",
-      "giver_pos": {"x": 5.4, "y": 0.0, "z": -12.0},
+      "giver_pos": {"x": 9.65, "y": 0.04, "z": -14.86},
       "available_hint": "在 2026 年的桥东市场夜市，找新疆羊肉串摊的阿力木大叔聊聊",
       "reward_item": "cumin_keepsake",
       "steps": [
@@ -17,7 +17,7 @@
           "summary": "切回 2008 年（按 T 或触碰老物件），去桥东烧烤摊找老王打听当年的秘制孜然",
           "required_era": "2008",
           "target_landmark": "qiaodong_market",
-          "target_pos": {"x": -5.4, "y": 0.0, "z": -11.5},
+          "target_pos": {"x": 10.90, "y": 0.04, "z": -4.94},
           "turnin_npc": "npc_bbq_boss"
         },
         {
@@ -25,7 +25,7 @@
           "summary": "在 2008 年桥东烧烤摊旁找回「2008 铁皮孜然罐」",
           "required_era": "2008",
           "target_landmark": "qiaodong_market",
-          "target_pos": {"x": -6.8, "y": 0.0, "z": -9.8},
+          "target_pos": {"x": 10.48, "y": 0.04, "z": -9.12},
           "auto_trigger_type": "has_item",
           "auto_trigger_value": "vintage_cumin_jar"
         },
@@ -34,7 +34,7 @@
           "summary": "把铁皮孜然罐带给 2008 年年轻时的阿力木大叔，顺便帮他记下一笔老街坊的赊账单",
           "required_era": "2008",
           "target_landmark": "qiaodong_market",
-          "target_pos": {"x": 5.4, "y": 0.0, "z": -12.0},
+          "target_pos": {"x": 9.65, "y": 0.04, "z": -14.86},
           "turnin_npc": "npc_uyghur_uncle"
         },
         {
@@ -42,7 +42,7 @@
           "summary": "回到 2026 年的桥东夜市，把老照片与故事转交阿力木大叔",
           "required_era": "2026",
           "target_landmark": "qiaodong_market",
-          "target_pos": {"x": 5.4, "y": 0.0, "z": -12.0},
+          "target_pos": {"x": 9.65, "y": 0.04, "z": -14.86},
           "turnin_npc": "npc_uyghur_uncle"
         }
       ]

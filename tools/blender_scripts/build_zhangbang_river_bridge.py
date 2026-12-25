@@ -593,10 +593,11 @@ def build_river_valley_scene():
             s_center = -64.0 - col_idx * 30.0
             fx = cx_f + s_center * sec_f
             fz = float(gz_f)
-            # 避让 205 省道 (-66..-44) 和田六村 (-78..-18, z<-168)
-            if -68.0 < fx < -38.0:
+            # 避让 205 省道（精确随 z 追踪弯曲中线，留足 22m 净空杜绝大棚穿入乡道！）和田六村
+            road_x_w = -48.0 - 28.0 * math.sin(max(0.0, min(1.0, (fz + 356.0) / 300.0)) * math.pi)
+            if abs(fx - road_x_w) < 24.0:
                 continue
-            if fz < -165.0 and -85.0 < fx < -10.0:
+            if fz < -165.0 and -95.0 < fx < -10.0:
                 continue
             if math.hypot(fx - BRIDGE_WEST[0], fz - BRIDGE_WEST[1]) < 24.0:
                 continue
@@ -625,7 +626,7 @@ def build_river_valley_scene():
         bmesh.ops.recalc_face_normals(bm_fields, faces=bm_fields.faces)
         f_mesh = bpy.data.meshes.new("SM_WestBank_Paddies")
         bm_fields.to_mesh(f_mesh)
-        link_mesh_obj("SM_WestBank_Paddies", f_mesh, make_mat("Mat_WestPaddies", (0.38, 0.59, 0.23), roughness=0.92, specular=0.18))
+        link_mesh_obj("SM_WestBank_Paddies", f_mesh, make_mat("Mat_WestPaddies", (0.24, 0.39, 0.16), roughness=0.94, specular=0.14))
     bm_fields.free()
 
     if len(bm_gh.faces) > 0:
@@ -637,100 +638,58 @@ def build_river_valley_scene():
         link_mesh_obj("SM_WestBank_Greenhouses", gh_mesh, make_mat("Mat_GreenhouseWhite", (0.88, 0.91, 0.90), roughness=0.45))
     bm_gh.free()
 
-    # ---------- 1.5 两岸浓密多色河堤树带（对齐概念图翠绿饱满连片树冠！） ----------
+    # ---------- 1.5 两岸真树分布清单（导出 riverbank_trees.json 供 Godot MultiMesh 实例化真实香樟/垂柳/竹丛，彻底告别绿圆球！） ----------
     rng = random.Random(20080808)
-    bm_trunk = bmesh.new()
-    bm_crown_bright = bmesh.new()
-    bm_crown_deep = bmesh.new()
+    riverbank_trees = []
 
-    def add_tree(gx, gy, gz, scale=1.0, deep=False):
-        trunk_h = 2.4 * scale
-        m_t = Matrix.Translation(gd_to_bl(gx, gy + trunk_h * 0.5, gz))
-        bmesh.ops.create_cone(
-            bm_trunk, cap_ends=True, cap_tris=False, segments=6,
-            radius1=0.26 * scale, radius2=0.15 * scale, depth=trunk_h, matrix=m_t
-        )
-        bm_target = bm_crown_deep if deep else bm_crown_bright
-        offsets = [
-            (0.0, trunk_h + 1.55 * scale, 0.0, 2.35 * scale),
-            (1.10 * scale, trunk_h + 1.05 * scale, 0.65 * scale, 1.75 * scale),
-            (-1.00 * scale, trunk_h + 1.10 * scale, -0.70 * scale, 1.70 * scale),
-            (0.35 * scale, trunk_h + 2.35 * scale, -0.30 * scale, 1.45 * scale),
-        ]
-        for ox, oy, oz, rad in offsets:
-            m_c = Matrix.Translation(gd_to_bl(gx + ox, gy + oy, gz + oz))
-            bmesh.ops.create_icosphere(bm_target, subdivisions=2, radius=rad, matrix=m_c)
-
-    # 沿东西两岸堤顶密植连片河岸林（避开大桥桥头、下河台阶与桥东路口）
     e_vec = Vector((BRIDGE_EAST[0], BRIDGE_EAST[1]))
     w_vec = Vector((BRIDGE_WEST[0], BRIDGE_WEST[1]))
     for side in (-1.0, 1.0):
-        z_cursor = -255.0
+        z_cursor = -265.0
         idx_t = 0
         while z_cursor <= 175.0:
             cx = eval_river_center_x(z_cursor)
             dxdz = eval_river_dxdz(z_cursor)
             sec_scale = math.sqrt(1.0 + dxdz * dxdz)
-            # 稍微交错双排，形成饱满自然的连片绿林
             s_tree = side * (39.5 + (2.6 if idx_t % 2 == 0 else -1.2) + rng.uniform(-0.8, 1.2))
             tx = cx + s_tree * sec_scale
             tz = z_cursor + rng.uniform(-1.2, 1.2)
             idx_t += 1
 
-            if (Vector((tx, tz)) - e_vec).length < 13.5:
-                z_cursor += 5.8
+            if (Vector((tx, tz)) - e_vec).length < 14.0:
+                z_cursor += 6.2
                 continue
-            if (Vector((tx, tz)) - w_vec).length < 13.5:
-                z_cursor += 5.8
+            if (Vector((tx, tz)) - w_vec).length < 14.0:
+                z_cursor += 6.2
                 continue
             if side < 0 and -29.0 < tz < -19.0:
-                z_cursor += 5.8
+                z_cursor += 6.2
                 continue
             if side > 0 and 14.0 < tz < 36.0:
-                z_cursor += 5.8
+                z_cursor += 6.2
                 continue
 
-            ty = eval_terrain_height(tx, tz) - 0.18
-            add_tree(tx, ty, tz, scale=rng.uniform(0.95, 1.45), deep=(idx_t % 3 == 0))
-            z_cursor += rng.uniform(5.2, 7.6)
+            ty = eval_terrain_height(tx, tz) - 0.12
+            kind = "willow" if (idx_t % 3 == 0) else ("bamboo" if (idx_t % 7 == 0) else "camphor")
+            riverbank_trees.append({
+                "x": round(tx, 2),
+                "y": round(ty, 2),
+                "z": round(tz, 2),
+                "scale": round(rng.uniform(0.88, 1.32), 2),
+                "yaw": round(rng.uniform(0.0, 360.0), 1),
+                "kind": kind,
+            })
+            z_cursor += rng.uniform(6.2, 8.8)
 
-    # 河滩沙洲上的光滑柔顺低矮草丛（subdivisions=2，告别低模棱角）
-    for cx_s, cz_s, slen, swid, rot_deg, top_y in SANDBARS[:2]:
-        for bi in range(6):
-            ox = rng.uniform(-swid * 0.22, swid * 0.22)
-            oz = rng.uniform(-slen * 0.28, slen * 0.28)
-            m_b = Matrix.Translation(gd_to_bl(cx_s + ox, top_y + 0.22, cz_s + oz)) @ Matrix.Scale(0.55, 4, (0, 0, 1))
-            bmesh.ops.create_icosphere(bm_crown_deep, subdivisions=2, radius=rng.uniform(0.65, 1.15), matrix=m_b)
-
-    trunk_mesh = bpy.data.meshes.new("SM_Riverbank_Trunks")
-    bm_trunk.to_mesh(trunk_mesh)
-    bm_trunk.free()
-    link_mesh_obj("SM_Riverbank_Trunks", trunk_mesh, make_mat("Mat_TreeTrunk", (0.36, 0.25, 0.16), roughness=0.92))
-
-    crown_b_mesh = bpy.data.meshes.new("SM_Riverbank_FoliageBright")
-    bm_crown_bright.to_mesh(crown_b_mesh)
-    bm_crown_bright.free()
-    for p in crown_b_mesh.polygons:
-        p.use_smooth = True
-    link_mesh_obj("SM_Riverbank_FoliageBright", crown_b_mesh, make_mat("Mat_RiverFoliageBright", (0.28, 0.56, 0.21), roughness=0.86))
-
-    crown_d_mesh = bpy.data.meshes.new("SM_Riverbank_FoliageDeep")
-    bm_crown_deep.to_mesh(crown_d_mesh)
-    bm_crown_deep.free()
-    for p in crown_d_mesh.polygons:
-        p.use_smooth = True
-    link_mesh_obj("SM_Riverbank_FoliageDeep", crown_d_mesh, make_mat("Mat_RiverFoliageDeep", (0.17, 0.42, 0.18), roughness=0.88))
-
-    # ---------- 1.6 田六村周边一望无际的连片稻田田埂与稻浪层（低面合批，守住 60 FPS） ----------
+    # ---------- 1.6 田六村周边连片水田田埂 + 浅水镜面 + 导出稻田单元格（供 Godot MultiMesh 风吹稻浪！） ----------
     bm_ridge = bmesh.new()
-    bm_paddy_a = bmesh.new()
-    bm_paddy_b = bmesh.new()
+    bm_paddy_water = bmesh.new()
+    paddy_cells = []
 
     def add_box_bm(bm_t, gx, gy, gz, sx, sy, sz):
         m = Matrix.Translation(gd_to_bl(gx, gy, gz)) @ Matrix.Diagonal((sx, sz, sy, 1.0))
         bmesh.ops.create_cube(bm_t, size=1.0, matrix=m)
 
-    # 覆盖田六村东西南三侧与桥西至田六村沿线（避开 205 省道、田六村核心院落与蕲水河槽）
     paddy_x_min, paddy_x_max, cell_w = -260.0, 28.0, 22.0
     paddy_z_min, paddy_z_max, cell_d = -520.0, -90.0, 18.0
     px = paddy_x_min
@@ -741,10 +700,8 @@ def build_river_valley_scene():
         while pz < paddy_z_max:
             cx_p = px + cell_w * 0.5
             cz_p = pz + cell_d * 0.5
-            # 避开河谷下切区、田六村院落核心与远处山坡
             d_riv = signed_perp_dist_to_river(cx_p, cz_p)
             dist_tl = math.hypot(cx_p + 48.0, cz_p + 380.0)
-            # 粗略避开 205 省道主路带（x 在 -92..-38 附近随 z 略弯曲）
             road_x_approx = -48.0 - 28.0 * math.sin(max(0.0, min(1.0, (cz_p + 356.0) / 300.0)) * math.pi)
             near_s205 = (abs(cx_p - road_x_approx) < 15.5 and -385.0 <= cz_p <= -55.0)
             near_drive_branch = (abs(cz_p + 225.0) < 13.0 and -160.0 <= cx_p <= -55.0)
@@ -752,12 +709,18 @@ def build_river_valley_scene():
             yh = eval_terrain_height(cx_p, cz_p)
 
             if d_riv < -47.0 and dist_tl > 38.0 and not near_s205 and not near_drive_branch and not near_mid_branch and abs(yh) < 0.35:
-                # 稍微抬高的泥土田埂框（横+纵两条边，避免重复重叠）
-                add_box_bm(bm_ridge, cx_p, 0.08, pz, cell_w, 0.16, 0.55)
-                add_box_bm(bm_ridge, px, 0.08, cz_p, 0.55, 0.16, cell_d)
-                # 内部饱满稻禾块（深浅两种稻绿交替，呈现盛夏风吹稻浪层次）
-                target_paddy = bm_paddy_a if ((ix + iz) % 2 == 0) else bm_paddy_b
-                add_box_bm(target_paddy, cx_p, 0.14, cz_p, cell_w - 1.1, 0.24, cell_d - 1.1)
+                # 稍微抬高的湿润泥土田埂（压低高度避免乐高方块感）
+                add_box_bm(bm_ridge, cx_p, 0.06, pz, cell_w, 0.14, 0.68)
+                add_box_bm(bm_ridge, px, 0.06, cz_p, 0.68, 0.14, cell_d)
+                # 水田内部薄层反光浅水面（稻禾从水中长出！）
+                add_box_bm(bm_paddy_water, cx_p, 0.025, cz_p, cell_w - 0.85, 0.04, cell_d - 0.85)
+                paddy_cells.append({
+                    "cx": round(cx_p, 2),
+                    "cz": round(cz_p, 2),
+                    "w": cell_w - 1.4,
+                    "d": cell_d - 1.4,
+                    "variant": (ix + iz) % 2,
+                })
             pz += cell_d
             iz += 1
         px += cell_w
@@ -766,17 +729,19 @@ def build_river_valley_scene():
     ridge_mesh = bpy.data.meshes.new("SM_Tianliu_PaddyRidges")
     bm_ridge.to_mesh(ridge_mesh)
     bm_ridge.free()
-    link_mesh_obj("SM_Tianliu_PaddyRidges", ridge_mesh, make_mat("Mat_PaddyRidge", (0.14, 0.10, 0.045), roughness=0.96))
+    link_mesh_obj("SM_Tianliu_PaddyRidges", ridge_mesh, make_mat("Mat_PaddyRidge", (0.20, 0.16, 0.10), roughness=0.95))
 
-    paddy_a_mesh = bpy.data.meshes.new("SM_Tianliu_PaddyCropA")
-    bm_paddy_a.to_mesh(paddy_a_mesh)
-    bm_paddy_a.free()
-    link_mesh_obj("SM_Tianliu_PaddyCropA", paddy_a_mesh, make_mat("Mat_PaddyCropLush", (0.075, 0.26, 0.042), roughness=0.92))
+    paddy_w_mesh = bpy.data.meshes.new("SM_Tianliu_PaddyWater")
+    bm_paddy_water.to_mesh(paddy_w_mesh)
+    bm_paddy_water.free()
+    link_mesh_obj("SM_Tianliu_PaddyWater", paddy_w_mesh, make_mat("Mat_PaddyWater", (0.08, 0.16, 0.06), roughness=0.34, specular=0.35))
 
-    paddy_b_mesh = bpy.data.meshes.new("SM_Tianliu_PaddyCropB")
-    bm_paddy_b.to_mesh(paddy_b_mesh)
-    bm_paddy_b.free()
-    link_mesh_obj("SM_Tianliu_PaddyCropB", paddy_b_mesh, make_mat("Mat_PaddyCropGolden", (0.17, 0.32, 0.055), roughness=0.90))
+    os.makedirs(ENV_OUT_DIR, exist_ok=True)
+    with open(os.path.join(ENV_OUT_DIR, "riverbank_trees.json"), "w", encoding="utf-8") as tf:
+        json.dump({"trees": riverbank_trees}, tf, ensure_ascii=False, indent=2)
+    with open(os.path.join(ENV_OUT_DIR, "tianliu_paddy_cells.json"), "w", encoding="utf-8") as pf:
+        json.dump({"cells": paddy_cells}, pf, ensure_ascii=False, indent=2)
+    print(f"[RiverValley] Exported riverbank_trees({len(riverbank_trees)}) & paddy_cells({len(paddy_cells)})")
 
     # 导出河谷地形 GLB（显式导出顶点色 COLOR_0，彻底告别白色山体与白色地面！）
     os.makedirs(ENV_OUT_DIR, exist_ok=True)

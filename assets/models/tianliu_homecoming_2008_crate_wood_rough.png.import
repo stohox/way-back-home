@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5t7qs5d0ksqi"
-path="res://.godot/imported/tianliu_homecoming_2008_crate_wood_rough.png-bf6b347940b84f0501684c67adad0562.ctex"
+path.s3tc="res://.godot/imported/tianliu_homecoming_2008_crate_wood_rough.png-bf6b347940b84f0501684c67adad0562.s3tc.ctex"
+path.etc2="res://.godot/imported/tianliu_homecoming_2008_crate_wood_rough.png-bf6b347940b84f0501684c67adad0562.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "491c42f3a06fd7afca88777d44ab2dc2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/tianliu_homecoming_2008_crate_wood_rough.png"
-dest_files=["res://.godot/imported/tianliu_homecoming_2008_crate_wood_rough.png-bf6b347940b84f0501684c67adad0562.ctex"]
+dest_files=["res://.godot/imported/tianliu_homecoming_2008_crate_wood_rough.png-bf6b347940b84f0501684c67adad0562.s3tc.ctex", "res://.godot/imported/tianliu_homecoming_2008_crate_wood_rough.png-bf6b347940b84f0501684c67adad0562.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

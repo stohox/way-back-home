@@ -25,6 +25,12 @@ radius = 0.75
 [sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_exit"]
 size = Vector3(3.6, 2.6, 1.8)
 
+[sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_table_support"]
+size = Vector3(0.75, 0.78, 0.75)
+
+[sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_radio_support"]
+size = Vector3(0.70, 0.72, 0.70)
+
 [node name="TianliuVillage" type="Node3D"]
 script = ExtResource("1")
 scene_id = "tianliu_village"
@@ -41,6 +47,12 @@ light_energy = 1.65
 shadow_enabled = true
 
 [node name="Env2008" parent="Era2008" instance=ExtResource("11")]
+
+[node name="OldCameraSupport" type="StaticBody3D" parent="Era2008"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0.39, -7.1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/OldCameraSupport"]
+shape = SubResource("SubResource_BoxShape3D_table_support")
 
 [node name="OldCamera" type="Area3D" parent="Era2008"]
 transform = Transform3D(0.559, 0, 0.829, 0, 1, 0, -0.829, 0, 0.559, -4.75, 0.78, -7.1)
@@ -87,6 +99,12 @@ collision_layer = 2
 shape = SubResource("SubResource_SphereShape3D_obj")
 
 [node name="Model" parent="Era2008/Calendar2008" instance=ExtResource("15")]
+
+[node name="RadioSupport" type="StaticBody3D" parent="Era2008"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 0.36, -4.85)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Era2008/RadioSupport"]
+shape = SubResource("SubResource_BoxShape3D_radio_support")
 
 [node name="Radio" type="Area3D" parent="Era2008"]
 transform = Transform3D(0.914, 0, -0.407, 0, 1, 0, 0.407, 0, 0.914, 2.85, 0.72, -4.85)

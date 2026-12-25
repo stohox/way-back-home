@@ -1,0 +1,65 @@
+{
+  "props": [
+    {"id": "qd_bench_park_n", "model": "res://assets/models/props_opt/prop_park_bench.glb", "pos": [31.5, 0.36, 33.4], "yaw": 175.0, "scale": 1.0, "era": "both", "collider": [1.7, 0.84, 0.65]},
+    {"id": "qd_bench_park_se", "model": "res://assets/models/props_opt/prop_park_bench.glb", "pos": [36.8, 0.36, 37.8], "yaw": -60.0, "scale": 1.0, "era": "both", "collider": [1.7, 0.84, 0.65]},
+    {"id": "qd_bench_park_sw", "model": "res://assets/models/props_opt/prop_park_bench.glb", "pos": [29.4, 0.36, 38.6], "yaw": 52.0, "scale": 1.0, "era": "both", "collider": [1.7, 0.84, 0.65]},
+
+    {"id": "qd_trash_park", "model": "res://assets/models/props_opt/prop_street_trashcan.glb", "pos": [26.8, 0.36, 34.4], "yaw": 35.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_trash_prom_1", "model": "res://assets/models/props_opt/prop_street_trashcan.glb", "pos": [45.0, 0.04, 79.4], "yaw": 132.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_trash_prom_2", "model": "res://assets/models/props_opt/prop_street_trashcan.glb", "pos": [55.8, 0.04, 91.2], "yaw": 132.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_trash_ne_1", "model": "res://assets/models/props_opt/prop_street_trashcan.glb", "pos": [55.0, 0.04, 24.0], "yaw": -35.0, "scale": 1.0, "era": "both"},
+
+    {"id": "qd_hydrant_1", "model": "res://assets/models/props_opt/prop_fire_hydrant.glb", "pos": [41.5, 0.04, 72.5], "yaw": 132.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_hydrant_2", "model": "res://assets/models/props_opt/prop_fire_hydrant.glb", "pos": [66.5, 0.04, 32.0], "yaw": 0.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_hydrant_3", "model": "res://assets/models/props_opt/prop_fire_hydrant.glb", "pos": [12.0, 0.04, 37.5], "yaw": 120.0, "scale": 1.0, "era": "both"},
+
+    {"id": "qd_crate_1", "model": "res://assets/models/props_opt/prop_market_plastic_crate.glb", "pos": [45.8, 0.04, 80.6], "yaw": 42.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_crate_2", "model": "res://assets/models/props_opt/prop_market_plastic_crate.glb", "pos": [46.2, 0.04, 81.2], "yaw": 18.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_crate_3", "model": "res://assets/models/props_opt/prop_market_plastic_crate.glb", "pos": [52.4, 0.04, 87.9], "yaw": 54.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_crate_4", "model": "res://assets/models/props_opt/prop_market_plastic_crate.glb", "pos": [61.2, 0.04, 96.8], "yaw": 38.0, "scale": 1.0, "era": "both"},
+
+    {"id": "qd_handtruck_1", "model": "res://assets/models/props_opt/prop_hand_truck.glb", "pos": [48.2, 0.04, 83.4], "yaw": 118.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_handtruck_2", "model": "res://assets/models/props_opt/prop_hand_truck.glb", "pos": [69.0, 0.04, 31.5], "yaw": -10.0, "scale": 1.0, "era": "both"},
+
+    {"id": "qd_box_1", "model": "res://assets/models/props_opt/prop_cardboard_box.glb", "pos": [48.8, 0.04, 84.1], "yaw": 35.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_box_2", "model": "res://assets/models/props_opt/prop_cardboard_box.glb", "pos": [60.4, 0.04, 96.1], "yaw": 72.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_box_3", "model": "res://assets/models/props_opt/prop_cardboard_box.glb", "pos": [70.2, 0.04, 31.8], "yaw": 12.0, "scale": 1.0, "era": "both"},
+
+    {"id": "qd_trashbag_1", "model": "res://assets/models/props_opt/prop_trash_bag.glb", "pos": [44.6, 0.04, 79.9], "yaw": 20.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_trashbag_2", "model": "res://assets/models/props_opt/prop_trash_bag.glb", "pos": [55.2, 0.04, 91.6], "yaw": 145.0, "scale": 1.0, "era": "both"},
+
+    {"id": "qd_stool_1", "model": "res://assets/models/props_opt/prop_chinese_stool.glb", "pos": [43.2, 0.04, 78.7], "yaw": 120.0, "scale": 1.0, "era": "2008"},
+    {"id": "qd_stool_2", "model": "res://assets/models/props_opt/prop_chinese_stool.glb", "pos": [48.6, 0.04, 82.0], "yaw": 85.0, "scale": 1.0, "era": "both"},
+    {"id": "qd_stool_3", "model": "res://assets/models/props_opt/prop_chinese_stool.glb", "pos": [55.0, 0.04, 89.6], "yaw": 155.0, "scale": 1.0, "era": "both"},
+
+    {"id": "qd_pickup_green", "model": "res://assets/models/vehicles/veh_town_pickup_green.glb", "pos": [67.0, 0.04, 102.5], "yaw": 42.0, "scale": 1.0, "era": "both", "collider": [1.9, 1.7, 4.6]},
+    {"id": "qd_pickup_red", "model": "res://assets/models/vehicles/veh_town_pickup_red.glb", "pos": [84.5, 0.04, 29.8], "yaw": 84.0, "scale": 1.0, "era": "2026", "collider": [1.9, 1.7, 4.6]},
+    {"id": "qd_covered_car", "model": "res://assets/models/props_opt/veh_parked_covered_car.glb", "pos": [76.0, 0.04, 112.5], "yaw": 42.0, "scale": 1.0, "era": "2026", "collider": [1.8, 1.4, 4.3]},
+
+    {"id": "qd_sign_supermarket", "model": "res://assets/models/props_opt/arch_sign_supermarket.glb", "pos": [42.6, 0.04, 76.2], "yaw": -48.0, "scale": 0.88, "era": "2008"},
+    {"id": "qd_sign_hardware", "model": "res://assets/models/props_opt/arch_sign_hardware.glb", "pos": [50.2, 0.04, 86.2], "yaw": -48.0, "scale": 0.88, "era": "2008"},
+    {"id": "qd_sign_slogan_bridge", "model": "res://assets/models/props_opt/arch_sign_slogan.glb", "pos": [-55.5, 0.04, -58.0], "yaw": -145.0, "scale": 1.0, "era": "both"},
+
+    {"id": "tl_basket_1", "model": "res://assets/models/props_opt/prop_wicker_basket.glb", "pos": [-53.2, 0.02, -376.5], "yaw": 25.0, "scale": 1.0, "era": "2008"},
+    {"id": "tl_basket_2", "model": "res://assets/models/props_opt/prop_wicker_basket.glb", "pos": [-42.8, 0.02, -373.8], "yaw": 140.0, "scale": 1.0, "era": "2008"},
+    {"id": "tl_bucket_1", "model": "res://assets/models/props_opt/prop_wooden_bucket.glb", "pos": [-45.4, 0.02, -374.2], "yaw": 60.0, "scale": 1.0, "era": "2008"},
+    {"id": "tl_bucket_2", "model": "res://assets/models/props_opt/prop_wooden_bucket.glb", "pos": [-54.4, 0.02, -374.2], "yaw": 15.0, "scale": 1.0, "era": "both"},
+    {"id": "tl_crate_1", "model": "res://assets/models/props_opt/prop_wooden_crate.glb", "pos": [-55.6, 0.02, -380.2], "yaw": 88.0, "scale": 0.92, "era": "2008"},
+    {"id": "tl_crate_2", "model": "res://assets/models/props_opt/prop_wooden_crate.glb", "pos": [-40.5, 0.02, -381.4], "yaw": 12.0, "scale": 0.88, "era": "2008"},
+    {"id": "tl_barrel_1", "model": "res://assets/models/props_opt/prop_fuel_barrel.glb", "pos": [-56.8, 0.02, -378.8], "yaw": 0.0, "scale": 0.96, "era": "2008"},
+    {"id": "tl_stool_1", "model": "res://assets/models/props_opt/prop_chinese_stool.glb", "pos": [-42.0, 0.02, -375.5], "yaw": 48.0, "scale": 1.0, "era": "both"},
+    {"id": "tl_stool_2", "model": "res://assets/models/props_opt/prop_chinese_stool.glb", "pos": [-52.0, 0.02, -374.5], "yaw": 170.0, "scale": 1.0, "era": "both"},
+    {"id": "tl_fence_w1", "model": "res://assets/models/props_opt/arch_courtyard_fence.glb", "pos": [-58.8, 0.02, -384.0], "yaw": 90.0, "scale": 1.0, "era": "2008"},
+    {"id": "tl_fence_w2", "model": "res://assets/models/props_opt/arch_courtyard_fence.glb", "pos": [-58.8, 0.02, -381.5], "yaw": 90.0, "scale": 1.0, "era": "2008"},
+    {"id": "tl_fence_e1", "model": "res://assets/models/props_opt/arch_courtyard_fence.glb", "pos": [-37.2, 0.02, -383.5], "yaw": 90.0, "scale": 1.0, "era": "2008"},
+    {"id": "tl_clothesline_1", "model": "res://assets/models/props_opt/arch_clothesline.glb", "pos": [-56.8, 0.02, -370.5], "yaw": 18.0, "scale": 1.0, "era": "both"},
+    {"id": "tl_clothesline_2", "model": "res://assets/models/props_opt/arch_clothesline.glb", "pos": [-38.4, 0.02, -369.5], "yaw": -22.0, "scale": 1.0, "era": "2008"},
+    {"id": "tl_slogan_entry", "model": "res://assets/models/props_opt/arch_sign_slogan.glb", "pos": [-56.2, 0.02, -358.5], "yaw": 0.0, "scale": 1.0, "era": "both"},
+    {"id": "tl_pickup_2026", "model": "res://assets/models/vehicles/veh_town_pickup_green.glb", "pos": [-58.5, 0.02, -364.0], "yaw": 180.0, "scale": 1.0, "era": "2026", "collider": [1.9, 1.7, 4.6]},
+    {"id": "tl_covered_2026", "model": "res://assets/models/props_opt/veh_parked_covered_car.glb", "pos": [-37.5, 0.02, -364.5], "yaw": 175.0, "scale": 1.0, "era": "2026", "collider": [1.8, 1.4, 4.3]},
+
+    {"id": "cs_bench_1", "model": "res://assets/models/props_opt/prop_park_bench.glb", "pos": [144.2, 0.02, 179.0], "yaw": -145.0, "scale": 1.0, "era": "both", "collider": [1.7, 0.84, 0.65]},
+    {"id": "cs_bench_2", "model": "res://assets/models/props_opt/prop_park_bench.glb", "pos": [149.0, 0.02, 175.5], "yaw": -145.0, "scale": 1.0, "era": "both", "collider": [1.7, 0.84, 0.65]},
+    {"id": "cs_trash_1", "model": "res://assets/models/props_opt/prop_street_trashcan.glb", "pos": [126.5, 0.02, 162.8], "yaw": -55.0, "scale": 1.0, "era": "both"}
+  ]
+}

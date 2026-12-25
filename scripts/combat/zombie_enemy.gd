@@ -23,6 +23,7 @@ enum AIState {
 
 ## 共享网格/材质缓存（降低 Intel Iris Xe Draw Call 与显存开销）
 static var _shared_resources: Dictionary = {}
+static var _pool_variant_counter: int = 0
 
 var archetype: Archetype = Archetype.SHAMBLER
 var ai_state: AIState = AIState.POOLED
@@ -70,6 +71,21 @@ var _flash_mat: StandardMaterial3D = null
 var _telegraph_eye_mat: StandardMaterial3D = null
 var _idle_eye_mat: StandardMaterial3D = null
 
+## 派生写实丧尸原型引用（4 套乡村/小镇原型 + 骨骼姿态覆盖）
+var _using_rigged_variant: bool = false
+var _variant_root: Node3D = null
+var _variant_skel: Skeleton3D = null
+var _variant_anim_tree: AnimationTree = null
+var _variant_playback: Variant = null
+var _variant_materials: Array = []
+var _variant_head_tilt_sign: float = 1.0
+var _variant_current_anim: StringName = &""
+var _bone_idx_spine: int = -1
+var _bone_idx_chest: int = -1
+var _bone_idx_head: int = -1
+var _bone_idx_uarm_l: int = -1
+var _bone_idx_uarm_r: int = -1
+
 
 func _init() -> void:
 	collision_layer = CombatLayers.ENEMY_BODY
@@ -98,7 +114,8 @@ static func _ensure_shared_resources() -> void:
 	var leg_m := BoxMesh.new()
 	leg_m.size = Vector3(0.14, 0.68, 0.14)
 	var eye_m := SphereMesh.new()
-	eye_m.radius = 0.028
+	eye_m.radius = 0.014
+	eye_m.height = 0.028
 
 	var mat_shambler := StandardMaterial3D.new()
 	mat_shambler.albedo_color = Color(0.32, 0.37, 0.30)
@@ -182,61 +199,62 @@ func _build_structure() -> void:
 	visual_root.name = "VisualRoot"
 	add_child(visual_root)
 
-	# 双腿
-	for lx in [-0.14, 0.14]:
-		var leg := MeshInstance3D.new()
-		leg.mesh = _shared_resources["leg_mesh"]
-		leg.position = Vector3(lx, 0.35, 0.0)
-		visual_root.add_child(leg)
-		_body_meshes.append(leg)
-
 	torso_pivot = Node3D.new()
 	torso_pivot.name = "TorsoPivot"
 	torso_pivot.position = Vector3(0.0, 0.72, 0.0)
 	visual_root.add_child(torso_pivot)
 
-	var torso := MeshInstance3D.new()
-	torso.mesh = _shared_resources["torso_mesh"]
-	torso.position = Vector3(0.0, 0.32, 0.0)
-	torso_pivot.add_child(torso)
-	_body_meshes.append(torso)
-
-	head_mesh = MeshInstance3D.new()
-	head_mesh.mesh = _shared_resources["head_mesh"]
-	head_mesh.position = Vector3(0.0, 0.84, -0.04)
-	torso_pivot.add_child(head_mesh)
-	_body_meshes.append(head_mesh)
-
-	# 发光眼珠（前摇预警时高亮红光）
-	for ex in [-0.055, 0.055]:
-		var eye := MeshInstance3D.new()
-		eye.mesh = _shared_resources["eye_mesh"]
-		eye.material_override = _idle_eye_mat
-		eye.position = Vector3(ex, 0.03, -0.14)
-		eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		head_mesh.add_child(eye)
-		eye_light_meshes.append(eye)
-
-	# 双臂（前伸抓取姿势，起手前摇会高举）
 	left_arm = Node3D.new()
 	left_arm.position = Vector3(-0.29, 0.56, 0.0)
 	torso_pivot.add_child(left_arm)
-	var la_m := MeshInstance3D.new()
-	la_m.mesh = _shared_resources["arm_mesh"]
-	la_m.position = Vector3(0.0, -0.24, -0.14)
-	la_m.rotation.x = deg_to_rad(55.0)
-	left_arm.add_child(la_m)
-	_body_meshes.append(la_m)
 
 	right_arm = Node3D.new()
 	right_arm.position = Vector3(0.29, 0.56, 0.0)
 	torso_pivot.add_child(right_arm)
-	var ra_m := MeshInstance3D.new()
-	ra_m.mesh = _shared_resources["arm_mesh"]
-	ra_m.position = Vector3(0.0, -0.24, -0.14)
-	ra_m.rotation.x = deg_to_rad(55.0)
-	right_arm.add_child(ra_m)
-	_body_meshes.append(ra_m)
+
+	if not _try_build_rigged_variant():
+		# 兜底：若原型尚未导入，回退为轻量几何块占位
+		for lx in [-0.14, 0.14]:
+			var leg := MeshInstance3D.new()
+			leg.mesh = _shared_resources["leg_mesh"]
+			leg.position = Vector3(lx, 0.35, 0.0)
+			visual_root.add_child(leg)
+			_body_meshes.append(leg)
+
+		var torso := MeshInstance3D.new()
+		torso.mesh = _shared_resources["torso_mesh"]
+		torso.position = Vector3(0.0, 0.32, 0.0)
+		torso_pivot.add_child(torso)
+		_body_meshes.append(torso)
+
+		head_mesh = MeshInstance3D.new()
+		head_mesh.mesh = _shared_resources["head_mesh"]
+		head_mesh.position = Vector3(0.0, 0.84, -0.04)
+		torso_pivot.add_child(head_mesh)
+		_body_meshes.append(head_mesh)
+
+		for ex in [-0.055, 0.055]:
+			var eye := MeshInstance3D.new()
+			eye.mesh = _shared_resources["eye_mesh"]
+			eye.material_override = _idle_eye_mat
+			eye.position = Vector3(ex, 0.03, -0.14)
+			eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			head_mesh.add_child(eye)
+			eye_light_meshes.append(eye)
+
+		var la_m := MeshInstance3D.new()
+		la_m.mesh = _shared_resources["arm_mesh"]
+		la_m.position = Vector3(0.0, -0.24, -0.14)
+		la_m.rotation.x = deg_to_rad(55.0)
+		left_arm.add_child(la_m)
+		_body_meshes.append(la_m)
+
+		var ra_m := MeshInstance3D.new()
+		ra_m.mesh = _shared_resources["arm_mesh"]
+		ra_m.position = Vector3(0.0, -0.24, -0.14)
+		ra_m.rotation.x = deg_to_rad(55.0)
+		right_arm.add_child(ra_m)
+		_body_meshes.append(ra_m)
 
 	# 破韧可处决 / 前摇视觉提示标签（无文字说明也能直觉读懂状态）
 	stagger_indicator = Label3D.new()
@@ -252,7 +270,7 @@ func _build_structure() -> void:
 	var h_head := Hurtbox3D.new()
 	h_head.name = "Hurtbox_Head"
 	var s_head := SphereShape3D.new()
-	s_head.radius = 0.18
+	s_head.radius = 0.21
 	h_head.setup(self, DamageEvent.HitZone.HEAD, s_head, Vector3(0.0, 1.56, -0.04))
 	add_child(h_head)
 	hurtboxes.append(h_head)
@@ -315,6 +333,7 @@ func activate_from_pool(spawn_pos: Vector3, kind: Archetype, director: Node, pla
 
 	health.reset_full()
 	_apply_body_material(_base_mat)
+	NpcVariantFactory.set_hit_flash(_variant_materials, 0.0)
 	_set_eye_material(_idle_eye_mat)
 	stagger_indicator.visible = false
 	visual_root.rotation = Vector3.ZERO
@@ -330,6 +349,9 @@ func activate_from_pool(spawn_pos: Vector3, kind: Archetype, director: Node, pla
 		hb.monitorable = true
 	visible = true
 	ai_state = AIState.APPROACH
+	if _variant_anim_tree != null:
+		_variant_anim_tree.active = true
+		_set_variant_anim(&"Run" if archetype == Archetype.RUNNER else &"Walk")
 	set_physics_process(true)
 
 
@@ -338,6 +360,8 @@ func set_pooled_inactive() -> void:
 	ai_state = AIState.POOLED
 	visible = false
 	velocity = Vector3.ZERO
+	if _variant_anim_tree != null:
+		_variant_anim_tree.active = false
 	if body_collider != null:
 		body_collider.disabled = true
 	for hb in hurtboxes:
@@ -359,6 +383,14 @@ func is_winding_up() -> bool:
 	return ai_state == AIState.WINDUP
 
 
+func is_parryable_windup() -> bool:
+	return ai_state == AIState.WINDUP
+
+
+func is_boss() -> bool:
+	return false
+
+
 func is_staggered() -> bool:
 	return ai_state == AIState.STAGGERED or (health != null and health.is_staggered())
 
@@ -376,6 +408,7 @@ func apply_damage(event: DamageEvent) -> Dictionary:
 	if res.get("applied", false):
 		_hit_flash_timer = 0.10
 		_apply_body_material(_flash_mat)
+		NpcVariantFactory.set_hit_flash(_variant_materials, 1.0)
 		if event.knockback_impulse.length() > 0.01:
 			_knockback_vel += event.knockback_impulse
 	return res
@@ -411,6 +444,8 @@ func ensure_not_stuck_in_world() -> bool:
 func _physics_process(delta: float) -> void:
 	if ai_state == AIState.POOLED:
 		return
+	if _director != null and _director.has_method("get_enemy_time_scale"):
+		delta *= float(_director.call("get_enemy_time_scale"))
 	_frame_counter += 1
 	_step_cooldown = maxf(0.0, _step_cooldown - delta)
 
@@ -419,10 +454,12 @@ func _physics_process(delta: float) -> void:
 		_hit_flash_timer -= delta
 		if _hit_flash_timer <= 0.0 and ai_state != AIState.DEAD:
 			_apply_body_material(_base_mat)
+			NpcVariantFactory.set_hit_flash(_variant_materials, 0.0)
 
 	# 死亡倒地过渡与自动回池
 	if ai_state == AIState.DEAD:
 		_state_timer -= delta
+		_set_variant_anim(&"Idle")
 		visual_root.rotation.x = lerpf(visual_root.rotation.x, deg_to_rad(-86.0), minf(1.0, delta * 9.0))
 		if _state_timer <= 0.0:
 			set_pooled_inactive()
@@ -443,7 +480,10 @@ func _physics_process(delta: float) -> void:
 	match ai_state:
 		AIState.STAGGERED:
 			_state_timer -= delta
+			_set_variant_anim(&"Idle")
 			torso_pivot.rotation.x = lerpf(torso_pivot.rotation.x, deg_to_rad(28.0), minf(1.0, delta * 12.0))
+			if _using_rigged_variant:
+				visual_root.rotation.x = lerpf(visual_root.rotation.x, deg_to_rad(-22.0), minf(1.0, delta * 12.0))
 			velocity.x = _knockback_vel.x
 			velocity.z = _knockback_vel.z
 			_apply_gravity(delta)
@@ -452,9 +492,12 @@ func _physics_process(delta: float) -> void:
 				ai_state = AIState.APPROACH
 				stagger_indicator.visible = false
 				torso_pivot.rotation.x = 0.0
+				visual_root.rotation.x = 0.0
+				_set_variant_anim(&"Run" if archetype == Archetype.RUNNER else &"Walk")
 
 		AIState.WINDUP:
 			_state_timer -= delta
+			_set_variant_anim(&"Idle")
 			if target_valid and not player_phased:
 				_face_towards(_target_player.global_position, delta * 9.0)
 			# 前摇高举双臂 + 躯干后仰蓄力（极强视觉可读性）
@@ -462,6 +505,8 @@ func _physics_process(delta: float) -> void:
 			left_arm.rotation.x = lerpf(0.0, deg_to_rad(68.0), prog)
 			right_arm.rotation.x = lerpf(0.0, deg_to_rad(68.0), prog)
 			torso_pivot.rotation.x = lerpf(0.0, deg_to_rad(18.0), prog)
+			if _using_rigged_variant:
+				visual_root.rotation.x = lerpf(0.0, deg_to_rad(10.0), prog)
 			velocity.x = _knockback_vel.x
 			velocity.z = _knockback_vel.z
 			_apply_gravity(delta)
@@ -480,6 +525,8 @@ func _physics_process(delta: float) -> void:
 				left_arm.rotation.x = deg_to_rad(-28.0)
 				right_arm.rotation.x = deg_to_rad(-28.0)
 				torso_pivot.rotation.x = deg_to_rad(-20.0)
+				if _using_rigged_variant:
+					visual_root.rotation.x = deg_to_rad(-16.0)
 				attack_strike_requested.emit(self, attack_damage, attack_reach)
 
 		AIState.ATTACK:
@@ -501,12 +548,15 @@ func _physics_process(delta: float) -> void:
 			left_arm.rotation.x = lerpf(left_arm.rotation.x, 0.0, minf(1.0, delta * 8.0))
 			right_arm.rotation.x = lerpf(right_arm.rotation.x, 0.0, minf(1.0, delta * 8.0))
 			torso_pivot.rotation.x = lerpf(torso_pivot.rotation.x, 0.0, minf(1.0, delta * 8.0))
+			if _using_rigged_variant:
+				visual_root.rotation.x = lerpf(visual_root.rotation.x, 0.0, minf(1.0, delta * 8.0))
 			velocity.x = _knockback_vel.x
 			velocity.z = _knockback_vel.z
 			_apply_gravity(delta)
 			move_and_slide()
 			if _state_timer <= 0.0:
 				ai_state = AIState.APPROACH
+				_set_variant_anim(&"Run" if archetype == Archetype.RUNNER else &"Walk")
 
 		AIState.APPROACH:
 			_process_approach(delta, target_valid, player_phased)
@@ -591,11 +641,15 @@ func _process_approach(delta: float, target_valid: bool, player_phased: bool) ->
 	if desired_dir.length() > 0.1:
 		_face_towards(global_position + desired_dir, delta * 7.5)
 	_walk_phase += delta * (spd * 3.1)
-	var limp := 0.24 if health.is_crippled() else 0.08
+	var limp := 0.24 if health.is_crippled() else 0.06
 	torso_pivot.rotation.z = sin(_walk_phase) * limp
 	torso_pivot.rotation.x = lerpf(torso_pivot.rotation.x, deg_to_rad(-10.0), minf(1.0, delta * 6.0))
 	left_arm.rotation.x = sin(_walk_phase) * 0.22
 	right_arm.rotation.x = -sin(_walk_phase) * 0.22
+	if _using_rigged_variant:
+		visual_root.rotation.z = sin(_walk_phase) * limp
+		visual_root.rotation.x = lerpf(visual_root.rotation.x, deg_to_rad(-6.0), minf(1.0, delta * 6.0))
+		_set_variant_anim(&"Run" if (archetype == Archetype.RUNNER and not health.is_crippled()) else &"Walk")
 
 
 func _try_ray_step_assist(dir: Vector3) -> void:
@@ -630,7 +684,9 @@ func _cancel_windup_to_approach() -> void:
 	left_arm.rotation.x = 0.0
 	right_arm.rotation.x = 0.0
 	torso_pivot.rotation.x = 0.0
+	visual_root.rotation.x = 0.0
 	ai_state = AIState.APPROACH
+	_set_variant_anim(&"Run" if archetype == Archetype.RUNNER else &"Walk")
 
 
 func _release_token_if_held() -> void:
@@ -701,4 +757,111 @@ func _on_died(_last_event: DamageEvent) -> void:
 	for hb in hurtboxes:
 		hb.monitorable = false
 	_apply_body_material(_base_mat)
+	NpcVariantFactory.set_hit_flash(_variant_materials, 0.0)
+	_set_variant_anim(&"Idle")
 	died_with_pos.emit(self, global_position, _last_headshot)
+
+
+func _try_build_rigged_variant() -> bool:
+	var keys := NpcVariantFactory.get_prototype_keys()
+	var proto_pick: String = keys[_pool_variant_counter % keys.size()]
+	_pool_variant_counter += 1
+	_variant_head_tilt_sign = 1.0 if (_pool_variant_counter % 2 == 0) else -1.0
+
+	var recipe := NpcVariantFactory.build_random_recipe(7000 + _pool_variant_counter * 37, [proto_pick], true)
+	var built := NpcVariantFactory.instantiate_variant(recipe, "zombie_%d" % _pool_variant_counter)
+	if not bool(built.get("ok", false)):
+		return false
+
+	_using_rigged_variant = true
+	_variant_root = built["root"] as Node3D
+	# Blender 导出正面朝 +Z，ZombieEnemy 逻辑正面朝 -Z，旋转 180° 对齐
+	_variant_root.rotation.y = PI
+	visual_root.add_child(_variant_root)
+
+	_variant_skel = built.get("skeleton") as Skeleton3D
+	_variant_anim_tree = built.get("anim_tree") as AnimationTree
+	_variant_playback = built.get("playback")
+	_variant_materials = built.get("materials", [])
+
+	if _variant_skel != null:
+		_bone_idx_spine = _variant_skel.find_bone("Spine")
+		_bone_idx_chest = _variant_skel.find_bone("Chest")
+		_bone_idx_head = _variant_skel.find_bone("Head")
+		_bone_idx_uarm_l = _variant_skel.find_bone("UpperArm.L")
+		_bone_idx_uarm_r = _variant_skel.find_bone("UpperArm.R")
+
+		# 将发光眼珠挂到 Head 骨骼随头部动作同步摆动
+		if _bone_idx_head != -1:
+			var ba := BoneAttachment3D.new()
+			ba.name = "ZombieEyeAttach"
+			ba.bone_name = "Head"
+			_variant_skel.add_child(ba)
+			for ex in [-0.032, 0.032]:
+				var eye := MeshInstance3D.new()
+				eye.mesh = _shared_resources["eye_mesh"]
+				eye.material_override = _idle_eye_mat
+				eye.position = Vector3(ex, 0.025, 0.102)
+				eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				ba.add_child(eye)
+				eye_light_meshes.append(eye)
+
+	if _variant_anim_tree != null and _variant_anim_tree.has_signal("mixer_applied"):
+		_variant_anim_tree.mixer_applied.connect(_apply_zombie_bone_posture)
+
+	return true
+
+
+func _set_variant_anim(anim_name: StringName) -> void:
+	if not _using_rigged_variant or _variant_playback == null:
+		return
+	if _variant_current_anim == anim_name:
+		return
+	_variant_current_anim = anim_name
+	_variant_playback.travel(anim_name)
+
+
+func _apply_zombie_bone_posture() -> void:
+	if not _using_rigged_variant or _variant_skel == null:
+		return
+	if ai_state == AIState.POOLED or ai_state == AIState.DEAD:
+		return
+
+	var spine_pitch := deg_to_rad(12.0 if archetype == Archetype.SHAMBLER else 16.0)
+	var arm_reach_deg := -62.0
+	var head_tilt := deg_to_rad(13.0 * _variant_head_tilt_sign)
+
+	match ai_state:
+		AIState.WINDUP:
+			var prog := clampf(1.0 - _state_timer / maxf(0.05, windup_duration), 0.0, 1.0)
+			spine_pitch = lerpf(deg_to_rad(10.0), deg_to_rad(-12.0), prog)
+			arm_reach_deg = lerpf(-65.0, -116.0, prog)
+		AIState.ATTACK:
+			spine_pitch = deg_to_rad(24.0)
+			arm_reach_deg = -42.0
+		AIState.STAGGERED:
+			spine_pitch = deg_to_rad(26.0)
+			arm_reach_deg = -18.0
+			head_tilt = deg_to_rad(22.0 * _variant_head_tilt_sign)
+		AIState.RECOVERY:
+			spine_pitch = deg_to_rad(14.0)
+			arm_reach_deg = -46.0
+
+	if _bone_idx_spine != -1:
+		var r := _variant_skel.get_bone_pose_rotation(_bone_idx_spine)
+		_variant_skel.set_bone_pose_rotation(_bone_idx_spine, Quaternion(Vector3.RIGHT, spine_pitch * 0.55) * r)
+	if _bone_idx_chest != -1:
+		var r := _variant_skel.get_bone_pose_rotation(_bone_idx_chest)
+		_variant_skel.set_bone_pose_rotation(_bone_idx_chest, Quaternion(Vector3.RIGHT, spine_pitch * 0.45) * r)
+	if _bone_idx_head != -1:
+		var r := _variant_skel.get_bone_pose_rotation(_bone_idx_head)
+		_variant_skel.set_bone_pose_rotation(_bone_idx_head, Quaternion(Vector3.FORWARD, head_tilt) * r)
+
+	var arm_idx_pair := [[_bone_idx_uarm_l, 1.0], [_bone_idx_uarm_r, -1.0]]
+	for pair in arm_idx_pair:
+		var arm_idx: int = pair[0]
+		var side_sign: float = pair[1]
+		if arm_idx == -1:
+			continue
+		var arm_delta_basis := Basis(Vector3.RIGHT, deg_to_rad(arm_reach_deg)) * Basis(Vector3.BACK, deg_to_rad(14.0 * side_sign))
+		NpcVariantFactory._apply_world_bone_rot(_variant_skel, arm_idx, arm_delta_basis)

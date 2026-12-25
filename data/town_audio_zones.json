@@ -1,0 +1,117 @@
+{
+  "zones": [
+    {
+      "id": "paddy_wind",
+      "name": "田六村稻田风声",
+      "audio_id": "amb_paddy_wind",
+      "eras": ["2008", "2026"],
+      "volume_db_2008": -5.5,
+      "volume_db_2026": -8.5,
+      "high_altitude_breeze_floor": 0.42,
+      "points": [
+        {"x": -72.0, "z": -230.0, "inner_radius": 38.0, "outer_radius": 135.0},
+        {"x": -48.0, "z": -345.0, "inner_radius": 28.0, "outer_radius": 100.0},
+        {"x": -112.0, "z": -250.0, "inner_radius": 22.0, "outer_radius": 80.0}
+      ]
+    },
+    {
+      "id": "qishui_river",
+      "name": "蕲水河水声",
+      "audio_id": "amb_river_water",
+      "eras": ["2008", "2026"],
+      "volume_db_2008": -6.0,
+      "volume_db_2026": -7.0,
+      "altitude_fade_start": 12.0,
+      "altitude_fade_end": 62.0,
+      "points": [
+        {"x": -16.0, "z": -14.5, "inner_radius": 22.0, "outer_radius": 72.0},
+        {"x": -52.5, "z": -28.0, "inner_radius": 24.0, "outer_radius": 78.0},
+        {"x": -14.0, "z": -165.0, "inner_radius": 20.0, "outer_radius": 70.0}
+      ]
+    },
+    {
+      "id": "qiaodong_market",
+      "name": "桥东集市环境音",
+      "audio_id": "amb_market_crowd",
+      "eras": ["2008", "2026"],
+      "volume_db_2008": -7.5,
+      "volume_db_2026": -8.5,
+      "altitude_fade_start": 12.0,
+      "altitude_fade_end": 60.0,
+      "points": [
+        {"x": 24.5, "z": 39.5, "inner_radius": 28.0, "outer_radius": 86.0}
+      ]
+    },
+    {
+      "id": "nightmarket_bbq",
+      "name": "桥东烧烤夜市炭火滋啦",
+      "audio_id": "amb_nightmarket_bbq",
+      "eras": ["2026"],
+      "volume_db_2008": -40.0,
+      "volume_db_2026": -7.5,
+      "altitude_fade_start": 8.0,
+      "altitude_fade_end": 36.0,
+      "active_start_hour": 17.0,
+      "active_end_hour": 4.5,
+      "inactive_scale": 0.15,
+      "points": [
+        {"x": 54.5, "z": 79.0, "inner_radius": 14.0, "outer_radius": 48.0}
+      ]
+    },
+    {
+      "id": "central_school",
+      "name": "中心小学操场环境音",
+      "audio_id": "amb_school_yard",
+      "eras": ["2008", "2026"],
+      "volume_db_2008": -7.5,
+      "volume_db_2026": -13.5,
+      "altitude_fade_start": 14.0,
+      "altitude_fade_end": 68.0,
+      "periodic_sfx_2008": {
+        "sfx_id": "school_bell",
+        "min_interval": 48.0,
+        "max_interval": 82.0,
+        "volume_db": -11.0,
+        "min_weight": 0.45
+      },
+      "points": [
+        {"x": 122.0, "z": 151.0, "inner_radius": 32.0, "outer_radius": 92.0}
+      ]
+    }
+  ],
+  "surfaces": [
+    {
+      "sfx": "step_water",
+      "priority": 100,
+      "eras": ["2008", "2026"],
+      "regions": [
+        {"x": -52.5, "z": -28.0, "radius": 18.0}
+      ]
+    },
+    {
+      "sfx": "step_wood",
+      "priority": 90,
+      "eras": ["2008", "2026"],
+      "regions": [
+        {"x": -16.0, "z": -14.5, "radius": 14.0}
+      ]
+    },
+    {
+      "sfx": "step_grass",
+      "priority": 60,
+      "eras": ["2008", "2026"],
+      "regions": [
+        {"x": -72.0, "z": -230.0, "radius": 58.0},
+        {"x": 24.5, "z": 39.5, "radius": 11.0}
+      ]
+    },
+    {
+      "sfx": "step_dirt",
+      "priority": 30,
+      "eras": ["2008"],
+      "regions": [
+        {"x": -48.0, "z": -376.0, "radius": 85.0}
+      ]
+    }
+  ]
+}

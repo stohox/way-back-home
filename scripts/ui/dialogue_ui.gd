@@ -12,6 +12,10 @@ var _current_choices_count: int = 0
 func _ready() -> void:
 	layer = 25
 	visible = false
+	if speaker_label != null and ResourceLoader.exists("res://assets/fonts/SourceHanSerifSC-Heavy.ttf"):
+		var serif := load("res://assets/fonts/SourceHanSerifSC-Heavy.ttf") as Font
+		if serif != null:
+			speaker_label.add_theme_font_override("font", serif)
 	if DialogueManager != null:
 		DialogueManager.dialogue_started.connect(_on_dialogue_started)
 		DialogueManager.node_changed.connect(_on_node_changed)

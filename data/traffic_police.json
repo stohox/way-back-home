@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "feature_id": "traffic_police_2026",
+  "module_key": "traffic_police",
+  "active_eras": ["2026"],
+  "max_points": 12,
+  "speed_camera_zones": [
+    {
+      "id": "zhangbang_bridge_cam",
+      "label": "张塝大桥测速点",
+      "x": -16.0,
+      "y": 0.0,
+      "z": -14.0,
+      "radius": 26.0,
+      "speed_limit_ms": 8.5,
+      "speed_limit_kmh": 30,
+      "violation_id": "speeding"
+    },
+    {
+      "id": "qiaodong_market_cam",
+      "label": "桥东集市执勤点",
+      "x": 40.5,
+      "y": 0.0,
+      "z": 58.0,
+      "radius": 22.0,
+      "speed_limit_ms": 7.0,
+      "speed_limit_kmh": 25,
+      "violation_id": "reckless_driving"
+    }
+  ],
+  "violations": {
+    "speeding": {
+      "label": "超速行驶",
+      "points": 3,
+      "fine_rmb": 100,
+      "cooldown_sec": 8.0,
+      "message": "嘀——！张塝大桥限速 30，超速扣 3 分、罚 100 元！"
+    },
+    "reckless_driving": {
+      "label": "集市飙车",
+      "points": 4,
+      "fine_rmb": 150,
+      "cooldown_sec": 9.0,
+      "message": "嘀——！桥东集市人多开慢点！扣 4 分、罚 150 元！"
+    },
+    "wrong_way": {
+      "label": "逆行闯道",
+      "points": 3,
+      "fine_rmb": 100,
+      "cooldown_sec": 8.0,
+      "message": "嘀——！省道逆行危险！扣 3 分、罚 100 元！"
+    },
+    "sidewalk": {
+      "label": "冲上人行道",
+      "points": 2,
+      "fine_rmb": 50,
+      "cooldown_sec": 6.0,
+      "message": "嘀——！别往人行道上开，扣 2 分、罚 50 元！"
+    },
+    "stall_bump": {
+      "label": "蹭翻路边摊",
+      "points": 3,
+      "fine_rmb": 200,
+      "cooldown_sec": 8.0,
+      "message": "哎呀！赔老板摊位损失 200 元，交警再扣 3 分！"
+    }
+  },
+  "suspended_message": "12 分已扣完！驾照暂扣——回东升驾校找张教练重考科目二！",
+  "retake_message": "张教练：“方向盘打早了半圈！行吧，这次算你过，12 分恢复，上路慢点开！”"
+}

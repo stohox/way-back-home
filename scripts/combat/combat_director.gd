@@ -11,12 +11,26 @@ extends Node
 
 signal wave_started(wave_index: int, total_to_spawn: int)
 signal wave_cleared(wave_index: int)
+signal boss_prep_started(prep_seconds: float)
+signal boss_checkpoint_reached()
+signal boss_spawned(boss: EliteBossEnemy)
+signal boss_defeated(total_kills: int)
 signal all_waves_victory(total_kills: int)
 signal enemy_count_changed(alive_count: int, remaining_in_wave: int, total_kills: int)
+
+enum BossStage {
+	WAVES,
+	BOSS_PREP,
+	BOSS_ACTIVE,
+	BOSS_DEFEATED,
+}
 
 const POOL_SIZE := 12
 const MAX_ACTIVE_ZOMBIES := 10
 const TOTAL_WAVES := 3
+const BOSS_PREP_SECONDS := 3.0
+const BOSS_VICTORY_DELAY := 2.2
+const AMMO_FAILSAFE_INTERVAL := 25.0
 
 const WAVE_SPECS := [
 	{"count": 6, "max_concurrent": 5, "runner_ratio": 0.20, "max_tokens": 1, "post_gap": 0.45, "spawn_interval": 2.4},
@@ -45,12 +59,18 @@ var player: CharacterBody3D = null
 var combat_component: CombatComponent = null
 
 var _pool: Array[ZombieEnemy] = []
+var boss_enemy: EliteBossEnemy = null
 var _active_token_holders: Array[ZombieEnemy] = []
 var _global_attack_gap_timer: float = 0.0
 var _pickups: Array[Area3D] = []
 
-## 波次状态
+## 波次与 Boss 阶段状态
 var current_wave: int = 0
+var boss_stage: BossStage = BossStage.WAVES
+var boss_checkpoint_unlocked: bool = false
+var _boss_prep_timer: float = 0.0
+var _boss_victory_timer: float = 0.0
+var _ammo_failsafe_timer: float = 0.0
 var _wave_pending_spawns: int = 0
 var _wave_spawn_timer: float = 0.0
 var _between_wave_timer: float = 0.0
@@ -85,11 +105,31 @@ func _build_pool() -> void:
 		z.attack_strike_requested.connect(_on_zombie_attack_strike)
 		_pool.append(z)
 
+	boss_enemy = EliteBossEnemy.new()
+	boss_enemy.name = "EliteBoss_Butcher"
+	container.add_child(boss_enemy)
+	boss_enemy.boss_attack_hit.connect(_on_boss_attack_hit)
+	boss_enemy.boss_summon_requested.connect(_on_boss_summon_requested)
+	boss_enemy.boss_died.connect(_on_boss_died)
+	boss_enemy.boss_callout_requested.connect(_on_boss_callout_requested)
+
 
 func start_encounter() -> void:
 	reset_encounter()
 	_director_running = true
 	_begin_wave(1)
+
+
+## 从 Boss 检查点直接开始精英头目战（阵亡重来 / F5 开发直达）
+func start_from_boss_checkpoint(skip_intro: bool = false) -> void:
+	stop_encounter()
+	current_wave = TOTAL_WAVES
+	boss_checkpoint_unlocked = true
+	_global_attack_gap_timer = 0.0
+	_between_wave_timer = 0.0
+	_wave_pending_spawns = 0
+	_director_running = true
+	_spawn_boss_now(skip_intro)
 
 
 func stop_encounter() -> void:
@@ -98,12 +138,19 @@ func stop_encounter() -> void:
 	for z in _pool:
 		if is_instance_valid(z):
 			z.set_pooled_inactive()
+	if boss_enemy != null and is_instance_valid(boss_enemy):
+		boss_enemy.deactivate()
 	_clear_pickups()
 
 
 func reset_encounter() -> void:
 	stop_encounter()
 	current_wave = 0
+	boss_stage = BossStage.WAVES
+	boss_checkpoint_unlocked = false
+	_boss_prep_timer = 0.0
+	_boss_victory_timer = 0.0
+	_ammo_failsafe_timer = 0.0
 	total_kills = 0
 	max_concurrent_tokens_observed = 0
 	frustum_violation_spawns = 0
@@ -115,11 +162,28 @@ func is_player_phased() -> bool:
 	return combat_component != null and combat_component.is_chrono_phased
 
 
+func get_enemy_time_scale() -> float:
+	if combat_component != null and combat_component.has_method("get_enemy_time_scale"):
+		return float(combat_component.call("get_enemy_time_scale"))
+	return 1.0
+
+
 func get_active_zombies() -> Array[ZombieEnemy]:
 	var res: Array[ZombieEnemy] = []
 	for z in _pool:
 		if is_instance_valid(z) and z.is_active():
 			res.append(z)
+	return res
+
+
+## 返回当前全部敌对目标（活跃丧尸 + 活跃精英 Boss），供闪避反推与时空震荡波统一遍历
+func get_hostile_targets() -> Array:
+	var res: Array = []
+	for z in _pool:
+		if is_instance_valid(z) and z.is_active():
+			res.append(z)
+	if boss_enemy != null and is_instance_valid(boss_enemy) and boss_enemy.is_active():
+		res.append(boss_enemy)
 	return res
 
 
@@ -135,9 +199,11 @@ func get_active_token_count() -> int:
 	return _active_token_holders.size()
 
 
-## Attack Token 申请入口（强制并发上限 + 全局攻击间隔，避免多怪重叠瞬秒）
+## Attack Token 申请入口（强制并发上限 + 全局攻击间隔 + Boss 出招期间互斥，避免重叠瞬秒）
 func request_attack_token(zombie: ZombieEnemy) -> bool:
 	_prune_token_holders()
+	if boss_enemy != null and is_instance_valid(boss_enemy) and boss_enemy.is_active() and boss_enemy.is_busy_attacking():
+		return false
 	if zombie in _active_token_holders:
 		return true
 	if _global_attack_gap_timer > 0.0:
@@ -164,6 +230,9 @@ func on_era_switched(era: String) -> void:
 		if is_instance_valid(z) and z.is_active():
 			z.set_nav_era_layer(_current_nav_layer)
 			z.ensure_not_stuck_in_world()
+	if boss_enemy != null and is_instance_valid(boss_enemy) and boss_enemy.is_active():
+		boss_enemy.set_nav_era_layer(_current_nav_layer)
+		boss_enemy.ensure_not_stuck_in_world()
 
 
 func _physics_process(delta: float) -> void:
@@ -180,6 +249,23 @@ func _physics_process(delta: float) -> void:
 
 	# 补给拾取检测（玩家靠近 1.4m 自动拾取）
 	_tick_pickups(delta)
+
+	# Boss 终局战状态机分支
+	if boss_stage == BossStage.BOSS_PREP:
+		_boss_prep_timer -= delta
+		if _boss_prep_timer <= 0.0:
+			_spawn_boss_now(false)
+		return
+	elif boss_stage == BossStage.BOSS_ACTIVE:
+		_tick_boss_ammo_failsafe(delta)
+		return
+	elif boss_stage == BossStage.BOSS_DEFEATED:
+		_boss_victory_timer -= delta
+		if _boss_victory_timer <= 0.0:
+			_director_running = false
+			boss_defeated.emit(total_kills)
+			all_waves_victory.emit(total_kills)
+		return
 
 	if _between_wave_timer > 0.0:
 		_between_wave_timer -= delta
@@ -206,13 +292,108 @@ func _physics_process(delta: float) -> void:
 	if _wave_pending_spawns <= 0 and alive == 0:
 		wave_cleared.emit(current_wave)
 		if current_wave >= TOTAL_WAVES:
-			_director_running = false
-			all_waves_victory.emit(total_kills)
+			_enter_boss_prep()
 		else:
 			_between_wave_timer = 3.2
 			# 波次间隙奖励一次弹药补给
 			if combat_component != null:
 				combat_component.add_ammo(8)
+
+
+func _enter_boss_prep() -> void:
+	boss_stage = BossStage.BOSS_PREP
+	boss_checkpoint_unlocked = true
+	_boss_prep_timer = BOSS_PREP_SECONDS
+	if combat_component != null:
+		combat_component.add_ammo(12)
+		combat_component.heal_player(40.0)
+		combat_component.refill_flasks()
+	boss_checkpoint_reached.emit()
+	boss_prep_started.emit(BOSS_PREP_SECONDS)
+
+
+func _spawn_boss_now(skip_intro: bool) -> void:
+	if boss_enemy == null or not is_instance_valid(boss_enemy):
+		return
+	boss_stage = BossStage.BOSS_ACTIVE
+	_ammo_failsafe_timer = AMMO_FAILSAFE_INTERVAL
+	var spawn_pt := _pick_boss_spawn()
+	boss_enemy.spawn_boss(spawn_pt, self, player, _current_nav_layer, skip_intro)
+	boss_spawned.emit(boss_enemy)
+
+
+func _pick_boss_spawn() -> Vector3:
+	if player == null:
+		return Vector3(0.0, 0.05, -16.5)
+	var space := scene_root.get_world_3d().direct_space_state
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.42
+	cap.height = 2.15
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.collision_mask = CombatLayers.WORLD | CombatLayers.ENEMY_BODY
+
+	var best_pt := Vector3(0.0, 0.05, -16.5)
+	var best_score := -1.0
+	for pt in SPAWN_CANDIDATES:
+		var dist := pt.distance_to(player.global_position)
+		if dist < 8.0:
+			continue
+		q.transform = Transform3D.IDENTITY.translated(pt + Vector3(0.0, 1.12, 0.0))
+		if not space.intersect_shape(q, 4).is_empty():
+			continue
+		# 优先挑距离 10~18m 开阔点，视野气势最佳
+		var score := 24.0 - absf(dist - 13.0)
+		if score > best_score:
+			best_score = score
+			best_pt = pt
+	return best_pt
+
+
+func _tick_boss_ammo_failsafe(delta: float) -> void:
+	if combat_component == null:
+		return
+	_ammo_failsafe_timer -= delta
+	if _ammo_failsafe_timer > 0.0:
+		return
+	_ammo_failsafe_timer = AMMO_FAILSAFE_INTERVAL
+	var total_ammo := combat_component.mag_ammo + combat_component.reserve_ammo
+	if total_ammo > 4:
+		return
+	for p in _pickups:
+		if is_instance_valid(p) and str(p.get_meta("pickup_kind", "")) == "ammo":
+			return
+	var pt := _pick_frustum_safe_spawn()
+	if pt == Vector3.INF:
+		pt = SPAWN_CANDIDATES[0]
+	_spawn_pickup(pt + Vector3(0.0, 0.35, 0.0), "ammo")
+	combat_component.combat_callout.emit("场地边缘出现应急 9mm 弹药补给！", Color(0.96, 0.88, 0.48))
+
+
+func _on_boss_attack_hit(boss: EliteBossEnemy, damage: float, knockback_dir: Vector3, knockback_force: float, trauma: float, is_unblockable: bool = false) -> void:
+	if combat_component != null:
+		combat_component.receive_boss_attack(boss, damage, knockback_dir, knockback_force, trauma, is_unblockable)
+
+
+func _on_boss_summon_requested(count: int) -> void:
+	for _i in range(count):
+		_spawn_one_zombie(1.0) # 狂暴二阶段召唤全员狂奔者
+
+
+func _on_boss_died(_boss: EliteBossEnemy, _world_pos: Vector3) -> void:
+	total_kills += 1
+	boss_stage = BossStage.BOSS_DEFEATED
+	_boss_victory_timer = BOSS_VICTORY_DELAY
+	# Boss 倒下后清退残余小怪，聚焦胜利演出
+	for z in _pool:
+		if is_instance_valid(z) and z.is_active():
+			z.set_pooled_inactive()
+	_active_token_holders.clear()
+
+
+func _on_boss_callout_requested(text: String, col: Color) -> void:
+	if combat_component != null:
+		combat_component.combat_callout.emit(text, col)
 
 
 func _begin_wave(wave_idx: int) -> void:

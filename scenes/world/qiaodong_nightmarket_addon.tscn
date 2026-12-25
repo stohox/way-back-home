@@ -6,12 +6,12 @@
 [ext_resource type="PackedScene" path="res://assets/models/props/prop_nightmarket_table_set.glb" id="4"]
 
 [sub_resource type="BoxShape3D" id="SubResource_NightmarketTableSet"]
-size = Vector3(1.65, 0.91, 1.65)
+size = Vector3(1.65, 0.74, 1.65)
 
 [node name="QiaodongNightmarketAddon" type="Node3D"]
 
 [node name="StallBBQ" type="Area3D" parent="."]
-transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -5.6, 0.0, -11.5)
+transform = Transform3D(0.125, 0.0, -0.992, 0.0, 1.0, 0.0, 0.992, 0.0, 0.125, 12.00, 0.04, -5.08)
 script = ExtResource("1")
 stall_id = "stall_bbq"
 stall_name = "老王烧烤摊"
@@ -22,21 +22,21 @@ sign_text_2026 = "老王无烟烧烤 · 欢迎扫码"
 collider_size = Vector3(2.45, 1.35, 0.85)
 
 [node name="NpcBBQBozz" type="Area3D" parent="."]
-transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -4.5, 0.0, -11.5)
+transform = Transform3D(0.125, 0.0, -0.992, 0.0, 1.0, 0.0, 0.992, 0.0, 0.125, 10.90, 0.04, -4.94)
 script = ExtResource("2")
 npc_id = "npc_bbq_boss"
 display_name = "烧烤老王"
 interaction_verb = "搭话"
 
 [node name="CuminJarPickup" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0.88, -9.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.48, 0.74, -9.12)
 script = ExtResource("3")
 item_id = "vintage_cumin_jar"
 item_name = "2008 铁皮孜然罐"
 visible_in_eras = ["2008"]
 
 [node name="StallXinjiangKebab" type="Area3D" parent="."]
-transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 5.6, 0.0, -12.0)
+transform = Transform3D(0.125, 0.0, -0.992, 0.0, 1.0, 0.0, 0.992, 0.0, 0.125, 10.74, 0.04, -15.00)
 script = ExtResource("1")
 stall_id = "stall_xinjiang_kebab"
 stall_name = "新疆羊肉串摊"
@@ -44,29 +44,29 @@ model_path_2008 = "res://assets/models/props/prop_xinjiang_kebab_stall.glb"
 model_path_2026 = "res://assets/models/props/prop_xinjiang_kebab_stall.glb"
 sign_text_2008 = "正宗新疆羊肉串 · 1元/串"
 sign_text_2026 = "正宗新疆红柳大串 · 欢迎扫码"
-collider_size = Vector3(2.60, 1.35, 0.85)
+collider_size = Vector3(2.50, 1.35, 0.85)
 
 [node name="NpcAlimu" type="Area3D" parent="."]
-transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 4.5, 0.0, -12.0)
+transform = Transform3D(0.125, 0.0, -0.992, 0.0, 1.0, 0.0, 0.992, 0.0, 0.125, 9.65, 0.04, -14.86)
 script = ExtResource("2")
 npc_id = "npc_uyghur_uncle"
 display_name = "阿力木大叔"
 interaction_verb = "聊聊"
 
 [node name="NightmarketTableSet1" type="StaticBody3D" parent="."]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -4.8, 0.0, -7.8)
+transform = Transform3D(0.125, 0.0, -0.992, 0.0, 1.0, 0.0, 0.992, 0.0, 0.125, 10.48, 0.04, -9.12)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NightmarketTableSet1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.455, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
 shape = SubResource("SubResource_NightmarketTableSet")
 
 [node name="Model" parent="NightmarketTableSet1" instance=ExtResource("4")]
 
 [node name="NightmarketTableSet2" type="StaticBody3D" parent="."]
-transform = Transform3D(0.966, 0.0, -0.259, 0.0, 1.0, 0.0, 0.259, 0.0, 0.966, 4.8, 0.0, -8.2)
+transform = Transform3D(0.125, 0.0, -0.992, 0.0, 1.0, 0.0, 0.992, 0.0, 0.125, 9.23, 0.04, -19.04)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NightmarketTableSet2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.455, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
 shape = SubResource("SubResource_NightmarketTableSet")
 
 [node name="Model" parent="NightmarketTableSet2" instance=ExtResource("4")]

@@ -112,6 +112,74 @@ static func _synthesize(sfx_id: String) -> AudioStreamWAV:
 				var f := 880.0 if t < 0.06 else 1175.0
 				return sin(TAU * f * t) * exp(-t * 18.0) * 0.48
 			)
+		"boss_roar":
+			return _build_wav(0.75, func(t: float, dur: float, rng: RandomNumberGenerator) -> float:
+				var env := sin(PI * clampf(t / dur, 0.0, 1.0)) * exp(-t * 1.1)
+				var f := lerpf(118.0, 62.0, t / dur) + 14.0 * sin(t * 28.0)
+				var growl := signf(sin(TAU * f * t)) * 0.42 + sin(TAU * (f * 0.5) * t) * 0.40
+				var grit := rng.randf_range(-0.32, 0.32)
+				return clampf((growl + grit) * env * 0.92, -1.0, 1.0)
+			)
+		"boss_danger":
+			return _build_wav(0.32, func(t: float, _dur: float, _rng: RandomNumberGenerator) -> float:
+				var env := exp(-t * 8.5) * clampf(t / 0.015, 0.0, 1.0)
+				var a := sin(TAU * 620.0 * t) * 0.52
+				var b := sin(TAU * 876.0 * t) * 0.46 # 增四度不协和警报感（只狼“危”风味）
+				return clampf((a + b) * env, -1.0, 1.0)
+			)
+		"boss_slam":
+			return _build_wav(0.36, func(t: float, _dur: float, rng: RandomNumberGenerator) -> float:
+				var sub := sin(TAU * (82.0 * exp(-t * 7.0)) * t) * exp(-t * 9.5) * 0.85
+				var debris := rng.randf_range(-0.85, 0.85) * exp(-t * 16.0) * 0.55
+				return clampf(sub + debris, -1.0, 1.0)
+			)
+		"boss_parried":
+			return _build_wav(0.28, func(t: float, _dur: float, _rng: RandomNumberGenerator) -> float:
+				var ring1 := sin(TAU * 1320.0 * t) * exp(-t * 14.0) * 0.55
+				var ring2 := sin(TAU * 1980.0 * t) * exp(-t * 18.0) * 0.42
+				var punch := sin(TAU * 220.0 * t) * exp(-t * 28.0) * 0.35
+				return clampf(ring1 + ring2 + punch, -1.0, 1.0)
+			)
+		"boss_wall_stun":
+			return _build_wav(0.30, func(t: float, _dur: float, rng: RandomNumberGenerator) -> float:
+				var thump := sin(TAU * (68.0 * exp(-t * 6.0)) * t) * exp(-t * 11.0) * 0.90
+				var crack := rng.randf_range(-0.7, 0.7) * exp(-t * 26.0) * 0.48
+				return clampf(thump + crack, -1.0, 1.0)
+			)
+		"shotgun_blast":
+			return _build_wav(0.34, func(t: float, _dur: float, rng: RandomNumberGenerator) -> float:
+				var boom := sin(TAU * (115.0 * exp(-t * 10.0)) * t) * exp(-t * 11.0) * 0.88
+				var blast := rng.randf_range(-1.0, 1.0) * exp(-t * 14.0) * 0.85
+				return clampf(boom + blast, -1.0, 1.0)
+			)
+		"heavy_slash":
+			return _build_wav(0.24, func(t: float, dur: float, rng: RandomNumberGenerator) -> float:
+				var env := sin(PI * clampf(t / dur, 0.0, 1.0))
+				var metal := sin(TAU * lerpf(540.0, 160.0, t / dur) * t) * 0.48
+				var wind := rng.randf_range(-0.7, 0.7) * 0.52
+				return clampf((metal + wind) * env, -1.0, 1.0)
+			)
+		"firebomb_boom":
+			return _build_wav(0.45, func(t: float, _dur: float, rng: RandomNumberGenerator) -> float:
+				var glass := sin(TAU * 2400.0 * t) * exp(-t * 48.0) * 0.42
+				var whoosh := rng.randf_range(-1.0, 1.0) * exp(-t * 6.5) * 0.75
+				var low := sin(TAU * 75.0 * t) * exp(-t * 9.0) * 0.65
+				return clampf(glass + whoosh + low, -1.0, 1.0)
+			)
+		"fury_activate":
+			return _build_wav(0.50, func(t: float, dur: float, _rng: RandomNumberGenerator) -> float:
+				var env := exp(-t * 4.0) * clampf(t / 0.025, 0.0, 1.0)
+				var rise := lerpf(240.0, 760.0, t / dur)
+				var chord := sin(TAU * rise * t) * 0.50 + sin(TAU * (rise * 1.5) * t) * 0.35 + sin(TAU * 95.0 * t) * 0.45
+				return clampf(chord * env, -1.0, 1.0)
+			)
+		"blood_wave":
+			return _build_wav(0.32, func(t: float, dur: float, rng: RandomNumberGenerator) -> float:
+				var env := sin(PI * clampf(t / dur, 0.0, 1.0))
+				var slice := sin(TAU * lerpf(420.0, 110.0, t / dur) * t) * 0.55
+				var hiss := rng.randf_range(-0.6, 0.6) * 0.45
+				return clampf((slice + hiss) * env, -1.0, 1.0)
+			)
 		_:
 			return null
 

@@ -18,7 +18,7 @@ var is_combat_session: bool = false
 
 var _object_catalog_cache: Dictionary = {}
 
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 const SAVE_PATH := "user://saves/save_slot_1.json"
 const SETTINGS_PATH := "user://settings.cfg"
 
@@ -29,6 +29,9 @@ var npc_flags: Dictionary = {}
 var unlocked_landmarks: Array[String] = ["tianliu_village"]
 var town_player_pos: Dictionary = {}
 var vehicle_unlocked: bool = false
+
+## v3 插件化模块存档分舱（各外围玩法统一按 module_key 读写，禁止继续往顶层平铺新字段）
+var modules: Dictionary = {}
 
 const ALL_OBJECTS: Array[String] = [
 	"old_camera", "water_well", "calendar_2008", "radio",
@@ -111,6 +114,47 @@ func set_npc_flag(flag_key: String, value: Variant = true, auto_save: bool = tru
 
 func get_npc_flag(flag_key: String, default_val: Variant = false) -> Variant:
 	return npc_flags.get(flag_key, default_val)
+
+
+## 读取插件模块存档分舱（返回深拷贝，避免外部误改脏引用）
+func get_module(module_id: String) -> Dictionary:
+	var raw: Variant = modules.get(module_id, {})
+	if raw is Dictionary:
+		return (raw as Dictionary).duplicate(true)
+	return {}
+
+
+## 整体写入插件模块存档分舱（独立战斗会话下自动拦截）
+func set_module(module_id: String, data: Dictionary, auto_save: bool = true) -> void:
+	if is_combat_session or module_id.is_empty():
+		return
+	modules[module_id] = data.duplicate(true)
+	state_changed.emit()
+	if auto_save:
+		save_game()
+
+
+## 增量更新插件模块存档分舱中的单个键（独立战斗会话下自动拦截）
+func patch_module(module_id: String, key: String, value: Variant, auto_save: bool = true) -> void:
+	if is_combat_session or module_id.is_empty() or key.is_empty():
+		return
+	var bucket: Dictionary = {}
+	var existing: Variant = modules.get(module_id, {})
+	if existing is Dictionary:
+		bucket = (existing as Dictionary).duplicate(true)
+	bucket[key] = value
+	modules[module_id] = bucket
+	state_changed.emit()
+	if auto_save:
+		save_game()
+
+
+## 安全读取插件模块存档分舱中的单个字段
+func get_module_value(module_id: String, key: String, default_val: Variant = null) -> Variant:
+	var existing: Variant = modules.get(module_id, {})
+	if existing is Dictionary:
+		return (existing as Dictionary).get(key, default_val)
+	return default_val
 
 
 func unlock_landmark(landmark_id: String, auto_save: bool = true) -> bool:
@@ -224,6 +268,7 @@ func save_game() -> bool:
 		"unlocked_landmarks": unlocked_landmarks,
 		"town_player_pos": town_player_pos,
 		"vehicle_unlocked": vehicle_unlocked,
+		"modules": modules,
 	}
 
 	var dir := DirAccess.open("user://")
@@ -294,6 +339,10 @@ func load_game() -> bool:
 	town_player_pos = raw_tpos.duplicate(true) if raw_tpos is Dictionary else {}
 	vehicle_unlocked = bool(data.get("vehicle_unlocked", false))
 
+	# v3 插件化模块分舱（兼容 v1/v2 旧档，缺失时初始化为空字典）
+	var raw_modules = data.get("modules", {})
+	modules = raw_modules.duplicate(true) if raw_modules is Dictionary else {}
+
 	if EraController != null:
 		EraController.current_era = current_era
 		EraController.travel_count = travel_count
@@ -350,6 +399,7 @@ func reset_to_initial() -> void:
 	unlocked_landmarks.append("tianliu_village")
 	town_player_pos.clear()
 	vehicle_unlocked = false
+	modules.clear()
 	if EraController != null:
 		EraController.current_era = "2008"
 		EraController.travel_count = 0
