@@ -131,11 +131,12 @@ func _spawn_instanced_trees_and_bamboo() -> void:
 		# 桥东核心三角绿岛使用精建香樟 + 少量优化 prop_town_tree 混搭丰富剪影
 		camphor_xforms.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos))
 
-	# 2.3 田六村外围竹林与农家香樟 + 中心小学操场围墙外背景绿林（彻底消灭光秃围墙与空山！）
+	# 2.3 田六村外围竹林与宗祠后山翠竹 + 中心小学操场围墙外背景绿林（彻底消灭光秃围墙与空山！）
 	var village_bamboo := [
 		Vector3(-76.0, 0.0, -396.0), Vector3(-82.0, 0.0, -384.0), Vector3(-78.0, 0.0, -370.0),
 		Vector3(-74.0, 0.0, -356.0), Vector3(-20.0, 0.0, -395.0), Vector3(-16.0, 0.0, -378.0),
-		Vector3(-22.0, 0.0, -362.0), Vector3(-34.0, 0.0, -408.0), Vector3(-62.0, 0.0, -408.0),
+		Vector3(-22.0, 0.0, -362.0), Vector3(-32.0, 0.0, -412.0), Vector3(-42.0, 0.0, -419.0),
+		Vector3(-54.0, 0.0, -419.0), Vector3(-75.0, 0.0, -412.0),
 	]
 	for i in range(village_bamboo.size()):
 		var p: Vector3 = village_bamboo[i]
@@ -143,9 +144,12 @@ func _spawn_instanced_trees_and_bamboo() -> void:
 		bamboo_xforms.append(Transform3D(Basis(Vector3.UP, float(i) * 1.15).scaled(Vector3.ONE * sc), p))
 
 	var perimeter_camphors := [
-		# 田六村口与 S205 沿途点景树（远离路面 > 11m）
-		[Vector3(-32.0, 0.0, -350.0), 1.12],
-		[Vector3(-64.0, 0.0, -346.0), 1.05],
+		# 田六村口、田氏宗祠两侧守望古樟与 S205 沿途点景树（远离路面与宗祠本体）
+		[Vector3(-28.0, 0.0, -350.0), 1.12],
+		[Vector3(-64.0, 0.0, -342.0), 1.05],
+		[Vector3(-35.5, 0.0, -396.0), 1.16],
+		[Vector3(-37.5, 0.0, -416.0), 1.22],
+		[Vector3(-58.5, 0.0, -416.0), 1.20],
 		[Vector3(-42.0, 0.0, -290.0), 1.08],
 		[Vector3(-88.0, 0.0, -256.0), 1.15],
 		[Vector3(-54.0, 0.0, -210.0), 1.02],
@@ -264,13 +268,13 @@ func _spawn_wild_grass_and_river_rocks() -> void:
 				var sy := rng.randf_range(0.82, 1.35)
 				grass_xforms.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(sx, sy, rng.randf_range(0.85, 1.35))), Vector3(gp.x, 0.0, gp.y)))
 
-	# 4.2 田六村房屋周边与水井草坪点缀野草（告别光秃绿桌布！）
+	# 4.2 田六村房屋外围与宗祠后院点缀野草（避开青石祠前广场与主村道）
 	var tl_grass_rings := [
-		Vector3(-58.5, 0.0, -388.0), Vector3(-62.0, 0.0, -376.0), Vector3(-60.0, 0.0, -365.0),
-		Vector3(-37.5, 0.0, -388.0), Vector3(-34.5, 0.0, -374.0), Vector3(-36.5, 0.0, -362.0),
-		Vector3(-54.0, 0.0, -396.0), Vector3(-42.0, 0.0, -396.0), Vector3(-48.0, 0.0, -400.0),
-		Vector3(-68.0, 0.0, -382.0), Vector3(-28.0, 0.0, -382.0), Vector3(-66.0, 0.0, -368.0),
-		Vector3(-30.0, 0.0, -368.0), Vector3(-56.0, 0.0, -354.0), Vector3(-40.0, 0.0, -354.0),
+		Vector3(-67.5, 0.0, -378.0), Vector3(-67.0, 0.0, -364.0), Vector3(-65.0, 0.0, -352.0),
+		Vector3(-29.0, 0.0, -378.0), Vector3(-29.0, 0.0, -364.0), Vector3(-29.5, 0.0, -346.0),
+		Vector3(-58.0, 0.0, -417.0), Vector3(-48.0, 0.0, -419.0), Vector3(-38.0, 0.0, -417.0),
+		Vector3(-70.0, 0.0, -382.0), Vector3(-27.0, 0.0, -382.0), Vector3(-68.0, 0.0, -368.0),
+		Vector3(-28.0, 0.0, -368.0), Vector3(-61.0, 0.0, -346.0), Vector3(-33.5, 0.0, -335.0),
 	]
 	for p in tl_grass_rings:
 		var yaw := rng.randf_range(0.0, TAU)

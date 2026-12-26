@@ -75,6 +75,24 @@
       "heat": 22.0,
       "cooldown_sec": 8.0,
       "bark": "大热天下河玩水，可别被大人撞见！"
+    },
+    "assault_resident": {
+      "label": "打闹路人",
+      "heat": 24.0,
+      "cooldown_sec": 0.4,
+      "bark": "糟了！惹到街坊，联防队追过来了！"
+    },
+    "assault_police": {
+      "label": "冲撞联防",
+      "heat": 32.0,
+      "cooldown_sec": 0.4,
+      "bark": "大事不好！全村联防和大人都出动了！"
+    },
+    "hit_and_run": {
+      "label": "驾车撞人",
+      "heat": 36.0,
+      "cooldown_sec": 0.5,
+      "bark": "哎呀！开车撞到人了，快追！"
     }
   },
   "safe_zones": {

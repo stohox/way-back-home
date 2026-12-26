@@ -119,22 +119,17 @@ static func _build_paddy_wind_loop(duration: float) -> AudioStreamWAV:
 	rng.seed = 20080715
 	var lp1 := 0.0
 	var lp2 := 0.0
-	# 低通叠加形成风吹稻浪起伏 + 相位积分夏蝉（避免非积分 FM 产生的频移啸叫）
-	var cicada_phase := 0.0
+	# 低通叠加形成柔和温暖的稻浪微风（去除刺耳高频正弦蝉鸣）
 	for i in range(n):
 		var t := float(i) / float(SAMPLE_RATE)
 		var white := rng.randf_range(-1.0, 1.0)
-		var gust := 0.55 + 0.32 * sin(TAU * t / duration) + 0.13 * sin(TAU * 2.0 * t / duration + 1.1)
-		lp1 = lerpf(lp1, white, 0.055)
-		lp2 = lerpf(lp2, lp1, 0.14)
-		var swish := (lp1 - lp2) * 0.55 * gust
+		var gust := 0.55 + 0.30 * sin(TAU * t / duration) + 0.15 * sin(TAU * 2.0 * t / duration + 1.1)
+		lp1 = lerpf(lp1, white, 0.045)
+		lp2 = lerpf(lp2, lp1, 0.12)
+		var swish := (lp1 - lp2) * 0.48 * gust
 		var rumble := lp2 * 0.72 * (0.65 + 0.35 * sin(TAU * t / duration - 0.5))
-		var cicada_env := maxf(0.0, sin(TAU * t / duration + 0.4))
-		var cicada_freq := 4180.0 + 160.0 * sin(TAU * 14.0 * t)
-		cicada_phase = fmod(cicada_phase + TAU * cicada_freq / float(SAMPLE_RATE), TAU)
-		var cicada := sin(cicada_phase) * 0.025 * cicada_env
-		raw[i] = clampf((rumble + swish) * 0.72 + cicada, -1.0, 1.0)
-	_normalize_rms(raw, 0.042, 0.32)
+		raw[i] = clampf((rumble + swish) * 0.70, -1.0, 1.0)
+	_normalize_rms(raw, 0.036, 0.28)
 	return _crossfade_to_loop_wav(raw, int(0.45 * SAMPLE_RATE))
 
 

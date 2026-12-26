@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "feature_id": "qichun_dialect",
+  "module_key": "qichun_dialect",
+  "entries": [
+    {"id": "mo_shi", "word": "么事 / 吃么司", "pinyin": "me sì / qī me sī", "meaning": "什么事 / 今天吃什么", "era": "2008 & 2026", "speaker": "张塝镇乡音", "example": "镇得吃么司？（今天吃什么？）", "audio_path": "res://assets/audio/dialect/dialect_01_qi_me_si.ogg"},
+    {"id": "ke_nar", "word": "克 / 歇哈", "pinyin": "kè / xiē hā", "meaning": "去某处 / 歇一会儿", "era": "2008 & 2026", "speaker": "张塝镇乡音", "example": "你就歇哈啦，我克给它浇点水，顺便把插线板理哈。", "audio_path": "res://assets/audio/dialect/dialect_02_jie_shui.ogg"},
+    {"id": "guai_zi", "word": "要得 / 拐子", "pinyin": "yào dé / guǎi zǐ", "meaning": "行、好的 / 对哥们的亲切称呼", "era": "2008 & 2026", "speaker": "张塝镇乡音", "example": "要得，周末克看哈。", "audio_path": "res://assets/audio/dialect/dialect_03_yao_de.ogg"},
+    {"id": "nao_xin", "word": "黑夜 / 算算了", "pinyin": "hēi yè / suàn suàn le", "meaning": "晚上 / 不行算了吧", "era": "2026", "speaker": "张塝镇乡音", "example": "算算了，商场黑夜八点就关门了，我吃饭还要吃到七点多。", "audio_path": "res://assets/audio/dialect/dialect_04_hei_ye.ogg"},
+    {"id": "mo_huang", "word": "莫慌 / 莫生气", "pinyin": "mò huāng", "meaning": "别着急 / 别生气", "era": "2008 & 2026", "speaker": "黄冈蕲春童声", "example": "你也莫生气呀，哥！", "audio_path": "res://assets/audio/dialect/dialect_05_mo_sheng_qi.ogg"},
+    {"id": "zao_wu", "word": "摆谱子怪大滴", "pinyin": "guài dà dī", "meaning": "派头很大、架势十足（怪=非常）", "era": "2008", "speaker": "黄冈蕲春乡音", "example": "奶奶摆的谱子，怪大滴！", "audio_path": "res://assets/audio/dialect/dialect_06_nai_nai_pu_zi.ogg"},
+    {"id": "de_wei", "word": "得味 / 扎扎实实", "pinyin": "dé wèi", "meaning": "味道真地道 / 痛快实在", "era": "2008 & 2026", "speaker": "黄冈蕲春童声", "example": "周末约几个朋友去烧烤店撸串，扎扎实实吃了两小时！", "audio_path": "res://assets/audio/dialect/dialect_07_shao_kao.ogg"},
+    {"id": "tang_ke", "word": "该走咧", "pinyin": "gāi zǒu liē", "meaning": "该走了（蕲春句尾语气词“咧”）", "era": "2008 & 2026", "speaker": "黄冈蕲春乡音", "example": "你现在该走咧。", "audio_path": "res://assets/audio/dialect/dialect_08_gai_zou_lie.ogg"},
+    {"id": "guo_zao", "word": "过早 / 一口一个喔", "pinyin": "guò zǎo", "meaning": "吃早餐 / 吃得香甜痛快", "era": "2008 & 2026", "speaker": "黄冈蕲春乡音", "example": "一口一个喔！", "audio_path": "res://assets/audio/dialect/dialect_09_yi_kou_yi_ge.ogg"},
+    {"id": "xi_ya_zi", "word": "显气质滴", "pinyin": "xiǎn qì zhì dī", "meaning": "很显气质（蕲春“的”常读作“滴”）", "era": "2008 & 2026", "speaker": "黄冈蕲春乡音", "example": "这件长款大衣穿起来挺显气质滴。", "audio_path": "res://assets/audio/dialect/dialect_10_da_yi.ogg"},
+    {"id": "gao_me_si", "word": "搞么司 / 怎么算的呀", "pinyin": "gǎo me sī", "meaning": "干什么 / 街面打听行情", "era": "2008 & 2026", "speaker": "黄冈蕲春乡音", "example": "咱们的停车费是怎么计算的呀？", "audio_path": "res://assets/audio/dialect/dialect_11_ting_che_fei.ogg"},
+    {"id": "xu_huo", "word": "搞了半天", "pinyin": "gǎo le bàn tiān", "meaning": "折腾了半天、原来如此", "era": "2026", "speaker": "黄冈蕲春乡音", "example": "搞了半天还在三十里咧！", "audio_path": "res://assets/audio/dialect/dialect_12_gao_ban_tian.ogg"},
+    {"id": "da_chi_bo", "word": "还不困啊", "pinyin": "hái bù kùn ā", "meaning": "怎么还不睡觉（“困”=睡觉）", "era": "2008", "speaker": "黄冈蕲春乡音", "example": "都多晚咧，还不困啊？", "audio_path": "res://assets/audio/dialect/dialect_13_ha_bu_kun.ogg"},
+    {"id": "shui_jiao_tou", "word": "方言是一种传承", "pinyin": "fāng yán chuán chéng", "meaning": "守住乡音就是守住故乡记忆", "era": "2008 & 2026", "speaker": "黄冈蕲春乡音", "example": "方言是一种传承。", "audio_path": "res://assets/audio/dialect/dialect_14_chuan_cheng.ogg"},
+    {"id": "le_de_hen", "word": "好凑心", "pinyin": "hǎo còu xīn", "meaning": "真烦心、心里憋屈难受", "era": "2008 & 2026", "speaker": "黄冈蕲春乡音", "example": "哎哟，让我好凑心！", "audio_path": "res://assets/audio/dialect/dialect_15_hao_cou_xin.ogg"},
+    {"id": "die_die", "word": "大家伙来说方言", "pinyin": "dà jiā huǒ", "meaning": "乡亲们齐聚闲聊说乡音", "era": "2008 & 2026", "speaker": "黄冈蕲春乡音", "example": "来呀来呀，大家伙都来说方言啊！", "audio_path": "res://assets/audio/dialect/dialect_16_shuo_fang_yan.ogg"}
+  ]
+}

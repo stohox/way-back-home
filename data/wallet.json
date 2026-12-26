@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "feature_id": "wallet",
+  "module_key": "wallet",
+  "initial_coin_2008": 15,
+  "initial_rmb_2026": 320,
+  "odd_jobs": [
+    {
+      "id": "job_bottles_2008",
+      "era": "2008",
+      "label": "废品站卖空汽水瓶",
+      "position": [36.0, 0.05, 58.0],
+      "reward": 5,
+      "cooldown_sec": 30.0
+    },
+    {
+      "id": "job_delivery_2026",
+      "era": "2026",
+      "label": "桥东帮送一趟乡间外卖",
+      "position": [62.0, 0.05, 42.0],
+      "reward": 28,
+      "cooldown_sec": 30.0
+    }
+  ]
+}

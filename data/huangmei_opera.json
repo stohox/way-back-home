@@ -1,0 +1,122 @@
+{
+  "schema_version": 5,
+  "feature_id": "huangmei_opera",
+  "module_key": "huangmei_opera",
+  "default_repertoire_id": "tianxianpei",
+  "area_bgm_audio": "res://assets/audio/opera/nvfuma_erhu.ogg",
+  "bgm_duck_inner_radius": 30.0,
+  "bgm_duck_outer_radius": 68.0,
+  "plaza_origin": {"x": 110.0, "y": 0.06, "z": 66.0},
+  "stage_floor_height": 0.93,
+  "stage_models": {
+    "2008": "res://assets/models/buildings/bldg_opera_stage_2008.glb",
+    "2026": "res://assets/models/buildings/bldg_opera_stage_2008.glb"
+  },
+  "stage_target_width": 10.6,
+  "stage_target_depth": 5.4,
+  "era_banners": {
+    "2008": "张塝老戏台 · 庆丰收黄梅戏大汇演",
+    "2026": "张塝镇文化惠民大舞台 · 非遗黄梅戏专场"
+  },
+  "era_notes": {
+    "2008": "2008 年盛夏傍晚，全村人扛着竹板凳围满戏台，白炽灯下锣鼓喧天。",
+    "2026": "2026 年的戏台翻修一新，台下人少了些，可胡琴一拉响，乡音一点没变。"
+  },
+  "actors": {
+    "huadan": {
+      "name": "虞姬",
+      "prototype": "youth_female",
+      "model_path": "res://assets/models/npcs/npc_opera_huadan.glb",
+      "upper_color": "#C93B4B",
+      "lower_color": "#F2DDD2",
+      "sleeve_color": "#FFF6EB",
+      "headpiece": "none",
+      "home_offset": {"x": -1.0, "z": 0.55}
+    },
+    "xiaosheng": {
+      "name": "霸王",
+      "prototype": "youth_male",
+      "model_path": "res://assets/models/npcs/npc_opera_xiaosheng.glb",
+      "upper_color": "#2D5F8A",
+      "lower_color": "#1E2D3D",
+      "sleeve_color": "#EFF6FF",
+      "headpiece": "none",
+      "home_offset": {"x": 1.0, "z": 0.55}
+    }
+  },
+  "applause_barks": [
+    "好——！唱得真地道！",
+    "再来一段！这腔调太正宗了！",
+    "鼓掌！从小听的就是这个味儿！",
+    "好身段！水袖甩得真俊！"
+  ],
+  "repertoires": [
+    {
+      "id": "tianxianpei",
+      "title": "《天仙配》",
+      "excerpt": "夫妻双双把家还",
+      "description": "七仙女与董永经典黄梅戏对唱，已完整内置画面与原声。",
+      "bpm": 96,
+      "synth_scale_key": "G_gong",
+      "video_candidates": [
+        "res://assets/video/opera/tianxianpei.ogv"
+      ],
+      "audio_candidates": [
+        "res://assets/audio/opera/tianxianpei.ogg"
+      ],
+      "lines": [
+        {"t": 0.0, "duration": 4.5, "singer": "huadan", "role_label": "七仙女", "pose": "sleeve_wave", "text": "树上的鸟儿成双对，"},
+        {"t": 4.5, "duration": 4.5, "singer": "xiaosheng", "role_label": "董永", "pose": "duet_face", "text": "绿水青山带笑颜。"},
+        {"t": 9.0, "duration": 4.8, "singer": "huadan", "role_label": "七仙女", "pose": "circle_step", "text": "随手摘下花一朵，我与娘子戴发间。"},
+        {"t": 13.8, "duration": 4.8, "singer": "xiaosheng", "role_label": "董永", "pose": "sleeve_wave", "text": "从今不再受那奴役苦，夫妻双双把家还。"},
+        {"t": 18.6, "duration": 4.5, "singer": "huadan", "role_label": "七仙女", "pose": "duet_face", "text": "你耕田来我织布，"},
+        {"t": 23.1, "duration": 4.5, "singer": "xiaosheng", "role_label": "董永", "pose": "duet_face", "text": "我挑水来你浇园。"},
+        {"t": 27.6, "duration": 5.0, "singer": "duet", "role_label": "合唱", "pose": "circle_step", "text": "寒窑虽破能避风雨，夫妻恩爱苦也甜。"},
+        {"t": 32.6, "duration": 5.0, "singer": "duet", "role_label": "合唱", "pose": "bow_salute", "text": "你我好比鸳鸯鸟，比翼双飞在人间。"}
+      ]
+    },
+    {
+      "id": "nvfuma",
+      "title": "《女驸马》",
+      "excerpt": "谁料皇榜中状元",
+      "description": "黄梅戏《女驸马》经典选段，已完整内置画面与原声。",
+      "bpm": 112,
+      "synth_scale_key": "D_zhi",
+      "video_candidates": [
+        "res://assets/video/opera/nvfuma.ogv"
+      ],
+      "audio_candidates": [
+        "res://assets/audio/opera/nvfuma.ogg"
+      ],
+      "lines": [
+        {"t": 0.0, "duration": 4.2, "singer": "huadan", "role_label": "冯素珍", "pose": "sleeve_wave", "text": "为救李郎离家园，"},
+        {"t": 4.2, "duration": 4.4, "singer": "huadan", "role_label": "冯素珍", "pose": "circle_step", "text": "谁料皇榜中状元！"},
+        {"t": 8.6, "duration": 4.5, "singer": "huadan", "role_label": "冯素珍", "pose": "sleeve_wave", "text": "中状元着红袍，帽插宫花好啊好新鲜哪！"},
+        {"t": 13.1, "duration": 4.5, "singer": "huadan", "role_label": "冯素珍", "pose": "circle_step", "text": "我也曾赴过琼林宴，我也曾打马御街前。"},
+        {"t": 17.6, "duration": 4.5, "singer": "huadan", "role_label": "冯素珍", "pose": "sleeve_wave", "text": "人人夸我潘安貌，原来纱帽罩婵娟！"},
+        {"t": 22.1, "duration": 5.0, "singer": "huadan", "role_label": "冯素珍", "pose": "bow_salute", "text": "我考状元不为把名显，为了多情的李公子，花好月儿圆！"}
+      ]
+    },
+    {
+      "id": "liangzhu",
+      "title": "《梁祝》",
+      "excerpt": "十八相送 · 化蝶",
+      "description": "梁山伯与祝英台经典黄梅戏选段，已内置精华画面与同步原声。",
+      "bpm": 92,
+      "synth_scale_key": "C_shang",
+      "video_candidates": [
+        "res://assets/video/opera/liangzhu.ogv"
+      ],
+      "audio_candidates": [
+        "res://assets/audio/opera/liangzhu.ogg"
+      ],
+      "lines": [
+        {"t": 0.0, "duration": 4.4, "singer": "huadan", "role_label": "祝英台", "pose": "sleeve_wave", "text": "书房门前一枝梅，树上鸟儿对打对。"},
+        {"t": 4.4, "duration": 4.4, "singer": "xiaosheng", "role_label": "梁山伯", "pose": "duet_face", "text": "喜鹊满树喳喳叫，向你梁兄报喜来。"},
+        {"t": 8.8, "duration": 4.6, "singer": "huadan", "role_label": "祝英台", "pose": "circle_step", "text": "弟兄二人同窗读，三载情深意切切。"},
+        {"t": 13.4, "duration": 4.6, "singer": "xiaosheng", "role_label": "梁山伯", "pose": "duet_face", "text": "长亭十里送贤弟，依依惜别不忍离。"},
+        {"t": 18.0, "duration": 5.0, "singer": "duet", "role_label": "合唱", "pose": "bow_salute", "text": "碧草青青花盛开，彩蝶双双久徘徊，千古传颂梁祝情。"}
+      ]
+    }
+  ]
+}

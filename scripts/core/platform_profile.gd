@@ -186,14 +186,27 @@ static func apply_graphics(tree: SceneTree, quality_id: String, fps_cap: int = -
 
 	# 无头模式下部分 RenderingServer/Viewport 属性仅安全写入，不做重型管线假设
 	if DisplayServer.get_name() != "headless":
-		RenderingServer.directional_shadow_atlas_set_size(int(p["shadow_atlas"]), true)
-		RenderingServer.directional_soft_shadow_filter_set_quality(int(p["soft_shadow_quality"]))
+		var eff_msaa: int = int(p["msaa_3d"])
+		var eff_shadow_atlas: int = int(p["shadow_atlas"])
+		var eff_soft_q: int = int(p["soft_shadow_quality"])
+		# Intel 核显 + D3D12 在 MSAA 4X + 4096 高级软阴影下易触发 0x887a0005 (DEVICE_REMOVED) 画面卡死
+		var adapter := RenderingServer.get_video_adapter_name().to_lower()
+		var is_intel_igpu := adapter.contains("intel") and (adapter.contains("iris") or adapter.contains("uhd") or adapter.contains("hd graphics"))
+		if is_intel_igpu:
+			if eff_msaa > Viewport.MSAA_2X:
+				eff_msaa = Viewport.MSAA_2X
+			if eff_shadow_atlas > 2048:
+				eff_shadow_atlas = 2048
+			if eff_soft_q > RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM:
+				eff_soft_q = RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM
+		RenderingServer.directional_shadow_atlas_set_size(eff_shadow_atlas, true)
+		RenderingServer.directional_soft_shadow_filter_set_quality(eff_soft_q)
 		if tree != null and tree.root != null:
 			var vp := tree.root.get_viewport()
 			if vp != null:
 				vp.scaling_3d_scale = float(p["render_scale"])
-				vp.msaa_3d = int(p["msaa_3d"]) as Viewport.MSAA
-				vp.positional_shadow_atlas_size = int(p["shadow_atlas"])
+				vp.msaa_3d = eff_msaa as Viewport.MSAA
+				vp.positional_shadow_atlas_size = eff_shadow_atlas
 
 	var target := scene_root if scene_root != null else (tree.current_scene if tree != null else null)
 	if target != null:

@@ -14,6 +14,7 @@ func before_each() -> void:
 	EraController.current_era = "2008"
 	NarrationSystem.is_playing = false
 	GameState.prefer_third_person = true
+	GameState.selected_character_id = "default"
 	_player = PLAYER_SCENE.instantiate() as CharacterBody3D
 	add_child(_player)
 	await get_tree().process_frame

@@ -3,11 +3,11 @@
     {
       "id": "tianliu_village",
       "name": "田六村",
-      "subtitle": "205省道西岸 · 老屋与水井",
+      "subtitle": "205省道西岸 · 老屋院落与村头宗祠",
       "icon": "🏡",
       "scene_id": "zhangbang_town",
       "chunk_id": "tianliu_village",
-      "position": {"x": -48.0, "y": 0.05, "z": -376.0, "rotation_y": 180.0},
+      "position": {"x": -48.0, "y": 0.05, "z": -366.0, "rotation_y": 0.0},
       "map_uv": {"x": 0.42, "y": 0.14},
       "unlocked_by_default": true,
       "direct_teleport": true
@@ -108,6 +108,39 @@
       "scene_id": "zhangbang_town",
       "chunk_id": "tianliu_village",
       "position": {"x": -96.0, "y": 0.08, "z": -468.0, "rotation_y": 54.0},
+      "unlocked_by_default": true,
+      "direct_teleport": true
+    },
+    {
+      "id": "town_museum",
+      "name": "乡土记忆博物馆",
+      "subtitle": "桥东大道南侧 · 老屋陈列馆与蕲春方言厅",
+      "icon": "🏛️",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "qiaodong_market",
+      "position": {"x": 164.0, "y": 0.05, "z": 38.5, "rotation_y": 180.0},
+      "unlocked_by_default": true,
+      "direct_teleport": true
+    },
+    {
+      "id": "opera_plaza",
+      "name": "张塝老戏台广场",
+      "subtitle": "桥东文化戏台 · 坐板凳听黄梅戏与点戏互动",
+      "icon": "🎭",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "qiaodong_market",
+      "position": {"x": 110.0, "y": 0.08, "z": 77.5, "rotation_y": 0.0},
+      "unlocked_by_default": true,
+      "direct_teleport": true
+    },
+    {
+      "id": "tian_ancestral_hall",
+      "name": "田氏宗祠",
+      "subtitle": "田六村北首中轴 · 青石祠前广场与古韵飞檐",
+      "icon": "⛩️",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "tianliu_village",
+      "position": {"x": -48.0, "y": 0.06, "z": -386.5, "rotation_y": 0.0},
       "unlocked_by_default": true,
       "direct_teleport": true
     }

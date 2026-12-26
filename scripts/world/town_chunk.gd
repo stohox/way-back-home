@@ -75,9 +75,69 @@ func load_chunk() -> bool:
 			var old_env := inst.get_node_or_null(env_path)
 			if old_env != null:
 				old_env.queue_free()
+	elif chunk_id == "tianliu_village":
+		_apply_tianliu_village_replan(inst)
 
 	_collect_cullables(inst)
 	return true
+
+
+## 重新规划田六村建筑格局（无损原 GLB，不影响独立生存战斗场景 tianliu_combat.tscn）：
+## - 将原堵住 S205 村口的 House_Center/Villa_Center 移至东排南口 (+13m, -1m)，彻底打通南北村道
+## - 东西两排 4 栋民居（FL/ML 东排、FR/MR 西排）统一外退红线，形成宽阔 16m 村街与院前空地
+## - 将村中老树微调至东侧街头休憩角，为村头中轴「田氏宗祠」留出庄重对景视廊
+func _apply_tianliu_village_replan(inst: Node) -> void:
+	# 世界位移 (dwx, dwz) -> 由于 Chunk_tianliu_village 旋转 180°，局部坐标偏移为 (-dwx, 0, -dwz)
+	const HOUSE_WORLD_SHIFTS := {
+		"House_Center": Vector2(13.0, -1.0),
+		"Villa_Center": Vector2(13.0, -1.0),
+		"House_FL": Vector2(4.0, -2.0),
+		"Villa_FL": Vector2(4.0, -2.0),
+		"House_FR": Vector2(-4.0, -2.0),
+		"Villa_FR": Vector2(-4.0, -2.0),
+		"House_ML": Vector2(7.0, -3.0),
+		"Villa_ML": Vector2(7.0, -3.0),
+		"House_MR": Vector2(-4.0, 0.0),
+		"Villa_MR": Vector2(-4.0, 0.0),
+		"Shared_Tree_": Vector2(3.6, 0.0),
+		"Present_Tree_StoneCurb": Vector2(3.6, 0.0),
+	}
+	const STRIP_CLASH_NAMES := [
+		"SM_Past_Wooden_Fences",
+		"SM_Present_Road_Curbs",
+		"SM_Present_Road_Lines",
+		"SM_Past_Road_Puddles",
+		"SM_Past_Chimney_Smoke",
+	]
+	for env_path in ["Era2008/Env2008", "Era2026/Env2026", "SharedProps/EnvShared"]:
+		var env_root := inst.get_node_or_null(env_path)
+		if env_root == null:
+			continue
+		_shift_tianliu_nodes_recursive(env_root, HOUSE_WORLD_SHIFTS, STRIP_CLASH_NAMES)
+
+
+func _shift_tianliu_nodes_recursive(node: Node, shifts: Dictionary, strip_names: Array) -> void:
+	for ch in node.get_children():
+		var cname := ch.name
+		var removed := false
+		for bad in strip_names:
+			if cname.begins_with(bad):
+				ch.queue_free()
+				removed = true
+				break
+		if removed:
+			continue
+		var shifted := false
+		if ch is Node3D:
+			for token in shifts.keys():
+				if cname.find(token) != -1:
+					var wdelta: Vector2 = shifts[token]
+					(ch as Node3D).position += Vector3(-wdelta.x, 0.0, -wdelta.y)
+					shifted = true
+					break
+		# 若当前节点已整体平移，不再重复平移其子节点（防止碰撞体双倍偏移）
+		if not shifted:
+			_shift_tianliu_nodes_recursive(ch, shifts, strip_names)
 
 
 func _strip_seamless_conflicts(node: Node) -> void:

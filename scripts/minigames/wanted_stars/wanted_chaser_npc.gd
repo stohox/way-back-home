@@ -14,6 +14,8 @@ enum ChaserState {
 	SEARCHING,
 	RETURNING,
 	SUSPENDED,
+	STAGGERED,
+	KNOCKED_OUT,
 }
 
 signal state_changed(new_state: int)
@@ -37,6 +39,11 @@ var patrol_waypoints: Array[Vector3] = []
 var _wp_idx: int = 0
 var _search_timer: float = 0.0
 var _catch_cooldown: float = 0.0
+var _stagger_timer: float = 0.0
+var _ko_timer: float = 0.0
+var _hp: float = 100.0
+var _max_hp: float = 100.0
+var _materials: Array = []
 
 var _system: WantedStarsSystem = null
 var _player_ref: Node3D = null
@@ -120,6 +127,7 @@ func _build_visual() -> void:
 			_visual_root.add_child(root_node)
 		_char_height = float(built.get("height", 1.68))
 		_playback = built.get("playback")
+		_materials = built.get("materials", [])
 	else:
 		var fallback := MeshInstance3D.new()
 		var cm := CapsuleMesh.new()
@@ -168,8 +176,87 @@ func _sync_era(era: String) -> void:
 		_set_state(ChaserState.PATROL)
 
 
+func get_hp() -> float:
+	return _hp
+
+
+## 响应拳头 / 武器 / 载具撞击：可击退、击晕并彻底击倒（非致命软锁保护，20 秒后悄悄复位）
+func on_hit_by_player(from_pos: Vector3, knockback: float = 9.0, damage: float = 32.0, _weapon_name: String = "拳头") -> void:
+	if state == ChaserState.KNOCKED_OUT or state == ChaserState.SUSPENDED:
+		return
+	var away := global_position - from_pos
+	away.y = 0.0
+	away = away.normalized() if away.length_squared() > 0.001 else Vector3.RIGHT
+	_hp -= maxf(1.0, damage)
+	velocity.x = away.x * knockback
+	velocity.z = away.z * knockback
+	velocity.y = 3.2 if _hp <= 0.0 else 2.2
+
+	if not _materials.is_empty():
+		NpcVariantFactory.set_hit_flash(_materials, 1.0)
+		var tw := create_tween()
+		tw.tween_method(func(v: float) -> void: NpcVariantFactory.set_hit_flash(_materials, v), 1.0, 0.0, 0.22)
+
+	if _hp <= 0.0:
+		_hp = _max_hp
+		_ko_timer = 20.0
+		_set_state(ChaserState.KNOCKED_OUT)
+		if _visual_root != null:
+			var roll_sign := 1.0 if randf() > 0.5 else -1.0
+			var dtw := create_tween()
+			dtw.set_parallel(true)
+			dtw.tween_property(_visual_root, "rotation:x", deg_to_rad(-88.0), 0.22)
+			dtw.tween_property(_visual_root, "rotation:z", deg_to_rad(roll_sign * randf_range(6.0, 18.0)), 0.22)
+		if _alert_label != null:
+			_alert_label.text = "💀 倒地昏迷"
+			_alert_label.modulate = Color(0.95, 0.85, 0.80, 0.90)
+			_alert_label.visible = true
+		if _playback != null:
+			_playback.travel(&"Idle")
+		return
+
+	_stagger_timer = 0.42
+	_set_state(ChaserState.STAGGERED)
+	if _alert_label != null:
+		_alert_label.text = "哎哟！疼死我了！"
+		_alert_label.modulate = Color(1.0, 0.52, 0.22, 1.0)
+		_alert_label.visible = true
+	if _playback != null:
+		_playback.travel(&"Idle")
+
+
 func _physics_process(delta: float) -> void:
 	if _system == null or state == ChaserState.SUSPENDED:
+		return
+	if state == ChaserState.STAGGERED:
+		_stagger_timer -= delta
+		velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
+		if not is_on_floor():
+			velocity.y -= 9.8 * delta
+		else:
+			velocity.y = 0.0
+		move_and_slide()
+		if _stagger_timer <= 0.0:
+			_set_state(ChaserState.CHASE)
+		return
+	if state == ChaserState.KNOCKED_OUT:
+		_ko_timer -= delta
+		velocity.x = move_toward(velocity.x, 0.0, 12.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 12.0 * delta)
+		if not is_on_floor():
+			velocity.y -= 9.8 * delta
+		else:
+			velocity.y = 0.0
+		move_and_slide()
+		if _ko_timer <= 0.0:
+			if _visual_root != null:
+				var utw := create_tween()
+				utw.set_parallel(true)
+				utw.tween_property(_visual_root, "rotation:x", 0.0, 0.35)
+				utw.tween_property(_visual_root, "rotation:z", 0.0, 0.35)
+			global_position = home_position
+			_set_state(ChaserState.PATROL)
 		return
 	if _player_ref == null:
 		return

@@ -13,6 +13,15 @@ var intro_played: bool = false
 var retro_filter_enabled: bool = true
 ## 默认视角偏好（true = 第三人称越肩视角，false = 第一人称见身视角），跨场景与重启保持不变
 var prefer_third_person: bool = true
+## 当前可切换主角外观 ID（"default" / "xiaoying" / "kunkun"）
+var selected_character_id: String = "default"
+const CHARACTER_IDS: Array[String] = ["default", "xiaoying", "kunkun"]
+const CHARACTER_LABELS := {
+	"default": "默认（双年代）",
+	"xiaoying": "小樱",
+	"kunkun": "坤坤",
+}
+signal character_changed(char_id: String)
 ## 多档画质预设（"eco" / "balanced" / "high" / "ultra"），留空时按平台自动选择
 var quality_preset: String = ""
 ## 帧率上限（30 / 60 / 0=不限）
@@ -243,6 +252,37 @@ func _add_backpack_item_internal(item_id: String, era: String) -> bool:
 	return true
 
 
+## 拾取可叠加的掉落物（零钱 / 饮料 / 绷带 / 弹匣等）并写入背包
+func add_loot_item(item_id: String, item_name: String, era: String, amount: int = 1, desc: String = "") -> bool:
+	if is_combat_session or item_id.is_empty():
+		return false
+	var add_n := maxi(1, amount)
+	for i in range(backpack_items.size()):
+		if str(backpack_items[i].get("id", "")) == item_id:
+			var entry: Dictionary = backpack_items[i]
+			entry["count"] = int(entry.get("count", 1)) + add_n
+			entry["collected_at"] = Time.get_datetime_string_from_system()
+			backpack_items[i] = entry
+			backpack_updated.emit()
+			state_changed.emit()
+			save_game()
+			return true
+	backpack_items.append({
+		"id": item_id,
+		"name": item_name,
+		"scene_id": current_scene_id,
+		"era": era,
+		"count": add_n,
+		"description": desc,
+		"model": "",
+		"collected_at": Time.get_datetime_string_from_system(),
+	})
+	backpack_updated.emit()
+	state_changed.emit()
+	save_game()
+	return true
+
+
 ## 条件：所有 10 个物件都触发过 + 当前场景为田六村
 func _check_ending_condition() -> void:
 	if triggered_objects.size() >= ALL_OBJECTS.size() and current_scene_id == "tianliu_village":
@@ -421,6 +461,7 @@ func load_user_settings() -> void:
 	if cfg.load(SETTINGS_PATH) == OK:
 		retro_filter_enabled = bool(cfg.get_value("visual", "retro_filter_enabled", true))
 		prefer_third_person = bool(cfg.get_value("camera", "prefer_third_person", true))
+		selected_character_id = _normalize_character_id(str(cfg.get_value("player", "selected_character_id", "default")))
 		_apply_bus_vol("Master", float(cfg.get_value("audio", "volume_master", 0.0)))
 		_apply_bus_vol("Narration", float(cfg.get_value("audio", "volume_narration", 0.0)))
 		_apply_bus_vol("Ambience", float(cfg.get_value("audio", "volume_ambience", -4.0)))
@@ -470,6 +511,32 @@ func set_prefer_third_person(enabled: bool) -> void:
 	cfg.load(SETTINGS_PATH)
 	cfg.set_value("camera", "prefer_third_person", enabled)
 	cfg.save(SETTINGS_PATH)
+
+
+func _normalize_character_id(cid: String) -> String:
+	return cid if cid in CHARACTER_IDS else "default"
+
+
+func set_selected_character(char_id: String) -> String:
+	var norm := _normalize_character_id(char_id)
+	selected_character_id = norm
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("player", "selected_character_id", norm)
+	cfg.save(SETTINGS_PATH)
+	character_changed.emit(norm)
+	return norm
+
+
+func cycle_selected_character() -> String:
+	var idx := CHARACTER_IDS.find(selected_character_id)
+	var next_id := CHARACTER_IDS[(idx + 1) % CHARACTER_IDS.size()]
+	return set_selected_character(next_id)
+
+
+func get_character_label(char_id: String = "") -> String:
+	var cid := selected_character_id if char_id.is_empty() else _normalize_character_id(char_id)
+	return str(CHARACTER_LABELS.get(cid, "默认（双年代）"))
 
 
 func save_user_settings(vol_master: float, vol_narration: float, vol_ambience: float, vol_music: float, retro_enabled: bool) -> void:

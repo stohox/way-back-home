@@ -9,7 +9,9 @@
       "spawn_points": {
         "default": {"x": -48.0, "y": 0.02, "z": -206.0, "rotation_y": 180.0},
         "qiaodong_market": {"x": 28.0, "y": 0.02, "z": 38.0, "rotation_y": -145.0},
-        "central_school": {"x": 122.0, "y": 0.02, "z": 151.0, "rotation_y": -145.0}
+        "central_school": {"x": 122.0, "y": 0.02, "z": 151.0, "rotation_y": -145.0},
+        "from_museum": {"x": 164.0, "y": 0.05, "z": 38.5, "rotation_y": 0.0},
+        "from_ancestral_hall": {"x": -48.0, "y": 0.06, "z": -391.5, "rotation_y": 180.0}
       },
       "exit_points": [],
       "objects": []
@@ -59,6 +61,34 @@
         {"id": "back_home", "label": "回到田六村", "target_scene": "tianliu_village"}
       ],
       "objects": ["iron_gate", "blackboard", "bike_shed"]
+    },
+    {
+      "id": "town_museum",
+      "name": "张塝镇乡土记忆博物馆",
+      "scene_file": "res://scenes/locations/town_museum.tscn",
+      "is_starting_scene": false,
+      "entry_point": {"x": 0.0, "y": 0.05, "z": 7.2, "rotation_y": 0.0},
+      "spawn_points": {
+        "default": {"x": 0.0, "y": 0.05, "z": 7.2, "rotation_y": 0.0}
+      },
+      "exit_points": [
+        {"id": "back_to_town", "label": "返回张塝镇", "target_scene": "zhangbang_town"}
+      ],
+      "objects": []
+    },
+    {
+      "id": "tian_ancestral_hall",
+      "name": "田六村 · 田氏宗祠（内堂）",
+      "scene_file": "res://scenes/locations/tian_ancestral_hall.tscn",
+      "is_starting_scene": false,
+      "entry_point": {"x": 0.0, "y": 0.05, "z": 10.6, "rotation_y": 0.0},
+      "spawn_points": {
+        "default": {"x": 0.0, "y": 0.05, "z": 10.6, "rotation_y": 0.0}
+      },
+      "exit_points": [
+        {"id": "back_to_tianliu", "label": "走出田氏宗祠", "target_scene": "zhangbang_town"}
+      ],
+      "objects": []
     }
   ]
 }

@@ -90,6 +90,7 @@ func _ready() -> void:
 	_road_nav = TownRoadNavigatorScript.new()
 	_road_nav.build_from_json("res://data/town_chunks.json")
 	_mount_town_dressing()
+	_mount_li_shizhen_statue()
 	_mount_town_audio_zones()
 	_setup_dynamic_sky_and_rain()
 	_spawn_town_vehicles()
@@ -181,28 +182,28 @@ func _mount_feature_plugins() -> void:
 
 		var melon_trigger := MischiefTrigger.new()
 		melon_trigger.name = "Mischief_StealMelon"
-		melon_trigger.setup(ws_sys, "steal_melon", Vector3(-42.5, 0.02, -372.5), "抱走大西瓜（西瓜田大作战）")
+		melon_trigger.setup(ws_sys, "steal_melon", Vector3(-36.0, 0.02, -350.0), "抱走大西瓜（西瓜田大作战）")
 		melon_trigger.bind_heist(heist)
 		plugins_root.add_child(melon_trigger)
 
 		var dropoff := MelonDropoffArea.new()
 		dropoff.name = "Dropoff_SecretBase"
-		dropoff.setup(heist, Vector3(-56.5, 0.02, -369.5), 2.8)
+		dropoff.setup(heist, Vector3(-66.5, 0.02, -369.5), 2.8)
 		plugins_root.add_child(dropoff)
 
 		var grandma_zone := SafeZoneArea.new()
 		grandma_zone.name = "SafeZone_GrandmaHouse"
-		grandma_zone.setup(ws_sys, "grandma_house", Vector3(-52.5, 0.02, -378.5), 3.4)
+		grandma_zone.setup(ws_sys, "grandma_house", Vector3(-55.2, 0.02, -375.5), 3.4)
 		plugins_root.add_child(grandma_zone)
 
 		var keeper := WantedChaserNpc.new()
-		var keeper_wps: Array[Vector3] = [Vector3(-39.5, 0.02, -369.5), Vector3(-44.0, 0.02, -366.5)]
-		keeper.setup(ws_sys, "keeper", Vector3(-39.5, 0.02, -369.5), keeper_wps, player)
+		var keeper_wps: Array[Vector3] = [Vector3(-39.5, 0.02, -350.0), Vector3(-41.5, 0.02, -346.5)]
+		keeper.setup(ws_sys, "keeper", Vector3(-39.5, 0.02, -350.0), keeper_wps, player)
 		plugins_root.add_child(keeper)
 
 		var mom := WantedChaserNpc.new()
-		var mom_wps: Array[Vector3] = [Vector3(-50.0, 0.02, -384.0), Vector3(-45.5, 0.02, -381.0)]
-		mom.setup(ws_sys, "mom", Vector3(-50.0, 0.02, -384.0), mom_wps, player)
+		var mom_wps: Array[Vector3] = [Vector3(-54.2, 0.02, -381.0), Vector3(-42.0, 0.02, -381.0)]
+		mom.setup(ws_sys, "mom", Vector3(-54.2, 0.02, -381.0), mom_wps, player)
 		plugins_root.add_child(mom)
 
 	if FeatureFlags.is_enabled("traffic_police_2026"):
@@ -259,6 +260,52 @@ func _mount_feature_plugins() -> void:
 		boss_plugin.name = "ButcherBossPlugin"
 		plugins_root.add_child(boss_plugin)
 		boss_plugin.setup(player)
+
+	if FeatureFlags.is_enabled("town_sandbox_combat"):
+		var sandbox_combat := TownSandboxCombatPlugin.new()
+		sandbox_combat.name = "TownSandboxCombatPlugin"
+		plugins_root.add_child(sandbox_combat)
+		sandbox_combat.setup(player)
+
+	if FeatureFlags.is_enabled("old_house_museum"):
+		var museum := OldHouseMuseumPlugin.new()
+		museum.name = "OldHouseMuseumPlugin"
+		museum.museum_mode = "exterior_portal"
+		plugins_root.add_child(museum)
+		museum.setup(player)
+
+	if FeatureFlags.is_enabled("qichun_dialect"):
+		var dialect := QichunDialectPlugin.new()
+		dialect.name = "QichunDialectPlugin"
+		plugins_root.add_child(dialect)
+
+	if FeatureFlags.is_enabled("fantasy_bosses"):
+		var fantasy := FantasyBossesPlugin.new()
+		fantasy.name = "FantasyBossesPlugin"
+		plugins_root.add_child(fantasy)
+		fantasy.setup(player)
+
+	if FeatureFlags.is_enabled("wallet"):
+		var wallet := WalletPlugin.new()
+		wallet.name = "WalletPlugin"
+		plugins_root.add_child(wallet)
+		wallet.setup(player)
+
+	if FeatureFlags.is_enabled("retro_phone_radio"):
+		var phone_radio := RetroPhoneRadioPlugin.new()
+		phone_radio.name = "RetroPhoneRadioPlugin"
+		plugins_root.add_child(phone_radio)
+
+	if FeatureFlags.is_enabled("huangmei_opera"):
+		var opera_plugin := HuangmeiOperaPlugin.new()
+		opera_plugin.name = "HuangmeiOperaPlugin"
+		plugins_root.add_child(opera_plugin)
+		opera_plugin.setup(player)
+
+	if FeatureFlags.is_enabled("tian_ancestral_hall"):
+		var hall_plugin := TianAncestralHallPlugin.new()
+		hall_plugin.name = "TianAncestralHallPlugin"
+		plugins_root.add_child(hall_plugin)
 
 
 func _load_town_layout() -> void:
@@ -965,8 +1012,13 @@ func _setup_dynamic_sky_and_rain() -> void:
 	add_child(_rain_particles)
 
 
-func _on_time_weather_changed(_hour: float, _weather: String, _night_lights: bool) -> void:
+func _on_time_weather_changed(hour: float, _weather: String, _night_lights: bool) -> void:
 	_apply_time_and_weather()
+	if AudioBus != null and AudioBus.has_method("ensure_bgm_for_context"):
+		var pol := find_child("TownPoliceSystem", true, false)
+		var in_pursuit := pol != null and int(pol.get("stars")) > 0
+		var era := EraController.current_era if EraController != null else "2008"
+		AudioBus.call("ensure_bgm_for_context", era, hour, in_pursuit)
 
 
 func _apply_time_and_weather() -> void:
@@ -1215,12 +1267,12 @@ func _spawn_town_vehicles() -> void:
 
 func _spawn_town_residents() -> void:
 	var specs := [
-		# 田六村（偏乡村村民原型：uncle / aunt）
-		{"id": "tl_01", "name": "田六村老乡", "types": ["uncle"], "seed": 101, "speed": 1.28, "loop": false, "pts": [Vector3(-43.2, 0.02, -390.0), Vector3(-43.2, 0.02, -356.0)]},
-		{"id": "tl_02", "name": "田六村大婶", "types": ["aunt"], "seed": 102, "speed": 1.22, "loop": false, "pts": [Vector3(-52.8, 0.02, -388.0), Vector3(-53.5, 0.02, -358.0)]},
-		{"id": "tl_03", "name": "赶集村民", "types": ["uncle"], "seed": 103, "speed": 1.36, "loop": false, "pts": [Vector3(-51.5, 0.02, -342.0), Vector3(-56.5, 0.02, -308.0)]},
-		{"id": "tl_04", "name": "下地大妈", "types": ["aunt"], "seed": 104, "speed": 1.18, "loop": true, "pts": [Vector3(-58.0, 0.02, -372.0), Vector3(-66.0, 0.02, -370.0), Vector3(-60.0, 0.02, -358.0)]},
-		{"id": "tl_05", "name": "返乡青年", "types": ["youth_male"], "seed": 105, "speed": 1.44, "loop": false, "pts": [Vector3(-53.0, 0.02, -412.0), Vector3(-72.0, 0.02, -445.0)]},
+		# 田六村（沿拓宽后的东西两侧村街与宗祠前广场漫步）
+		{"id": "tl_01", "name": "田六村老乡", "types": ["uncle"], "seed": 101, "speed": 1.28, "loop": false, "pts": [Vector3(-42.0, 0.02, -386.0), Vector3(-42.0, 0.02, -352.0)]},
+		{"id": "tl_02", "name": "田六村大婶", "types": ["aunt"], "seed": 102, "speed": 1.22, "loop": false, "pts": [Vector3(-54.0, 0.02, -386.0), Vector3(-54.0, 0.02, -352.0)]},
+		{"id": "tl_03", "name": "赶集村民", "types": ["uncle"], "seed": 103, "speed": 1.36, "loop": false, "pts": [Vector3(-51.5, 0.02, -338.0), Vector3(-56.5, 0.02, -306.0)]},
+		{"id": "tl_04", "name": "下地大妈", "types": ["aunt"], "seed": 104, "speed": 1.18, "loop": true, "pts": [Vector3(-56.0, 0.02, -385.0), Vector3(-48.0, 0.02, -388.0), Vector3(-40.5, 0.02, -385.0)]},
+		{"id": "tl_05", "name": "返乡青年", "types": ["youth_male"], "seed": 105, "speed": 1.44, "loop": false, "pts": [Vector3(-64.0, 0.02, -408.0), Vector3(-72.0, 0.02, -445.0)]},
 		# 桥东市场（镇民 + 周边赶集村民混合）
 		{"id": "qd_01", "name": "逛街姑娘", "types": ["youth_female"], "seed": 201, "speed": 1.35, "loop": true, "pts": [Vector3(18.0, 0.02, 42.0), Vector3(29.0, 0.02, 47.0), Vector3(36.0, 0.02, 37.0)]},
 		{"id": "qd_02", "name": "张塝小伙", "types": ["youth_male"], "seed": 202, "speed": 1.46, "loop": false, "pts": [Vector3(24.5, 0.02, 16.0), Vector3(20.5, 0.02, 24.5), Vector3(17.5, 0.02, 32.0)]},
@@ -1627,6 +1679,109 @@ func _mount_town_audio_zones() -> void:
 	var zones := TownAudioZones.new()
 	zones.name = "TownAudioZones"
 	add_child(zones)
+
+
+## 在桥东市场三角公园内敬立「大明医圣 · 李时珍」雕像（含花岗岩基座、金色铭牌与按 E 阅览典故交互）
+func _mount_li_shizhen_statue() -> void:
+	const STATUE_GLB := "res://assets/models/props/statue_li_shizhen.glb"
+	var root := Node3D.new()
+	root.name = "LiShizhenStatueMonument"
+	root.position = Vector3(29.8, 0.30, 39.2)
+	root.rotation_degrees.y = -32.0
+	roads_root.add_child(root)
+
+	var stone_mat := StandardMaterial3D.new()
+	stone_mat.albedo_color = Color(0.68, 0.66, 0.62)
+	stone_mat.roughness = 0.84
+	var dark_stone := StandardMaterial3D.new()
+	dark_stone.albedo_color = Color(0.42, 0.40, 0.38)
+	dark_stone.roughness = 0.80
+	var gold_mat := StandardMaterial3D.new()
+	gold_mat.albedo_color = Color(0.86, 0.70, 0.32)
+	gold_mat.metallic = 0.72
+	gold_mat.roughness = 0.34
+
+	# 雕像自带精致汉白玉石阶与栏杆，仅铺设一层薄石坪垫高与公园草坪齐平
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 1
+	sb.collision_mask = 0
+	var csh := CollisionShape3D.new()
+	var cbx := BoxShape3D.new()
+	cbx.size = Vector3(2.9, 3.2, 2.9)
+	csh.shape = cbx
+	csh.position = Vector3(0.0, 1.6, 0.0)
+	sb.add_child(csh)
+	root.add_child(sb)
+
+	var pad_mi := MeshInstance3D.new()
+	var pad_bm := BoxMesh.new()
+	pad_bm.size = Vector3(3.45, 0.16, 3.45)
+	pad_mi.mesh = pad_bm
+	pad_mi.position = Vector3(0.0, 0.08, 0.0)
+	pad_mi.material_override = dark_stone
+	root.add_child(pad_mi)
+
+	# 雕像本体（直接落在薄石坪 y=0.16 上，适度放大至气势庄重）
+	if ResourceLoader.exists(STATUE_GLB):
+		var sp := load(STATUE_GLB) as PackedScene
+		if sp != null:
+			var inst := sp.instantiate() as Node3D
+			if inst != null:
+				inst.name = "LiShizhenModel"
+				inst.position = Vector3(0.0, 0.16, 0.0)
+				inst.scale = Vector3.ONE * 1.18
+				root.add_child(inst)
+
+	# 前方低矮铭牌（不遮挡汉白玉台阶与浮雕）
+	var plaque_post := MeshInstance3D.new()
+	var ppm := BoxMesh.new()
+	ppm.size = Vector3(1.62, 0.48, 0.12)
+	plaque_post.mesh = ppm
+	plaque_post.position = Vector3(0.0, 0.36, 2.08)
+	plaque_post.material_override = dark_stone
+	root.add_child(plaque_post)
+
+	var lbl := Label3D.new()
+	lbl.text = "大明医圣 · 李时珍\n（1518—1593 · 湖北蕲春）"
+	lbl.position = Vector3(0.0, 0.36, 2.18)
+	lbl.font_size = 34
+	lbl.pixel_size = 0.0028
+	lbl.outline_size = 6
+	lbl.modulate = Color(1.0, 0.88, 0.48, 1.0)
+	lbl.outline_modulate = Color(0.14, 0.10, 0.05, 0.96)
+	root.add_child(lbl)
+
+	# 物理层 2 典故瞻仰交互
+	var area := Area3D.new()
+	area.name = "LiShizhenPlaqueTrigger"
+	area.position = Vector3(0.0, 1.1, 1.9)
+	area.collision_layer = 2
+	area.collision_mask = 0
+	area.set_meta("town_owner", self)
+	var acs := CollisionShape3D.new()
+	var ash := BoxShape3D.new()
+	ash.size = Vector3(3.2, 2.2, 2.2)
+	acs.shape = ash
+	area.add_child(acs)
+	var proxy := GDScript.new()
+	proxy.source_code = """extends Area3D
+func is_non_pickup_interactable() -> bool:
+	return true
+func get_interaction_prompt() -> String:
+	return "按 E 瞻仰「大明医圣 · 李时珍」铭文"
+func on_pickup() -> void:
+	var tw := get_meta("town_owner", null) as Node
+	if tw != null and tw.has_method("show_li_shizhen_lore"):
+		tw.call("show_li_shizhen_lore")
+"""
+	proxy.reload()
+	area.set_script(proxy)
+	root.add_child(area)
+
+
+func show_li_shizhen_lore() -> void:
+	if hud != null and hud.has_method("show_toast"):
+		hud.call("show_toast", "李时珍（1518—1593），湖北蕲春人，历时二十七载著《本草纲目》，誉满天下。", 4.6)
 
 
 func _mount_town_dressing() -> void:

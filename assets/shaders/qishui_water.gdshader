@@ -78,5 +78,5 @@ void fragment() {
 	ROUGHNESS = mix(0.11, 0.24, crest);
 	METALLIC = 0.04;
 	SPECULAR = 0.65;
-	ALPHA = mix(0.88, 0.97, fresnel);
+	ALPHA = mix(0.70, 0.95, fresnel);
 }

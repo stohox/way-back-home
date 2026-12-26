@@ -19,6 +19,7 @@ signal marble_collected_changed(collected: bool)
 var skipping_game: StoneSkippingGame = null
 var fishing_game: RiverFishingGame = null
 var wading_area: RiverWadingArea = null
+var swim_controller: RiverSwimController = null
 var hud: RiverActivitiesHud = null
 
 var skipping_trigger: StoryDRiverTrigger = null
@@ -106,6 +107,12 @@ func setup(player_ref: CharacterBody3D = null) -> void:
 	wading_area.configure(wade_cfg, wading_pos)
 	add_child(wading_area)
 
+	var swim_cfg: Dictionary = _config.get("swimming", {}) as Dictionary
+	swim_controller = RiverSwimController.new()
+	swim_controller.name = "RiverSwimController"
+	swim_controller.configure(swim_cfg, _player_ref)
+	add_child(swim_controller)
+
 	hud = RiverActivitiesHud.new()
 	hud.name = "RiverActivitiesHud"
 	add_child(hud)
@@ -177,6 +184,15 @@ func _bind_player(player_ref: CharacterBody3D) -> void:
 		skipping_game.bind_player(player_ref)
 	if fishing_game != null:
 		fishing_game.bind_player(player_ref)
+	if swim_controller != null:
+		swim_controller._player = player_ref
+
+
+## 动态调整张塝大河最大水深（单位：米，范围 0.4 ~ 6.0）
+func set_river_max_depth(new_depth: float) -> bool:
+	if swim_controller == null:
+		return false
+	return swim_controller.apply_river_depth(new_depth)
 
 
 func _connect_signals() -> void:

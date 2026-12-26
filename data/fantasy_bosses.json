@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "feature_id": "fantasy_bosses",
+  "module_key": "fantasy_bosses",
+  "bosses": [
+    {
+      "id": "aowang_2008",
+      "name": "村口大黄 · 獒王（童年幻想）",
+      "era": "2008",
+      "position": [-46.5, 0.05, -356.0],
+      "max_hp": 180.0,
+      "windup_sec": 0.9,
+      "lunge_speed": 6.8,
+      "stun_sec": 1.6,
+      "reconcile_flag": "fantasy_aowang_reconciled",
+      "win_bark_2008": "嗷呜……大黄缩回了摇尾巴的小黄狗，原来它只是想找你玩！",
+      "note_2026": "2026：当年的老黄早已远去，门口晒太阳的小黄狗摇着尾巴凑近了你的手心。"
+    }
+  ]
+}

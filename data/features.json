@@ -34,12 +34,44 @@
       "description": "春节限时特别篇（雪景 + 年夜饭 + 亲戚连环问）"
     },
     "fantasy_bosses": {
-      "enabled": false,
-      "status": "planned",
+      "enabled": true,
+      "status": "prototype",
       "owner_folder": "scripts/minigames/fantasy_bosses",
       "module_key": "fantasy_bosses",
       "eras": ["2008"],
-      "description": "童年幻想层塞尔达式地域 Boss（需拍板后开启）"
+      "description": "童年幻想层塞尔达式地域 Boss「村口大黄 · 獒王」（保留纯怀旧开关，可随时关闭战斗）"
+    },
+    "old_house_museum": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/old_house_museum",
+      "module_key": "old_house_museum",
+      "eras": ["2008", "2026"],
+      "description": "老屋记忆陈列馆（10 件老物件摆回奶奶老屋原位，双年代对照铭牌）"
+    },
+    "qichun_dialect": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/qichun_dialect",
+      "module_key": "qichun_dialect",
+      "eras": ["2008", "2026"],
+      "description": "蕲春地方文化 · 方言记录与词典（F8 方言本 + 对话自动收录 + 亲近度加成）"
+    },
+    "wallet": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/wallet",
+      "module_key": "wallet",
+      "eras": ["2008", "2026"],
+      "description": "统一双年代钱包与支线零工经济（2008 零花钱角 / 2026 人民币元）"
+    },
+    "retro_phone_radio": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/retro_phone_radio",
+      "module_key": "",
+      "eras": ["2008", "2026"],
+      "description": "车载电台（驾车 Q 切换）+ 双年代随身手机（U 键查看余额/陈列馆/方言/消息）"
     },
     "traffic_police_2026": {
       "enabled": true,
@@ -104,6 +136,30 @@
       "module_key": "update_checker",
       "eras": ["2008", "2026"],
       "description": "启动静默检测 GitHub Releases 新版弹窗（超时 5s 离线静默跳过，支持跳过此版本）"
+    },
+    "town_sandbox_combat": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/town_sandbox_combat",
+      "module_key": "",
+      "eras": ["2008", "2026"],
+      "description": "开放小镇武器召唤（拳头/斧头/菜刀/手枪/猎枪）与攻击路人非致命互动插件"
+    },
+    "huangmei_opera": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/huangmei_opera",
+      "module_key": "huangmei_opera",
+      "eras": ["2008", "2026"],
+      "description": "张塝老戏台广场 · 黄梅戏双年代观演插件（支持混元 3D 戏台/演员与真实唱段音频热替换）"
+    },
+    "tian_ancestral_hall": {
+      "enabled": true,
+      "status": "prototype",
+      "owner_folder": "scripts/minigames/tian_ancestral_hall",
+      "module_key": "tian_ancestral_hall",
+      "eras": ["2008", "2026"],
+      "description": "田六村村头中轴「田氏宗祠」与青石祠前广场（坐北朝南，双年代瞻仰上香）"
     }
   }
 }

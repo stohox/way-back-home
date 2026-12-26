@@ -1,0 +1,22 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/town_museum_scene.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/world/player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/transition_overlay.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/world/post_process.tscn" id="5"]
+
+[node name="TownMuseum" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 7.2)
+
+[node name="TransitionOverlay" parent="." instance=ExtResource("3")]
+
+[node name="HUD" parent="." instance=ExtResource("4")]
+
+[node name="PostProcessLayer" parent="." instance=ExtResource("5")]
+visible = false

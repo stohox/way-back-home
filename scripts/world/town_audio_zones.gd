@@ -18,6 +18,7 @@ var _players: Dictionary = {}
 var _current_weights: Dictionary = {}
 var _last_applied_db: Dictionary = {}
 var _periodic_timers: Dictionary = {}
+var _global_rural_scale: float = 1.0
 var _rng := RandomNumberGenerator.new()
 var _config_loaded: bool = false
 
@@ -36,6 +37,11 @@ func _ready() -> void:
 			_periodic_timers[zid] = _rng.randf_range(float(d.get("min_interval", 45.0)), float(d.get("max_interval", 80.0)))
 	if EraController != null and not EraController.era_changed.is_connected(_on_era_changed):
 		EraController.era_changed.connect(_on_era_changed)
+
+
+func _exit_tree() -> void:
+	if AudioBus != null and AudioBus.has_method("set_global_ambience_scale"):
+		AudioBus.call("set_global_ambience_scale", 1.0)
 
 
 func load_config(path: String = DEFAULT_CONFIG_PATH) -> bool:
@@ -131,6 +137,15 @@ func _process(delta: float) -> void:
 
 		_tick_periodic_event(z, zid, cur_w, era, delta)
 
+	# 进入桥东市场 / 烧烤夜市 / 中心小学 / 河岸时，平滑压低全局乡村蝉鸣与麦浪底噪
+	var urban_w := maxf(float(_current_weights.get("qiaodong_market", 0.0)), maxf(float(_current_weights.get("nightmarket_bbq", 0.0)), float(_current_weights.get("central_school", 0.0))))
+	var river_w := float(_current_weights.get("qishui_river", 0.0))
+	var alt_fade := clampf((listener_pos.y - 18.0) / 48.0, 0.0, 1.0)
+	var target_rural := clampf((1.0 - urban_w * 1.0 - river_w * 0.80) * (1.0 - alt_fade * 0.85), 0.0, 1.0)
+	_global_rural_scale = move_toward(_global_rural_scale, target_rural, delta * 0.85)
+	if AudioBus != null and AudioBus.has_method("set_global_ambience_scale"):
+		AudioBus.call("set_global_ambience_scale", _global_rural_scale)
+
 
 func _tick_periodic_event(z: Dictionary, zid: String, weight: float, era: String, delta: float) -> void:
 	var key := "periodic_sfx_" + era
@@ -206,6 +221,10 @@ func get_zone_weights_at(pos: Vector3, era: String, hour: float = -1.0) -> Dicti
 				best *= float(z.get("inactive_scale", 0.15))
 
 		result[zid] = clampf(best, 0.0, 1.0)
+	# 在地面集市/夜市/校园区内，自动抑制稻田风声避免“逛市场还听见麦浪”
+	if pos.y <= 18.0 and result.has("paddy_wind"):
+		var urban_mask := clampf(maxf(float(result.get("qiaodong_market", 0.0)), maxf(float(result.get("nightmarket_bbq", 0.0)), float(result.get("central_school", 0.0)))), 0.0, 1.0)
+		result["paddy_wind"] = float(result["paddy_wind"]) * (1.0 - urban_mask)
 	return result
 
 

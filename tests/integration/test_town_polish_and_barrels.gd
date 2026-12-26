@@ -60,8 +60,8 @@ func test_combat_explosive_barrel_detonation_and_reset() -> void:
 	assert_not_null(boss)
 	var barrel := barrels[0] as ExplosiveBarrel
 	boss.global_position = barrel.global_position + Vector3(1.4, 0.0, 0.0)
-	var hp_before: float = float(boss.get("hp"))
-	var posture_before: float = float(boss.get("posture"))
+	var hp_before: float = boss.health.hp
+	var posture_before: float = boss.health.posture
 
 	var ev := DamageEvent.new()
 	ev.base_damage = 25.0
@@ -69,8 +69,8 @@ func test_combat_explosive_barrel_detonation_and_reset() -> void:
 	var res := barrel.apply_damage(ev)
 	assert_true(bool(res.get("killed", false)), "油桶受击超过耐久应立即引爆")
 	assert_true(barrel.is_detonated, "引爆后油桶应标记为 is_detonated")
-	assert_lt(float(boss.get("hp")), hp_before - 50.0, "油桶爆炸应对范围内 Boss 造成高额生命伤害")
-	assert_gt(float(boss.get("posture")), posture_before, "油桶爆炸应大幅累积 Boss 架势值")
+	assert_lt(boss.health.hp, hp_before - 50.0, "油桶爆炸应对范围内 Boss 造成高额生命伤害")
+	assert_gt(boss.health.posture, posture_before, "油桶爆炸应大幅累积 Boss 架势值")
 
 	# 重开 Boss 检查点后油桶应恢复完好且不污染探索存档
 	arena.restart_from_boss_checkpoint(true)

@@ -48,6 +48,7 @@ var _mobile_brake: bool = false
 var _prev_brake_pressed: bool = false
 var _prev_horn_key_pressed: bool = false
 var _engine_player: AudioStreamPlayer = null
+var _ram_cooldowns: Dictionary = {}
 
 
 func _ready() -> void:
@@ -509,6 +510,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = fwd_vec.x
 	velocity.z = fwd_vec.z
 	move_and_slide()
+	_check_vehicle_ramming(delta)
 
 	# 真实压弯倾斜与加减速俯仰质感
 	var target_roll := 0.0
@@ -537,6 +539,50 @@ func _physics_process(delta: float) -> void:
 	if _driver != null and is_instance_valid(_driver) and _driver.get_parent() != _seat_mount:
 		_driver.global_position = global_position
 		_driver.rotation.y = rotation.y
+
+
+func _check_vehicle_ramming(delta: float) -> void:
+	for k in _ram_cooldowns.keys():
+		var left := float(_ram_cooldowns[k]) - delta
+		if left <= 0.0:
+			_ram_cooldowns.erase(k)
+		else:
+			_ram_cooldowns[k] = left
+	var spd := absf(current_speed)
+	if spd < 3.2 or not is_inside_tree():
+		return
+	var hit_half_w := collider_size.x * 0.62 + 0.35
+	var hit_half_l := collider_size.z * 0.56 + 0.45
+	var inv_xform := global_transform.affine_inverse()
+	var hit_any := 0
+	var police_sys: Node = get_tree().current_scene.find_child("TownPoliceSystem", true, false) if get_tree().current_scene != null else null
+	for grp in ["town_residents", "town_police", "wanted_chasers"]:
+		for n in get_tree().get_nodes_in_group(grp):
+			if not (n is Node3D) or not is_instance_valid(n) or not (n as Node3D).visible:
+				continue
+			var key := n.get_instance_id()
+			if _ram_cooldowns.has(key):
+				continue
+			var npc := n as Node3D
+			var local_p := inv_xform * npc.global_position
+			if absf(local_p.x) <= hit_half_w and absf(local_p.z) <= hit_half_l and absf(local_p.y) <= 2.2:
+				_ram_cooldowns[key] = 0.85
+				if npc.has_method("on_hit_by_player"):
+					var kb := clampf(spd * 1.45, 9.0, 24.0)
+					var dmg := maxf(45.0, spd * 14.0)
+					npc.call("on_hit_by_player", global_position, kb, dmg, vehicle_name)
+					hit_any += 1
+					if police_sys != null and police_sys.has_method("report_crime"):
+						police_sys.call("report_crime", "hit_and_run", 34.0)
+	if hit_any > 0:
+		CombatSfxSynth.play("hit_flesh", 0.0, randf_range(0.75, 0.92))
+		CombatSfxSynth.play("boss_slam", -4.0, randf_range(1.05, 1.25))
+		current_speed *= 0.88
+		if _cam_pivot != null:
+			var orig_y := _cam_pivot.position.y
+			var tw := create_tween()
+			tw.tween_property(_cam_pivot, "position:y", orig_y + 0.16, 0.05)
+			tw.tween_property(_cam_pivot, "position:y", orig_y, 0.14)
 
 
 func _find_hud() -> Node:

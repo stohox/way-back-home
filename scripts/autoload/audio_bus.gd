@@ -59,27 +59,27 @@ const AMBIENCE_CANDIDATES := {
 const BGM_CANDIDATES := {
 	"menu": [
 		"res://assets/audio/music/bgm_menu.ogg",
-		"res://assets/audio/music/bgm_menu.wav",
-		"res://assets/audio/music/bgm_homecoming_piano.ogg",
-		"res://assets/audio/music/bgm_homecoming_piano.wav",
+		"res://assets/audio/music/bgm_menu.mp3",
+		"res://assets/audio/music/bgm_2008.mp3",
 	],
 	"2008": [
 		"res://assets/audio/music/bgm_2008.ogg",
-		"res://assets/audio/music/bgm_2008.wav",
-		"res://assets/audio/music/bgm_homecoming_piano.ogg",
-		"res://assets/audio/music/bgm_homecoming_piano.wav",
+		"res://assets/audio/music/bgm_2008.mp3",
 	],
 	"2026": [
 		"res://assets/audio/music/bgm_2026.ogg",
-		"res://assets/audio/music/bgm_2026.wav",
-		"res://assets/audio/music/bgm_homecoming_piano.ogg",
-		"res://assets/audio/music/bgm_homecoming_piano.wav",
+		"res://assets/audio/music/bgm_2026.mp3",
+	],
+	"night": [
+		"res://assets/audio/music/bgm_night_combat.ogg",
+		"res://assets/audio/music/bgm_night_combat.mp3",
+		"res://assets/audio/music/bgm_night_combat.wav",
+		"res://assets/audio/music/bgm_2026.mp3",
 	],
 	"combat": [
 		"res://assets/audio/music/bgm_combat.ogg",
-		"res://assets/audio/music/bgm_combat.wav",
-		"res://assets/audio/music/bgm_homecoming_piano.ogg",
-		"res://assets/audio/music/bgm_homecoming_piano.wav",
+		"res://assets/audio/music/bgm_combat.mp3",
+		"res://assets/audio/music/bgm_night_combat.wav",
 	],
 }
 
@@ -91,6 +91,9 @@ const SFX_BASE_PATHS := {
 	"step_grass": "res://assets/audio/sfx/sfx_step_grass",
 	"step_wood": "res://assets/audio/sfx/sfx_step_wood",
 	"step_water": "res://assets/audio/sfx/sfx_step_water",
+	"swim_stroke": "res://assets/audio/sfx/sfx_swim_stroke",
+	"pistol_fire": "res://assets/audio/sfx/sfx_pistol_9mm",
+	"shotgun_blast": "res://assets/audio/sfx/sfx_shotgun",
 	"ui_click": "res://assets/audio/sfx/sfx_ui_click",
 	"shutter": "res://assets/audio/sfx/sfx_camera_shutter",
 	"car_horn": "res://assets/audio/vehicles/sfx_car_horn",
@@ -102,9 +105,15 @@ const MAX_SFX_VARIANTS := 6
 
 var _current_ambience: AudioStreamPlayer = null
 var _current_ambience_era: String = ""
+var _ambience_base_db: float = -4.0
+var _global_ambience_scale: float = 1.0
+var _ambience_fade_tween: Tween = null
 var _current_music: AudioStreamPlayer = null
 var _current_music_path: String = ""
 var _current_music_slot: String = ""
+var _music_fade_tween: Tween = null
+var _global_music_scale: float = 1.0
+var _music_base_db: float = -11.0
 var _loop_cache: Dictionary = {}
 var _sfx_variants_cache: Dictionary = {}
 var _last_sfx_variant: Dictionary = {}
@@ -169,6 +178,10 @@ func _load_looping_stream(path: String) -> AudioStream:
 		var ogg := res.duplicate() as AudioStreamOggVorbis
 		ogg.loop = true
 		out = ogg
+	elif res is AudioStreamMP3:
+		var mp3 := res.duplicate() as AudioStreamMP3
+		mp3.loop = true
+		out = mp3
 	if out != null:
 		_loop_cache[path] = out
 	return out
@@ -239,7 +252,17 @@ func ensure_era_audio(era: String) -> void:
 		play_ambience(stream, 0.9, amb_path)
 
 
-## 按槽位播放背景音乐（"menu" / "2008" / "2026" / "combat"）；若解析到同一文件路径则保持不断播
+## 按场景上下文自动切换背景音乐：通缉追捕/战斗→紧张钢琴；夜晚(19:00-05:30)→夜间钢琴；2008→童年曲目；2026→现代归乡曲目
+func ensure_bgm_for_context(era: String, hour: float = 15.5, in_pursuit: bool = false) -> void:
+	if in_pursuit:
+		ensure_bgm_slot("combat")
+	elif hour >= 19.0 or hour < 5.5:
+		ensure_bgm_slot("night")
+	else:
+		ensure_bgm_slot(era)
+
+
+## 按槽位播放背景音乐（"menu" / "2008" / "2026" / "night" / "combat"）；若解析到同一文件路径则保持不断播
 func ensure_bgm_slot(slot: String) -> void:
 	var candidates: Array = BGM_CANDIDATES.get(slot, BGM_CANDIDATES["2008"])
 	var path := _resolve_first_existing(candidates)
@@ -264,15 +287,40 @@ func play_ambience(stream: AudioStream, fade_duration: float = 0.6, label_path: 
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.bus = BUS_AMBIENCE
-	player.volume_db = -36.0
+	player.volume_db = -48.0
 	add_child(player)
 	player.play()
 	_current_ambience = player
 
-	var tw := create_tween()
-	tw.tween_property(player, "volume_db", -2.0, fade_duration)
+	var target_db := _calc_global_ambience_db()
+	if _ambience_fade_tween != null and _ambience_fade_tween.is_valid():
+		_ambience_fade_tween.kill()
+	_ambience_fade_tween = create_tween()
+	_ambience_fade_tween.tween_property(player, "volume_db", target_db, fade_duration)
 	var shown := label_path if not label_path.is_empty() else stream.resource_path
 	GameLogger.debug("播放环境音: %s" % (shown if not shown.is_empty() else "embedded_stream"))
+
+
+## 根据当前所在区域动态缩放全局乡村底噪（如进入桥东市场/学校时压低并静音蝉鸣与麦浪）
+func set_global_ambience_scale(scale: float) -> void:
+	var clamped := clampf(scale, 0.0, 1.0)
+	if absf(clamped - _global_ambience_scale) < 0.005:
+		return
+	_global_ambience_scale = clamped
+	if _current_ambience != null and is_instance_valid(_current_ambience):
+		if _ambience_fade_tween != null and _ambience_fade_tween.is_valid():
+			_ambience_fade_tween.kill()
+		_current_ambience.volume_db = _calc_global_ambience_db()
+
+
+func get_global_ambience_scale() -> float:
+	return _global_ambience_scale
+
+
+func _calc_global_ambience_db() -> float:
+	if _global_ambience_scale <= 0.01:
+		return -48.0
+	return lerpf(-48.0, _ambience_base_db, pow(_global_ambience_scale, 0.55))
 
 
 func play_music(stream: AudioStream, fade_duration: float = 1.0, label_path: String = "") -> void:
@@ -289,12 +337,37 @@ func play_music(stream: AudioStream, fade_duration: float = 1.0, label_path: Str
 	player.play()
 	_current_music = player
 
-	var tw := create_tween()
-	tw.tween_property(player, "volume_db", -6.0, fade_duration)
+	var target_db := _calc_global_music_db()
+	if _music_fade_tween != null and _music_fade_tween.is_valid():
+		_music_fade_tween.kill()
+	_music_fade_tween = create_tween()
+	_music_fade_tween.tween_property(player, "volume_db", target_db, fade_duration)
 	var shown := label_path if not label_path.is_empty() else stream.resource_path
 	if not shown.is_empty():
 		_current_music_path = shown
 	GameLogger.debug("播放背景音乐: %s" % (shown if not shown.is_empty() else "embedded_stream"))
+
+
+## 根据区域局部音乐（如老戏台黄梅戏）动态压低/恢复全局背景音乐，避免双曲混音打架
+func set_global_music_scale(scale: float) -> void:
+	var clamped := clampf(scale, 0.0, 1.0)
+	if absf(clamped - _global_music_scale) < 0.005:
+		return
+	_global_music_scale = clamped
+	if _current_music != null and is_instance_valid(_current_music):
+		if _music_fade_tween != null and _music_fade_tween.is_valid():
+			_music_fade_tween.kill()
+		_current_music.volume_db = _calc_global_music_db()
+
+
+func get_global_music_scale() -> float:
+	return _global_music_scale
+
+
+func _calc_global_music_db() -> float:
+	if _global_music_scale <= 0.01:
+		return -48.0
+	return lerpf(-48.0, _music_base_db, pow(_global_music_scale, 0.55))
 
 
 func _collect_sfx_variants(sfx_name: String) -> Array:
@@ -348,7 +421,7 @@ func play_sfx(sfx_name: String, volume_db: float = -2.0, pitch_scale: float = 1.
 
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
-	var to_ambience := sfx_name.begins_with("step_") or sfx_name in ["car_horn", "bike_bell", "school_bell"]
+	var to_ambience := sfx_name.begins_with("step_") or sfx_name in ["swim_stroke", "pistol_fire", "shotgun_blast", "car_horn", "bike_bell", "school_bell"]
 	p.bus = BUS_AMBIENCE if to_ambience else "Master"
 	p.volume_db = volume_db
 	p.pitch_scale = pitch_scale

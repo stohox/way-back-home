@@ -78,6 +78,16 @@
     "step_cooldown_sec": 0.38,
     "splash_volume_db": -3.5
   },
+  "swimming": {
+    "enabled": true,
+    "water_surface_y": -4.2,
+    "max_depth": 2.2,
+    "river_bounds_x": [-285.0, 165.0],
+    "river_bounds_z": [-620.0, 480.0],
+    "leg_ratio_threshold": 0.45,
+    "swim_speed": 3.8,
+    "swim_sprint_speed": 5.8
+  },
   "story_d": {
     "title": "大河边的夏天",
     "speaker_2008": "玩伴小宇",

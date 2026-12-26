@@ -71,10 +71,21 @@ func test_audio_bus_status_and_fallbacks() -> void:
 	assert_true(status.has("ambience"), "状态应包含 ambience")
 	assert_true(status.has("sfx"), "状态应包含 sfx")
 	assert_ne(str(status["music"].get("2008", "missing")), "missing", "2008 BGM 槽位应有可播放资源")
+	assert_true(str(status["music"].get("2008", "")).ends_with("bgm_2008.mp3"), "2008 BGM 应优先使用用户实录 bgm_2008.mp3")
+	assert_true(str(status["music"].get("2026", "")).ends_with("bgm_2026.mp3"), "2026 BGM 应优先使用用户实录 bgm_2026.mp3")
+	assert_true(str(status["music"].get("night", "")).ends_with("bgm_night_combat.wav"), "夜间 BGM 应使用 bgm_night_combat.wav")
+	assert_true(str(status["music"].get("combat", "")).ends_with("bgm_combat.ogg"), "战斗/追捕 BGM 应优先使用 car_theft_101 (bgm_combat.ogg)")
 	assert_ne(str(status["music"].get("combat", "missing")), "missing", "combat BGM 槽位应能回退")
+	AudioBus.set_global_ambience_scale(0.0)
+	assert_almost_eq(AudioBus.get_global_ambience_scale(), 0.0, 0.001, "全局乡村底噪支持归零压低")
+	AudioBus.set_global_ambience_scale(1.0)
 	assert_ne(str(status["ambience"].get("amb_paddy_wind", "missing")), "missing", "稻田风声应可用（外部或合成）")
 	assert_ne(str(status["sfx"].get("car_horn", "missing")), "missing", "汽车喇叭应可用（外部或合成）")
 	assert_ne(str(status["sfx"].get("bike_bell", "missing")), "missing", "自行车铃铛应可用（外部或合成）")
+	for sfx_key in ["step_dirt", "step_concrete", "step_grass", "step_water", "swim_stroke"]:
+		assert_true("4 variants" in str(status["sfx"].get(sfx_key, "")), "%s 应加载 4 个真实多变体 WAV" % sfx_key)
+	for gun_key in ["pistol_fire", "shotgun_blast"]:
+		assert_true("3 variants" in str(status["sfx"].get(gun_key, "")), "%s 应加载 3 个立体声室外回声枪声变体" % gun_key)
 
 	var paddy_stream := AudioBus.get_loop_stream("amb_paddy_wind")
 	assert_not_null(paddy_stream, "get_loop_stream 应返回有效流")
@@ -108,6 +119,11 @@ func test_town_audio_zones_lazy_altitude_hours_and_surfaces() -> void:
 	assert_almost_eq(float(w_high["nightmarket_bbq"]), 0.0, 0.01, "高空应听不到夜市炭火滋啦声")
 	assert_almost_eq(float(w_high["qiaodong_market"]), 0.0, 0.01, "高空应衰减集市人声")
 	assert_gt(float(w_high["paddy_wind"]), 0.25, "高空应保留柔和风声")
+
+	# 桥东市场中心应播放集市环境音，并自动抑制稻田风声避免“逛市场还听见麦浪”
+	var w_market := zones.get_zone_weights_at(Vector3(24.5, 0.0, 39.5), "2026", 15.5)
+	assert_almost_eq(float(w_market["qiaodong_market"]), 1.0, 0.01, "桥东市场中心权重应为 1.0")
+	assert_almost_eq(float(w_market["paddy_wind"]), 0.0, 0.01, "桥东市场内稻田风声应被抑制为 0")
 
 	# 材质脚步判定
 	assert_eq(zones.get_surface_step_sfx_at(Vector3(-52.5, 0.0, -28.0), "2026"), "step_water", "河滩应为水声脚步")

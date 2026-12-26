@@ -4,6 +4,7 @@ extends CanvasLayer
 var _is_paused: bool = false
 var _settings_instance: Node = null
 var _touch_layout_btn: Button = null
+var _switch_char_btn: Button = null
 
 @onready var root_control: Control = $Root
 @onready var status_label: Label = $Root/Panel/Margin/VBoxContainer/StatusLabel
@@ -23,6 +24,7 @@ func _ready() -> void:
 		var title_lbl := get_node_or_null("Root/Panel/Margin/VBoxContainer/TitleLabel") as Label
 		if serif != null and title_lbl != null:
 			title_lbl.add_theme_font_override("font", serif)
+	_ensure_switch_character_button()
 	_ensure_touch_layout_button()
 	_apply_mobile_button_sizing()
 
@@ -82,13 +84,9 @@ func pause_game() -> void:
 			GameState.get_backpack_count(), GameState.ALL_OBJECTS.size()
 		]
 	root_control.visible = true
-	var preview := get_node_or_null("Root/PreviewPanel/Margin/VBox/CharacterPreview")
-	if preview != null:
-		if preview.has_method("load_model"):
-			var era_model := "res://assets/models/characters/protagonist_custom_2026.glb" if EraController.current_era == "2026" else "res://assets/models/characters/protagonist_custom_2008.glb"
-			preview.call("load_model", era_model)
-		if preview.has_method("reset_view"):
-			preview.call("reset_view")
+	if _switch_char_btn != null and GameState != null:
+		_switch_char_btn.text = "切换主角：%s" % GameState.get_character_label()
+	_refresh_character_preview()
 	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameLogger.info("游戏暂停")
@@ -133,6 +131,49 @@ func _on_settings_closed() -> void:
 	_settings_instance = null
 	if _is_paused:
 		root_control.visible = true
+
+
+func _ensure_switch_character_button() -> void:
+	var vbox := get_node_or_null("Root/Panel/Margin/VBoxContainer") as VBoxContainer
+	if vbox == null or _switch_char_btn != null:
+		return
+	_switch_char_btn = Button.new()
+	_switch_char_btn.name = "SwitchCharacterButton"
+	_switch_char_btn.custom_minimum_size = Vector2(260, 44)
+	_switch_char_btn.text = "切换主角：%s" % (GameState.get_character_label() if GameState != null else "默认（双年代）")
+	_switch_char_btn.pressed.connect(_on_switch_character_pressed)
+	vbox.add_child(_switch_char_btn)
+	var settings_btn := vbox.get_node_or_null("SettingsButton")
+	if settings_btn != null:
+		vbox.move_child(_switch_char_btn, settings_btn.get_index())
+
+
+func _on_switch_character_pressed() -> void:
+	if GameState == null:
+		return
+	GameState.cycle_selected_character()
+	if _switch_char_btn != null:
+		_switch_char_btn.text = "切换主角：%s" % GameState.get_character_label()
+	_refresh_character_preview()
+
+
+func _refresh_character_preview() -> void:
+	var preview := get_node_or_null("Root/PreviewPanel/Margin/VBox/CharacterPreview")
+	if preview == null:
+		return
+	var model_path := "res://assets/models/characters/protagonist_custom_2026.glb" if EraController.current_era == "2026" else "res://assets/models/characters/protagonist_custom_2008.glb"
+	if GameState != null:
+		match GameState.selected_character_id:
+			"xiaoying":
+				model_path = "res://assets/models/characters/protagonist_xiaoying.glb"
+			"kunkun":
+				model_path = "res://assets/models/npcs/npc_kunkun_basketball.glb"
+	if not ResourceLoader.exists(model_path):
+		model_path = "res://assets/models/characters/protagonist_custom_2026.glb" if EraController.current_era == "2026" else "res://assets/models/characters/protagonist_custom_2008.glb"
+	if preview.has_method("load_model"):
+		preview.call("load_model", model_path)
+	if preview.has_method("reset_view"):
+		preview.call("reset_view")
 
 
 func _ensure_touch_layout_button() -> void:

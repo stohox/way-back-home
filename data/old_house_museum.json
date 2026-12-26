@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "feature_id": "old_house_museum",
+  "module_key": "old_house_museum",
+  "hall_center": [-6.8, 0.0, -1.2],
+  "exterior_position": [164.0, 0.0, 49.5],
+  "exterior_yaw_deg": 174.6,
+  "pedestals": [
+    {
+      "object_id": "old_camera",
+      "label": "旧胶片相机",
+      "offset": [-4.4, 0.0, -3.2],
+      "model_path": "res://assets/models/objects/old_camera.glb",
+      "note_2008": "2008：爸妈用它拍下全村夏夜合照，一卷胶片要省着拍。",
+      "note_2026": "2026：虽然有了手机，这台快门咔哒作响的老相机依然最有分量。"
+    },
+    {
+      "object_id": "water_well",
+      "label": "老水井模型铭牌",
+      "offset": [-2.2, 0.0, -3.2],
+      "model_path": "res://assets/models/objects/water_well.glb",
+      "scale": 0.24,
+      "note_2008": "2008：三伏天打上来的井水冰得西瓜都冒凉气。",
+      "note_2026": "2026：通了自来水后井口加了盖，铭牌留住了那口甘甜。"
+    },
+    {
+      "object_id": "calendar_2008",
+      "label": "2008 年 8 月挂历",
+      "offset": [0.0, 0.0, -3.2],
+      "model_path": "res://assets/models/objects/calendar_2008.glb",
+      "note_2008": "2008：红圈圈着 8 月 8 日，全村挤在一台电视前看开幕式。",
+      "note_2026": "2026：发黄的纸页还留着当年用铅笔写的暑假作业倒计时。"
+    },
+    {
+      "object_id": "radio",
+      "label": "老式收音机",
+      "offset": [2.2, 0.0, -3.2],
+      "model_path": "res://assets/models/objects/radio.glb",
+      "note_2008": "2008：傍晚停电时摇起天线，评书和黄梅戏陪全家人乘凉。",
+      "note_2026": "2026：旋钮依然咯哒作响，调频里仿佛还飘着乡音。"
+    },
+    {
+      "object_id": "abacus",
+      "label": "老木算盘",
+      "offset": [4.4, 0.0, -3.2],
+      "model_path": "res://assets/models/objects/abacus.glb",
+      "note_2008": "2008：桥东杂货铺老板噼里啪啦拨出两毛五的冰棍账。",
+      "note_2026": "2026：收银台换成了二维码，算盘成了老屋最温润的纪念。"
+    },
+    {
+      "object_id": "old_freezer",
+      "label": "老冰柜徽记",
+      "offset": [-4.4, 0.0, 2.2],
+      "model_path": "res://assets/models/objects/old_freezer.glb",
+      "scale": 0.36,
+      "note_2008": "2008：掀开厚白霜的盖子，五毛一根的冰袋就能撑一下午。",
+      "note_2026": "2026：新冰柜静音又省电，却再也找不到记忆里那股冰雾。"
+    },
+    {
+      "object_id": "riverside_bike",
+      "label": "二八大杠车模",
+      "offset": [-2.2, 0.0, 2.2],
+      "model_path": "res://assets/models/objects/riverside_bike.glb",
+      "scale": 0.32,
+      "note_2008": "2008：学会掏裆骑二八大杠穿过张塝大桥，感觉拥有了全世界。",
+      "note_2026": "2026：车铃锈了，但记忆里的叮铃声清脆如初。"
+    },
+    {
+      "object_id": "iron_gate",
+      "label": "旧铁门徽章",
+      "offset": [0.0, 0.0, 2.2],
+      "model_path": "res://assets/models/objects/iron_gate.glb",
+      "scale": 0.24,
+      "note_2008": "2008：早上七点半飞奔进中心小学大铁门，书包拍得后背砰砰响。",
+      "note_2026": "2026：教学楼翻新扩建，校门口的小卖部依然守着放学铃。"
+    },
+    {
+      "object_id": "blackboard",
+      "label": "旧黑板擦与粉笔",
+      "offset": [2.2, 0.0, 2.2],
+      "model_path": "res://assets/models/objects/blackboard.glb",
+      "scale": 0.30,
+      "note_2008": "2008：值日生最怕拍黑板擦，粉笔灰飘满阳光斜照的教室。",
+      "note_2026": "2026：换成了电子白板，课桌角落的名字却永远擦不掉。"
+    },
+    {
+      "object_id": "bike_shed",
+      "label": "老车棚微缩景",
+      "offset": [4.4, 0.0, 2.2],
+      "model_path": "res://assets/models/objects/bike_shed.glb",
+      "scale": 0.20,
+      "note_2008": "2008：暴雨放学挤在车棚下，等家长撑着雨伞来接。",
+      "note_2026": "2026：一排排小电驴取代了旧单车，屋檐下的雨声没变。"
+    }
+  ]
+}

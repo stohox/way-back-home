@@ -9,9 +9,9 @@
       "volume_db_2026": -8.5,
       "high_altitude_breeze_floor": 0.42,
       "points": [
-        {"x": -72.0, "z": -230.0, "inner_radius": 38.0, "outer_radius": 135.0},
-        {"x": -48.0, "z": -345.0, "inner_radius": 28.0, "outer_radius": 100.0},
-        {"x": -112.0, "z": -250.0, "inner_radius": 22.0, "outer_radius": 80.0}
+        {"x": -72.0, "z": -230.0, "inner_radius": 34.0, "outer_radius": 105.0},
+        {"x": -48.0, "z": -345.0, "inner_radius": 26.0, "outer_radius": 82.0},
+        {"x": -112.0, "z": -250.0, "inner_radius": 20.0, "outer_radius": 66.0}
       ]
     },
     {
@@ -34,12 +34,12 @@
       "name": "桥东集市环境音",
       "audio_id": "amb_market_crowd",
       "eras": ["2008", "2026"],
-      "volume_db_2008": -7.5,
-      "volume_db_2026": -8.5,
+      "volume_db_2008": -5.5,
+      "volume_db_2026": -6.5,
       "altitude_fade_start": 12.0,
       "altitude_fade_end": 60.0,
       "points": [
-        {"x": 24.5, "z": 39.5, "inner_radius": 28.0, "outer_radius": 86.0}
+        {"x": 24.5, "z": 39.5, "inner_radius": 36.0, "outer_radius": 90.0}
       ]
     },
     {
@@ -48,14 +48,14 @@
       "audio_id": "amb_nightmarket_bbq",
       "eras": ["2026"],
       "volume_db_2008": -40.0,
-      "volume_db_2026": -7.5,
+      "volume_db_2026": -6.5,
       "altitude_fade_start": 8.0,
       "altitude_fade_end": 36.0,
-      "active_start_hour": 17.0,
+      "active_start_hour": 16.5,
       "active_end_hour": 4.5,
-      "inactive_scale": 0.15,
+      "inactive_scale": 0.22,
       "points": [
-        {"x": 54.5, "z": 79.0, "inner_radius": 14.0, "outer_radius": 48.0}
+        {"x": 54.5, "z": 79.0, "inner_radius": 18.0, "outer_radius": 52.0}
       ]
     },
     {

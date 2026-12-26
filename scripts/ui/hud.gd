@@ -16,6 +16,8 @@ const SUBTITLE_FADE_OUT := 0.5
 
 const SCENE_TITLES := {
 	"tianliu_village": "田六村",
+	"town_museum": "乡土记忆博物馆",
+	"tian_ancestral_hall": "田氏宗祠",
 	"qiaodong_market": "桥东市场",
 	"central_school": "中心小学 / 华毅学校",
 	"zhangbang_town": "张塝镇",
@@ -856,10 +858,12 @@ func _refresh_backpack_ui() -> void:
 		for sbp in story_items:
 			var sid := str(sbp.get("id", ""))
 			var sname := str(sbp.get("name", sid))
+			var scnt := int(sbp.get("count", 1))
+			var cnt_txt := " ×%d" % scnt if scnt > 1 else ""
 			var sbtn := Button.new()
 			sbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			sbtn.custom_minimum_size = Vector2(0, 34)
-			sbtn.text = "★ %s  [%s]" % [sname, str(sbp.get("era", ""))]
+			sbtn.text = "★ %s%s  [%s]" % [sname, cnt_txt, str(sbp.get("era", ""))]
 			sbtn.pressed.connect(_select_backpack_item.bind(sid))
 			_backpack_list_box.add_child(sbtn)
 

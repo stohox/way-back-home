@@ -10,6 +10,12 @@ static var _cache: Dictionary = {}
 static func play(sfx_id: String, volume_db: float = -5.0, pitch_scale: float = 1.0) -> void:
 	if AudioBus == null:
 		return
+	# 优先播放外部 44.1kHz 立体声多变体实录/物理建模枪声音效
+	if sfx_id in ["pistol_fire", "shotgun_blast"] and AudioBus.has_method("play_sfx"):
+		var ext_check := AudioBus.describe_audio_source("sfx", sfx_id)
+		if not ext_check.is_empty() and ext_check != "missing" and not ext_check.begins_with("synth:"):
+			AudioBus.play_sfx(sfx_id, volume_db, pitch_scale)
+			return
 	var stream := get_stream(sfx_id)
 	if stream == null:
 		return

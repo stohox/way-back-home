@@ -81,6 +81,19 @@ var is_third_person: bool = true
 var is_inspect_camera: bool = false
 var is_photo_mode: bool = false
 var is_flying: bool = false
+var is_swimming: bool = false
+var is_wading: bool = false
+var water_depth: float = 0.0
+var water_surface_y: float = -4.20
+var water_bed_y: float = -6.00
+var swim_speed: float = 3.8
+var swim_sprint_speed: float = 5.8
+var _swim_phase: float = 0.0
+var _swim_blend: float = 0.0
+var _swim_pitch_rad: float = 0.0
+var _swim_roll_rad: float = 0.0
+var _sandbox_pose_active: bool = false
+var _sandbox_pose_data: Dictionary = {}
 var is_crouching: bool = false
 var is_sprinting: bool = false
 var is_focus_zooming: bool = false
@@ -109,6 +122,7 @@ var _last_position: Vector3 = Vector3.ZERO
 var _is_interacting: bool = false
 var _is_taking_photo: bool = false
 var _prev_anim_phase: float = 0.0
+var _footstep_cooldown: float = 0.0
 var _fallback_step_dist: float = 0.0
 var _bob_offset: Vector3 = Vector3.ZERO
 var _visual_step_offset_y: float = 0.0
@@ -131,8 +145,15 @@ var _is_orbit_dragging: bool = false
 @onready var model_2008: Node3D = $VisualPivot/Model2008
 @onready var model_2026: Node3D = $VisualPivot/Model2026
 
+const EXTRA_PROTAGONISTS := {
+	"xiaoying": "res://assets/models/characters/protagonist_xiaoying.glb",
+	"kunkun": "res://assets/models/npcs/npc_kunkun_basketball.glb",
+}
+
 ## 两套角色对应的 AnimationPlayer / AnimationTree / Head 网格
 var _rigs: Dictionary = {}
+var _extra_models: Dictionary = {} # "xiaoying" / "kunkun" -> Node3D
+var _selected_char_id: String = "default"
 
 
 func _ready() -> void:
@@ -157,7 +178,11 @@ func _ready() -> void:
 		spring_arm.spring_length = third_person_arm_length if is_third_person else 0.0
 		spring_arm.position = third_person_shoulder_offset if is_third_person else Vector3.ZERO
 
-	# 按当前年代立即同步体型与模型可见性
+	# 按当前年代与主角外观立即同步体型与模型可见性
+	if GameState != null:
+		_selected_char_id = GameState.selected_character_id
+		if not GameState.character_changed.is_connected(_on_character_changed):
+			GameState.character_changed.connect(_on_character_changed)
 	_apply_era_profile(EraController.current_era, true)
 
 	# 桌面端锁定鼠标
@@ -184,6 +209,8 @@ func _setup_character_rig(model_root: Node3D, era_tag: String) -> Dictionary:
 		"anim_player": null,
 		"anim_tree": null,
 		"playback": null,
+		"skeleton": null,
+		"bones": {},
 	}
 	if model_root == null:
 		return info
@@ -239,12 +266,30 @@ func _setup_character_rig(model_root: Node3D, era_tag: String) -> Dictionary:
 					t.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_AUTO
 				sm.add_transition(src, dst, t)
 
-		tree.tree_root = sm
+		var bt := AnimationNodeBlendTree.new()
+		bt.add_node(&"SM", sm)
+		var ts := AnimationNodeTimeScale.new()
+		bt.add_node(&"TimeScale", ts)
+		bt.connect_node(&"TimeScale", 0, &"SM")
+		bt.connect_node(&"output", 0, &"TimeScale")
+
+		tree.tree_root = bt
 		model_root.add_child(tree)
 		tree.anim_player = tree.get_path_to(ap)
+		tree.set("parameters/TimeScale/scale", 1.0)
 		tree.active = false  # 仅激活当前年代的 AnimationTree，节省 Iris Xe CPU 开销
 		info["anim_tree"] = tree
-		info["playback"] = tree.get("parameters/playback")
+		info["playback"] = tree.get("parameters/SM/playback")
+
+		var skel: Skeleton3D = info.get("skeleton")
+		if skel != null:
+			var bone_map := {}
+			for bn in ["Hips", "Spine", "Chest", "Neck", "Head", "UpperArm.L", "LowerArm.L", "Hand.L", "UpperArm.R", "LowerArm.R", "Hand.R", "UpperLeg.L", "LowerLeg.L", "UpperLeg.R", "LowerLeg.R"]:
+				bone_map[bn] = skel.find_bone(bn)
+			info["bones"] = bone_map
+			if tree.has_signal("mixer_applied"):
+				var tag_copy := era_tag
+				tree.mixer_applied.connect(func() -> void: _on_rig_mixer_applied(tag_copy))
 
 	return info
 
@@ -252,6 +297,8 @@ func _setup_character_rig(model_root: Node3D, era_tag: String) -> Dictionary:
 func _collect_rig_nodes(node: Node, info: Dictionary) -> void:
 	if node is AnimationPlayer and info["anim_player"] == null:
 		info["anim_player"] = node
+	elif node is Skeleton3D and info["skeleton"] == null:
+		info["skeleton"] = node
 	elif node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -263,18 +310,68 @@ func _collect_rig_nodes(node: Node, info: Dictionary) -> void:
 		_collect_rig_nodes(c, info)
 
 
+func _get_active_rig_key() -> String:
+	if _selected_char_id != "default" and _rigs.has(_selected_char_id):
+		return _selected_char_id
+	return _current_era
+
+
+func _ensure_extra_model(char_id: String) -> Node3D:
+	if _extra_models.has(char_id) and is_instance_valid(_extra_models[char_id]):
+		return _extra_models[char_id] as Node3D
+	if not EXTRA_PROTAGONISTS.has(char_id) or visual_pivot == null:
+		return null
+	var mpath: String = str(EXTRA_PROTAGONISTS[char_id])
+	if not ResourceLoader.exists(mpath):
+		return null
+	var packed := load(mpath) as PackedScene
+	if packed == null:
+		return null
+	var inst := packed.instantiate() as Node3D
+	if inst == null:
+		return null
+	inst.name = "Model_" + char_id
+	inst.visible = false
+	visual_pivot.add_child(inst)
+	_extra_models[char_id] = inst
+	_rigs[char_id] = _setup_character_rig(inst, char_id)
+	return inst
+
+
+func set_character_skin(char_id: String) -> String:
+	var cid := char_id if (char_id == "default" or EXTRA_PROTAGONISTS.has(char_id)) else "default"
+	if cid != "default" and _ensure_extra_model(cid) == null:
+		cid = "default"
+	_selected_char_id = cid
+	_apply_era_profile(_current_era, true)
+	return cid
+
+
+func _on_character_changed(char_id: String) -> void:
+	set_character_skin(char_id)
+
+
 func _apply_era_profile(era: String, instant: bool = false) -> void:
 	_current_era = "2026" if era == "2026" else "2008"
-	if model_2008 != null:
-		model_2008.visible = (_current_era == "2008")
-	if model_2026 != null:
-		model_2026.visible = (_current_era == "2026")
+	if _selected_char_id != "default":
+		if _ensure_extra_model(_selected_char_id) == null:
+			_selected_char_id = "default"
 
-	# 仅激活当前年代的 AnimationTree
+	var active_key := _get_active_rig_key()
+	if model_2008 != null:
+		model_2008.visible = (active_key == "2008")
+	if model_2026 != null:
+		model_2026.visible = (active_key == "2026")
+	for cid in _extra_models.keys():
+		var em := _extra_models[cid] as Node3D
+		if em != null and is_instance_valid(em):
+			em.visible = (active_key == cid)
+
+	# 仅激活当前显示角色的 AnimationTree
 	for tag in _rigs:
 		var tree: AnimationTree = _rigs[tag].get("anim_tree")
 		if tree != null:
-			tree.active = (tag == _current_era)
+			tree.active = (tag == active_key)
 
 	var prof: Dictionary = ERA_PROFILES[_current_era]
 	if collision_shape != null and collision_shape.shape is CapsuleShape3D:
@@ -381,6 +478,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	# P 键进入拍照观察模式（再次按 P 拍照留念）
 	if event.is_action_pressed("photo_mode") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_P):
 		enter_photo_mode()
+		get_viewport().set_input_as_handled()
+		return
+
+	# F9 键快捷切换主角外观（默认双年代 / 小樱 / 坤坤）
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F9:
+		if GameState != null and GameState.has_method("cycle_selected_character"):
+			var next_cid: String = str(GameState.cycle_selected_character())
+			var hud_n := get_tree().current_scene.get_node_or_null("HUD") if (is_inside_tree() and get_tree().current_scene != null) else null
+			if hud_n != null and hud_n.has_method("show_toast"):
+				hud_n.call("show_toast", "当前主角：%s（按 F9 或暂停菜单切换）" % GameState.get_character_label(next_cid), 2.4)
 		get_viewport().set_input_as_handled()
 		return
 
@@ -496,6 +603,145 @@ func exit_photo_mode() -> void:
 	_update_head_visibility_mode()
 
 
+func get_current_stand_height() -> float:
+	var profile: Dictionary = ERA_PROFILES.get(_current_era, ERA_PROFILES["2026"])
+	return float(profile.get("stand_height", 1.68))
+
+
+func get_active_skeleton() -> Skeleton3D:
+	var rig: Dictionary = _rigs.get(_get_active_rig_key(), {})
+	return rig.get("skeleton") as Skeleton3D
+
+
+func get_skeleton_for_era(era: String) -> Skeleton3D:
+	if _selected_char_id != "default" and _rigs.has(_selected_char_id):
+		return _rigs[_selected_char_id].get("skeleton") as Skeleton3D
+	var rig: Dictionary = _rigs.get(era, {})
+	return rig.get("skeleton") as Skeleton3D
+
+
+func set_sandbox_pose(active: bool, pose_data: Dictionary = {}) -> void:
+	_sandbox_pose_active = active
+	_sandbox_pose_data = pose_data
+
+
+func _on_rig_mixer_applied(era_tag: String) -> void:
+	if era_tag != _get_active_rig_key():
+		return
+	var rig: Dictionary = _rigs.get(era_tag, {})
+	var skel := rig.get("skeleton") as Skeleton3D
+	if skel == null or not is_instance_valid(skel):
+		return
+	var bones: Dictionary = rig.get("bones", {})
+
+	# 1. 游泳姿态优先级最高（水平自由泳划臂 + 交替打腿 + 抬头换气；静止时踩水划水）
+	if _swim_blend > 0.02:
+		_apply_swim_bones(skel, bones)
+		return
+
+	# 2. 开放小镇沙盒持械 / 拳击上身姿态（仅第三人称或活跃时生效）
+	if _sandbox_pose_active and not _sandbox_pose_data.is_empty():
+		_apply_sandbox_bones(skel, bones, _sandbox_pose_data)
+
+
+func _apply_swim_bones(skel: Skeleton3D, bones: Dictionary) -> void:
+	var hspeed := Vector2(velocity.x, velocity.z).length()
+	var move_t := clampf(hspeed / maxf(1.2, swim_speed * 0.65), 0.0, 1.0)
+	var w := _swim_blend
+
+	var u_l := int(bones.get("UpperArm.L", -1))
+	var u_r := int(bones.get("UpperArm.R", -1))
+	var l_l := int(bones.get("LowerArm.L", -1))
+	var l_r := int(bones.get("LowerArm.R", -1))
+	var lg_l := int(bones.get("UpperLeg.L", -1))
+	var lg_r := int(bones.get("UpperLeg.R", -1))
+	var sh_l := int(bones.get("LowerLeg.L", -1))
+	var sh_r := int(bones.get("LowerLeg.R", -1))
+	var hd := int(bones.get("Head", -1))
+	var nk := int(bones.get("Neck", -1))
+	var sp := int(bones.get("Spine", -1))
+
+	if move_t > 0.15:
+		# 自由泳连续划臂：Skeleton 空间 +Z=腹前, +Y=头顶前伸, theta 递增即“入水前伸(-180°)→抱水下压(-90°)→推水到胯(0°)→空中回臂(+90°)”
+		var ph := _swim_phase * 1.15
+		var ph_l := ph + PI
+		var r_pitch := ph
+		var l_pitch := ph_l
+		var r_elbow := -lerpf(12.0, 62.0, 0.5 + 0.5 * sin(ph))
+		var l_elbow := -lerpf(12.0, 62.0, 0.5 + 0.5 * sin(ph_l))
+		var r_out := 0.0
+		var l_out := 0.0
+		var kick := sin(_swim_phase * 3.1) * 26.0 * w
+
+		NpcVariantFactory._apply_world_bone_rot(skel, u_r, Basis(Vector3.RIGHT, r_pitch * w))
+		NpcVariantFactory._apply_world_bone_rot(skel, u_l, Basis(Vector3.RIGHT, l_pitch * w))
+		NpcVariantFactory._apply_world_bone_rot(skel, l_r, Basis(Vector3.RIGHT, deg_to_rad(r_elbow * w)))
+		NpcVariantFactory._apply_world_bone_rot(skel, l_l, Basis(Vector3.RIGHT, deg_to_rad(l_elbow * w)))
+		NpcVariantFactory._apply_world_bone_rot(skel, lg_r, Basis(Vector3.RIGHT, deg_to_rad(kick)))
+		NpcVariantFactory._apply_world_bone_rot(skel, lg_l, Basis(Vector3.RIGHT, deg_to_rad(-kick)))
+		NpcVariantFactory._apply_world_bone_rot(skel, sh_r, Basis(Vector3.RIGHT, deg_to_rad(18.0 + maxf(0.0, kick) * 0.65)))
+		NpcVariantFactory._apply_world_bone_rot(skel, sh_l, Basis(Vector3.RIGHT, deg_to_rad(18.0 + maxf(0.0, -kick) * 0.65)))
+		# 抬头望向前方水面，避免整张脸埋进水里
+		NpcVariantFactory._apply_world_bone_rot(skel, sp, Basis(Vector3.RIGHT, deg_to_rad(-8.0 * w)))
+		NpcVariantFactory._apply_world_bone_rot(skel, nk, Basis(Vector3.RIGHT, deg_to_rad(-22.0 * w)))
+		NpcVariantFactory._apply_world_bone_rot(skel, hd, Basis(Vector3.RIGHT, deg_to_rad(-34.0 * w)))
+	else:
+		# 原地踩水：双臂外展温和划水 + 轻缓交替踩腿
+		var scull := sin(_swim_phase * 1.45)
+		var tread := sin(_swim_phase * 2.2) * 20.0 * w
+		NpcVariantFactory._apply_world_bone_rot(skel, u_r, Basis(Vector3.RIGHT, deg_to_rad((-22.0 + scull * 18.0) * w)))
+		NpcVariantFactory._apply_world_bone_rot(skel, u_l, Basis(Vector3.RIGHT, deg_to_rad((-22.0 - scull * 18.0) * w)))
+		NpcVariantFactory._apply_world_bone_rot(skel, l_r, Basis(Vector3.RIGHT, deg_to_rad(-42.0 * w)))
+		NpcVariantFactory._apply_world_bone_rot(skel, l_l, Basis(Vector3.RIGHT, deg_to_rad(-42.0 * w)))
+		NpcVariantFactory._apply_world_bone_rot(skel, lg_r, Basis(Vector3.RIGHT, deg_to_rad(-16.0 * w + tread)))
+		NpcVariantFactory._apply_world_bone_rot(skel, lg_l, Basis(Vector3.RIGHT, deg_to_rad(-16.0 * w - tread)))
+		NpcVariantFactory._apply_world_bone_rot(skel, sh_r, Basis(Vector3.RIGHT, deg_to_rad(28.0 * w)))
+		NpcVariantFactory._apply_world_bone_rot(skel, sh_l, Basis(Vector3.RIGHT, deg_to_rad(28.0 * w)))
+		NpcVariantFactory._apply_world_bone_rot(skel, hd, Basis(Vector3.RIGHT, deg_to_rad(-10.0 * w)))
+
+
+func _apply_sandbox_bones(skel: Skeleton3D, bones: Dictionary, d: Dictionary) -> void:
+	var spine_yaw := float(d.get("spine_yaw", 0.0))
+	var spine_pitch := float(d.get("spine_pitch", 0.0))
+	var sp := int(bones.get("Spine", -1))
+	var ch := int(bones.get("Chest", -1))
+	if sp != -1:
+		NpcVariantFactory._apply_world_bone_rot(skel, sp, Basis(Vector3.UP, deg_to_rad(spine_yaw * 0.5)) * Basis(Vector3.RIGHT, deg_to_rad(spine_pitch * 0.5)))
+	if ch != -1:
+		NpcVariantFactory._apply_world_bone_rot(skel, ch, Basis(Vector3.UP, deg_to_rad(spine_yaw * 0.5)) * Basis(Vector3.RIGHT, deg_to_rad(spine_pitch * 0.5)))
+
+	var u_r := int(bones.get("UpperArm.R", -1))
+	var l_r := int(bones.get("LowerArm.R", -1))
+	var u_l := int(bones.get("UpperArm.L", -1))
+	var l_l := int(bones.get("LowerArm.L", -1))
+	if u_r != -1:
+		var br := Basis(Vector3.UP, deg_to_rad(float(d.get("uarm_r_yaw", 0.0)))) * Basis(Vector3.RIGHT, deg_to_rad(float(d.get("uarm_r_pitch", 0.0)))) * Basis(Vector3.FORWARD, deg_to_rad(float(d.get("uarm_r_roll", 0.0))))
+		NpcVariantFactory._apply_world_bone_rot(skel, u_r, br)
+	if l_r != -1:
+		NpcVariantFactory._apply_world_bone_rot(skel, l_r, Basis(Vector3.RIGHT, deg_to_rad(float(d.get("larm_r_pitch", 0.0)))))
+	if u_l != -1:
+		var bl := Basis(Vector3.UP, deg_to_rad(float(d.get("uarm_l_yaw", 0.0)))) * Basis(Vector3.RIGHT, deg_to_rad(float(d.get("uarm_l_pitch", 0.0)))) * Basis(Vector3.FORWARD, deg_to_rad(float(d.get("uarm_l_roll", 0.0))))
+		NpcVariantFactory._apply_world_bone_rot(skel, u_l, bl)
+	if l_l != -1:
+		NpcVariantFactory._apply_world_bone_rot(skel, l_l, Basis(Vector3.RIGHT, deg_to_rad(float(d.get("larm_l_pitch", 0.0)))))
+
+
+func set_water_state(depth: float, surface_y: float, bed_y: float, wading: bool, swimming: bool, p_swim_spd: float = 3.8, p_swim_sprint: float = 5.8) -> void:
+	water_depth = depth
+	water_surface_y = surface_y
+	water_bed_y = bed_y
+	is_wading = wading
+	swim_speed = p_swim_spd
+	swim_sprint_speed = p_swim_sprint
+	if is_swimming != swimming:
+		is_swimming = swimming
+		if is_swimming:
+			is_crouching = false
+			velocity.y = maxf(velocity.y, 0.5)
+		else:
+			_swim_phase = 0.0
+
+
 func toggle_inspect_camera() -> void:
 	set_inspect_camera(not is_inspect_camera)
 	var hud := _get_hud()
@@ -556,6 +802,74 @@ func _physics_process(delta: float) -> void:
 		_update_animation_and_footsteps(delta, 0.0)
 		return
 
+	# 自由水中游泳分支（当水深超过腿部高度时自动浮起，WASD 划水、Shift 加速、Space 上浮、C/Ctrl 下潜）
+	if is_swimming and not is_flying:
+		var inp_s := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		var joy_s := Vector2.ZERO
+		var mc_s := get_tree().get_first_node_in_group("mobile_controls")
+		if mc_s != null and mc_s.visible and mc_s.has_method("get_joystick_vector"):
+			joy_s = mc_s.call("get_joystick_vector")
+			if joy_s.length() > 0.08:
+				inp_s = joy_s
+		var s_boost := Input.is_action_pressed("sprint") or Input.is_key_pressed(KEY_SHIFT)
+		var spd_s := swim_sprint_speed if s_boost else swim_speed
+		var dir_s := (transform.basis * Vector3(inp_s.x, 0.0, inp_s.y))
+		if dir_s.length() > 1.0:
+			dir_s = dir_s.normalized()
+		velocity.x = move_toward(velocity.x, dir_s.x * spd_s, 7.5 * delta)
+		velocity.z = move_toward(velocity.z, dir_s.z * spd_s, 7.5 * delta)
+		is_sprinting = s_boost and dir_s.length() > 0.2
+
+		# 自然浮力：平游时身体舒展贴合水面，原地踩水时头肩稳稳露出水面
+		var stand_h := get_current_stand_height()
+		var swim_hspeed := Vector2(velocity.x, velocity.z).length()
+		var is_stroke_moving := dir_s.length() > 0.15 or swim_hspeed > 0.45
+		var surface_float_y := water_surface_y - (stand_h * 0.26 if is_stroke_moving else stand_h * 0.64)
+		var v_swim := 0.0
+		if Input.is_key_pressed(KEY_SPACE) or mobile_fly_up:
+			v_swim = 1.0
+		elif Input.is_key_pressed(KEY_C) or Input.is_key_pressed(KEY_CTRL) or mobile_fly_down:
+			v_swim = -1.0
+
+		var cadence := 5.2 if s_boost and is_stroke_moving else (3.6 if is_stroke_moving else 1.85)
+		_swim_phase = fmod(_swim_phase + delta * cadence, TAU * 4.0)
+		_swim_blend = move_toward(_swim_blend, 1.0, delta * 5.0)
+		var target_pitch := deg_to_rad(68.0) if is_stroke_moving else deg_to_rad(14.0)
+		var target_roll := sin(_swim_phase * 1.15) * deg_to_rad(9.0 if s_boost else 6.0) if is_stroke_moving else 0.0
+		_swim_pitch_rad = lerpf(_swim_pitch_rad, target_pitch, minf(1.0, delta * 6.5))
+		_swim_roll_rad = lerpf(_swim_roll_rad, target_roll, minf(1.0, delta * 8.0))
+		if visual_pivot != null:
+			visual_pivot.rotation.x = _swim_pitch_rad
+			visual_pivot.rotation.z = _swim_roll_rad
+			visual_pivot.position.y = lerpf(visual_pivot.position.y, -0.10 if is_stroke_moving else 0.0, minf(1.0, delta * 6.0))
+
+		if v_swim > 0.0:
+			velocity.y = move_toward(velocity.y, 2.8, 8.0 * delta)
+		elif v_swim < 0.0:
+			velocity.y = move_toward(velocity.y, -2.4, 8.0 * delta)
+		else:
+			var bob := sin(_swim_phase * 1.5) * 0.045
+			var dy := (surface_float_y + bob) - global_position.y
+			velocity.y = clampf(dy * 5.5, -3.2, 3.2)
+
+		move_and_slide()
+		# 防止沉穿河床
+		if global_position.y < water_bed_y + 0.06:
+			global_position.y = water_bed_y + 0.06
+			velocity.y = maxf(velocity.y, 0.0)
+		_update_animation_and_footsteps(delta, 0.0)
+		return
+
+	# 非游泳状态平滑恢复直立姿态
+	if _swim_blend > 0.001 or absf(_swim_pitch_rad) > 0.002 or absf(_swim_roll_rad) > 0.002:
+		_swim_blend = move_toward(_swim_blend, 0.0, delta * 6.0)
+		_swim_pitch_rad = lerpf(_swim_pitch_rad, 0.0, minf(1.0, delta * 9.0))
+		_swim_roll_rad = lerpf(_swim_roll_rad, 0.0, minf(1.0, delta * 9.0))
+		if visual_pivot != null:
+			visual_pivot.rotation.x = _swim_pitch_rad
+			visual_pivot.rotation.z = _swim_roll_rad
+			visual_pivot.position.y = lerpf(visual_pivot.position.y, 0.0, minf(1.0, delta * 10.0))
+
 	# 重力与土狼时间（Coyote Time）
 	if is_on_floor():
 		_coyote_timer = 0.10
@@ -601,6 +915,8 @@ func _physics_process(delta: float) -> void:
 		target_speed = sprint_speed
 	elif is_focus_zooming:
 		target_speed = walk_speed * 0.65
+	if is_wading:
+		target_speed *= 0.80
 	target_speed *= combat_move_speed_scale
 
 	if has_external_velocity:
@@ -760,7 +1076,7 @@ func _update_head_visibility_mode() -> void:
 	if show_head and not orbit_active and spring_arm != null and spring_arm.get_hit_length() < 0.52:
 		show_head = false
 	var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if show_head else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	var rig: Dictionary = _rigs.get(_current_era, {})
+	var rig: Dictionary = _rigs.get(_get_active_rig_key(), {})
 	for hm in rig.get("head_meshes", []):
 		if is_instance_valid(hm):
 			(hm as MeshInstance3D).cast_shadow = mode
@@ -778,13 +1094,26 @@ func _update_animation_and_footsteps(delta: float, horiz_speed: float) -> void:
 		next_state = "Walk"
 
 	current_anim_state = next_state
-	var rig: Dictionary = _rigs.get(_current_era, {})
+	var rig: Dictionary = _rigs.get(_get_active_rig_key(), {})
+	var anim_tree := rig.get("anim_tree") as AnimationTree
 	var playback: AnimationNodeStateMachinePlayback = rig.get("playback")
 	if playback != null:
 		if playback.get_current_node() != StringName(next_state):
 			playback.travel(StringName(next_state))
+	# 速度反算播速（Velocity-Matched TimeScale）：消除站桩滑步并保持 CharacterBody3D 物理零耦合
+	if anim_tree != null:
+		var target_scale := 1.0
+		if next_state == "Walk":
+			target_scale = clampf(horiz_speed / 2.6, 0.58, 1.45)
+		elif next_state == "Run":
+			target_scale = clampf(horiz_speed / 4.8, 0.72, 1.45)
+		elif next_state == "CrouchWalk":
+			target_scale = clampf(horiz_speed / 1.6, 0.60, 1.35)
+		anim_tree.set("parameters/TimeScale/scale", target_scale)
 
 	# 从 AnimationTree StateMachinePlayback 读取精确动画相位，实现脚步声 + 步态微晃严格锁相
+	if _footstep_cooldown > 0.0:
+		_footstep_cooldown = maxf(0.0, _footstep_cooldown - delta)
 	var moving_on_floor := is_on_floor() and horiz_speed > 0.45 and not _is_interacting
 	if moving_on_floor:
 		var phase := -1.0
@@ -797,9 +1126,11 @@ func _update_animation_and_footsteps(delta: float, horiz_speed: float) -> void:
 			_fallback_step_dist += horiz_speed * delta
 			phase = fmod(_fallback_step_dist, cycle_len) / cycle_len
 
-		# 在 Blender 动画的精确落脚相位 t=0.25（左脚）与 t=0.75（右脚）触发脚步声
-		if _crossed_phase(_prev_anim_phase, phase, 0.25) or _crossed_phase(_prev_anim_phase, phase, 0.75):
+		# 最小间隔冷却防止 AnimationTree 淡入混合时双连触发脚步声
+		var min_step_cd := 0.21 if is_sprinting else (0.40 if is_crouching else 0.30)
+		if _footstep_cooldown <= 0.0 and (_crossed_phase(_prev_anim_phase, phase, 0.25) or _crossed_phase(_prev_anim_phase, phase, 0.75)):
 			_play_footstep(phase)
+			_footstep_cooldown = min_step_cd
 		_prev_anim_phase = phase
 
 		# 同步步态微晃（1P 柔和正弦微晃，最低点对齐落脚瞬间）
@@ -836,9 +1167,9 @@ func _play_footstep(phase: float) -> void:
 	footstep_count += 1
 	last_footstep_anim_phase = phase
 	var step_sfx := _resolve_footstep_sfx()
-	var vol_db := -14.0 if is_crouching else (-7.5 if is_sprinting else -9.5)
-	var pitch_base := 1.08 if _current_era == "2008" else 0.96
-	AudioBus.play_sfx(step_sfx, vol_db, pitch_base * randf_range(0.92, 1.08))
+	var vol_db := -17.0 if is_crouching else (-10.5 if is_sprinting else -13.0)
+	var pitch_base := 1.04 if _current_era == "2008" else 0.96
+	AudioBus.play_sfx(step_sfx, vol_db, pitch_base * randf_range(0.95, 1.05))
 
 
 ## 更新交互检测（1P 眼部射线 / 3P 相机混合射线 + InteractionArea 近距兜底）
@@ -917,7 +1248,7 @@ func _play_interact_and_trigger(obj: Node) -> void:
 		_is_interacting = false
 		return
 
-	var rig: Dictionary = _rigs.get(_current_era, {})
+	var rig: Dictionary = _rigs.get(_get_active_rig_key(), {})
 	var playback: AnimationNodeStateMachinePlayback = rig.get("playback")
 	if playback != null:
 		playback.travel(&"Interact")

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_id": "update_checker",
   "module_key": "update_checker",
-  "current_version": "1.4.2",
+  "current_version": "1.5.0",
   "api_url": "https://api.github.com/repos/stohox/way-back-home/releases/latest",
   "fallback_release_url": "https://github.com/stohox/way-back-home/releases/latest",
   "download_mirror_prefix": "",

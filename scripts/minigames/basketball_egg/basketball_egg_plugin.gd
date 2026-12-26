@@ -275,59 +275,68 @@ func _build_kunkun_figure(offset: Vector3, overhead_text: String) -> void:
 	fig.rotation_degrees.y = -28.0
 	add_child(fig)
 
-	var skin_mat: StandardMaterial3D = _make_mat(Color(0.95, 0.80, 0.68), 0.72)
-	var hair_mat: StandardMaterial3D = _make_mat(Color(0.76, 0.78, 0.82), 0.65)
-	var shirt_mat: StandardMaterial3D = _make_mat(Color(0.88, 0.89, 0.90), 0.82)
-	var pants_mat: StandardMaterial3D = _make_mat(Color(0.10, 0.10, 0.12), 0.80)
-	var strap_mat: StandardMaterial3D = _make_mat(Color(0.06, 0.06, 0.08), 0.55)
-	var shoe_mat: StandardMaterial3D = _make_mat(Color(0.92, 0.92, 0.90), 0.70)
 	var ball_mat: StandardMaterial3D = _make_mat(Color(0.92, 0.42, 0.10), 0.60)
+	var loaded_glb := false
+	const KUNKUN_GLB := "res://assets/models/npcs/npc_kunkun_basketball.glb"
+	if ResourceLoader.exists(KUNKUN_GLB):
+		var packed := load(KUNKUN_GLB) as PackedScene
+		if packed != null:
+			var inst := packed.instantiate() as Node3D
+			if inst != null:
+				inst.name = "KunkunModel"
+				fig.add_child(inst)
+				var ap := inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
+				if ap == null:
+					for c in inst.find_children("*", "AnimationPlayer", true, false):
+						ap = c as AnimationPlayer
+						break
+				if ap != null and ap.has_animation("Idle"):
+					var anim := ap.get_animation("Idle")
+					if anim != null:
+						anim.loop_mode = Animation.LOOP_LINEAR
+					ap.play("Idle")
+				loaded_glb = true
 
-	# 腿与球鞋
-	_add_box(fig, "LeftLeg", Vector3(0.16, 0.72, 0.18), Vector3(-0.12, 0.44, 0.0), pants_mat)
-	_add_box(fig, "RightLeg", Vector3(0.16, 0.72, 0.18), Vector3(0.12, 0.44, 0.0), pants_mat)
-	_add_box(fig, "LeftShoe", Vector3(0.18, 0.10, 0.28), Vector3(-0.12, 0.05, 0.04), shoe_mat)
-	_add_box(fig, "RightShoe", Vector3(0.18, 0.10, 0.28), Vector3(0.12, 0.05, 0.04), shoe_mat)
+	if not loaded_glb:
+		var skin_mat: StandardMaterial3D = _make_mat(Color(0.95, 0.80, 0.68), 0.72)
+		var hair_mat: StandardMaterial3D = _make_mat(Color(0.76, 0.78, 0.82), 0.65)
+		var shirt_mat: StandardMaterial3D = _make_mat(Color(0.88, 0.89, 0.90), 0.82)
+		var pants_mat: StandardMaterial3D = _make_mat(Color(0.10, 0.10, 0.12), 0.80)
+		var strap_mat: StandardMaterial3D = _make_mat(Color(0.06, 0.06, 0.08), 0.55)
+		var shoe_mat: StandardMaterial3D = _make_mat(Color(0.92, 0.92, 0.90), 0.70)
+		_add_box(fig, "LeftLeg", Vector3(0.16, 0.72, 0.18), Vector3(-0.12, 0.44, 0.0), pants_mat)
+		_add_box(fig, "RightLeg", Vector3(0.16, 0.72, 0.18), Vector3(0.12, 0.44, 0.0), pants_mat)
+		_add_box(fig, "LeftShoe", Vector3(0.18, 0.10, 0.28), Vector3(-0.12, 0.05, 0.04), shoe_mat)
+		_add_box(fig, "RightShoe", Vector3(0.18, 0.10, 0.28), Vector3(0.12, 0.05, 0.04), shoe_mat)
+		_add_box(fig, "Torso", Vector3(0.42, 0.58, 0.24), Vector3(0.0, 1.09, 0.0), shirt_mat)
+		_add_box(fig, "PantsWaist", Vector3(0.44, 0.14, 0.26), Vector3(0.0, 0.82, 0.0), pants_mat)
+		_add_box(fig, "SuspenderLeftFront", Vector3(0.065, 0.56, 0.03), Vector3(-0.11, 1.12, 0.125), strap_mat)
+		_add_box(fig, "SuspenderRightFront", Vector3(0.065, 0.56, 0.03), Vector3(0.11, 1.12, 0.125), strap_mat)
+		_add_box(fig, "LeftArm", Vector3(0.13, 0.54, 0.14), Vector3(-0.29, 1.08, 0.02), shirt_mat)
+		var right_arm: MeshInstance3D = _add_box(fig, "RightArm", Vector3(0.13, 0.50, 0.14), Vector3(0.29, 1.08, 0.10), shirt_mat)
+		right_arm.rotation_degrees.x = -26.0
+		var head: MeshInstance3D = MeshInstance3D.new()
+		head.name = "Head"
+		var head_mesh: SphereMesh = SphereMesh.new()
+		head_mesh.radius = 0.165
+		head_mesh.height = 0.34
+		head.mesh = head_mesh
+		head.position = Vector3(0.0, 1.58, 0.0)
+		head.material_override = skin_mat
+		fig.add_child(head)
+		var hair_l: MeshInstance3D = _add_box(fig, "HairLeftPart", Vector3(0.18, 0.14, 0.30), Vector3(-0.09, 1.71, 0.02), hair_mat)
+		hair_l.rotation_degrees.z = 16.0
+		var hair_r: MeshInstance3D = _add_box(fig, "HairRightPart", Vector3(0.18, 0.14, 0.30), Vector3(0.09, 1.71, 0.02), hair_mat)
+		hair_r.rotation_degrees.z = -16.0
 
-	# 上衣与背带裤特征（经典双肩黑背带 + 腰带扣）
-	_add_box(fig, "Torso", Vector3(0.42, 0.58, 0.24), Vector3(0.0, 1.09, 0.0), shirt_mat)
-	_add_box(fig, "PantsWaist", Vector3(0.44, 0.14, 0.26), Vector3(0.0, 0.82, 0.0), pants_mat)
-	_add_box(fig, "SuspenderLeftFront", Vector3(0.065, 0.56, 0.03), Vector3(-0.11, 1.12, 0.125), strap_mat)
-	_add_box(fig, "SuspenderRightFront", Vector3(0.065, 0.56, 0.03), Vector3(0.11, 1.12, 0.125), strap_mat)
-	_add_box(fig, "SuspenderLeftTop", Vector3(0.065, 0.035, 0.26), Vector3(-0.11, 1.39, 0.0), strap_mat)
-	_add_box(fig, "SuspenderRightTop", Vector3(0.065, 0.035, 0.26), Vector3(0.11, 1.39, 0.0), strap_mat)
-	_add_box(fig, "SuspenderLeftBack", Vector3(0.065, 0.56, 0.03), Vector3(-0.11, 1.12, -0.125), strap_mat)
-	_add_box(fig, "SuspenderRightBack", Vector3(0.065, 0.56, 0.03), Vector3(0.11, 1.12, -0.125), strap_mat)
-
-	# 手臂
-	_add_box(fig, "LeftArm", Vector3(0.13, 0.54, 0.14), Vector3(-0.29, 1.08, 0.02), shirt_mat)
-	var right_arm: MeshInstance3D = _add_box(fig, "RightArm", Vector3(0.13, 0.50, 0.14), Vector3(0.29, 1.08, 0.10), shirt_mat)
-	right_arm.rotation_degrees.x = -26.0
-
-	# 头部与标志性中分银灰发型
-	var head: MeshInstance3D = MeshInstance3D.new()
-	head.name = "Head"
-	var head_mesh: SphereMesh = SphereMesh.new()
-	head_mesh.radius = 0.165
-	head_mesh.height = 0.34
-	head.mesh = head_mesh
-	head.position = Vector3(0.0, 1.58, 0.0)
-	head.material_override = skin_mat
-	fig.add_child(head)
-
-	var hair_l: MeshInstance3D = _add_box(fig, "HairLeftPart", Vector3(0.18, 0.14, 0.30), Vector3(-0.09, 1.71, 0.02), hair_mat)
-	hair_l.rotation_degrees.z = 16.0
-	var hair_r: MeshInstance3D = _add_box(fig, "HairRightPart", Vector3(0.18, 0.14, 0.30), Vector3(0.09, 1.71, 0.02), hair_mat)
-	hair_r.rotation_degrees.z = -16.0
-
-	# 手持橙色篮球道具
+	# 手持/脚边橙色篮球道具
 	var held_ball: MeshInstance3D = MeshInstance3D.new()
 	held_ball.name = "HeldBasketball"
 	var b_mesh: SphereMesh = SphereMesh.new()
 	b_mesh.radius = 0.125
 	b_mesh.height = 0.25
 	held_ball.mesh = b_mesh
-	held_ball.position = Vector3(0.32, 0.94, 0.22)
+	held_ball.position = Vector3(0.42, 0.13, 0.28) if loaded_glb else Vector3(0.32, 0.94, 0.22)
 	held_ball.material_override = ball_mat
 	fig.add_child(held_ball)
 
