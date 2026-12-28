@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2ohbcqbu470x"
-path="res://.godot/imported/protagonist_2008_T_Protag_2008_Roughness.png-27a9b2ee897df03c9f77e36eef787621.ctex"
+path.s3tc="res://.godot/imported/protagonist_2008_T_Protag_2008_Roughness.png-27a9b2ee897df03c9f77e36eef787621.s3tc.ctex"
+path.etc2="res://.godot/imported/protagonist_2008_T_Protag_2008_Roughness.png-27a9b2ee897df03c9f77e36eef787621.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6408bbba6e19a6711ed1f19b9a120b27"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/characters/protagonist_2008_T_Protag_2008_Roughness.png"
-dest_files=["res://.godot/imported/protagonist_2008_T_Protag_2008_Roughness.png-27a9b2ee897df03c9f77e36eef787621.ctex"]
+dest_files=["res://.godot/imported/protagonist_2008_T_Protag_2008_Roughness.png-27a9b2ee897df03c9f77e36eef787621.s3tc.ctex", "res://.godot/imported/protagonist_2008_T_Protag_2008_Roughness.png-27a9b2ee897df03c9f77e36eef787621.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2ur0rj0dpn6r"
-path="res://.godot/imported/protagonist_2008_T_Protag_2008_Albedo.png-7b525a80b173f6ed50420587cb44d607.ctex"
+path.s3tc="res://.godot/imported/protagonist_2008_T_Protag_2008_Albedo.png-7b525a80b173f6ed50420587cb44d607.s3tc.ctex"
+path.etc2="res://.godot/imported/protagonist_2008_T_Protag_2008_Albedo.png-7b525a80b173f6ed50420587cb44d607.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6bc32e504a3e25255d74f2dcc5771684"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/characters/protagonist_2008_T_Protag_2008_Albedo.png"
-dest_files=["res://.godot/imported/protagonist_2008_T_Protag_2008_Albedo.png-7b525a80b173f6ed50420587cb44d607.ctex"]
+dest_files=["res://.godot/imported/protagonist_2008_T_Protag_2008_Albedo.png-7b525a80b173f6ed50420587cb44d607.s3tc.ctex", "res://.godot/imported/protagonist_2008_T_Protag_2008_Albedo.png-7b525a80b173f6ed50420587cb44d607.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
