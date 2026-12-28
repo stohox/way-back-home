@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1cn75q2xgujc"
-path="res://.godot/imported/statue_li_shizhen_Image_1.png-fc209463e8cc27590e4989f1387c0d88.ctex"
+path.s3tc="res://.godot/imported/statue_li_shizhen_Image_1.png-fc209463e8cc27590e4989f1387c0d88.s3tc.ctex"
+path.etc2="res://.godot/imported/statue_li_shizhen_Image_1.png-fc209463e8cc27590e4989f1387c0d88.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "429ebd910ec834534220a80acf093407"
@@ -14,13 +16,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/statue_li_shizhen_Image_1.png"
-dest_files=["res://.godot/imported/statue_li_shizhen_Image_1.png-fc209463e8cc27590e4989f1387c0d88.ctex"]
+dest_files=["res://.godot/imported/statue_li_shizhen_Image_1.png-fc209463e8cc27590e4989f1387c0d88.s3tc.ctex", "res://.godot/imported/statue_li_shizhen_Image_1.png-fc209463e8cc27590e4989f1387c0d88.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
