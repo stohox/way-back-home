@@ -14,6 +14,8 @@ const CONFIG_PATH := "res://data/qiaoxi_world_boss.json"
 const MODULE_KEY := "qiaoxi_world_boss"
 const AURA_SHADER_PATH := "res://assets/shaders/boss_kenki_aura.gdshader"
 const TELEGRAPH_SHADER_PATH := "res://assets/shaders/boss_ground_telegraph.gdshader"
+const SLASH_VFX_SHADER_PATH := "res://assets/shaders/vfx_ink_flame_slash.gdshader"
+const SPARK_SHADER_PATH := "res://assets/shaders/vfx_spark_particle.gdshader"
 
 enum State {
 	DORMANT,
@@ -260,19 +262,23 @@ func _build_arena() -> void:
 	disc.material_override = dmat
 	_arena_root.add_child(disc)
 
-	# 外圈柔和霜青发光境界环
+	# 外圈青石嵌金流动境界环（Shader 驱动，自然融入青石擂台，告别塑料亮管！）
 	var rim := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = arena_radius - 0.16
-	torus.outer_radius = arena_radius + 0.08
-	torus.rings = 48
-	rim.mesh = torus
-	rim.position = Vector3(0.0, 0.19, 0.0)
-	var rmat := StandardMaterial3D.new()
-	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rmat.albedo_color = Color(0.28, 0.86, 0.92, 0.72)
-	rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	rim.material_override = rmat
+	rim.name = "ArenaInlaidGoldRim"
+	var rim_quad := QuadMesh.new()
+	var rim_diam := (arena_radius + 0.35) * 2.0
+	rim_quad.size = Vector2(rim_diam, rim_diam)
+	rim_quad.orientation = PlaneMesh.FACE_Y
+	rim.mesh = rim_quad
+	rim.position = Vector3(0.0, 0.195, 0.0)
+	var rim_shader := load(TELEGRAPH_SHADER_PATH) as Shader if ResourceLoader.exists(TELEGRAPH_SHADER_PATH) else null
+	if rim_shader != null:
+		var rmat := ShaderMaterial.new()
+		rmat.shader = rim_shader
+		rmat.set_shader_parameter("u_mode", 2)
+		rmat.set_shader_parameter("u_color", Color(1.0, 0.64, 0.18, 1.0))
+		rmat.set_shader_parameter("u_alpha", 0.88)
+		rim.material_override = rmat
 	_arena_root.add_child(rim)
 
 	# 外圈柔和霜青境界环（若放入精致石灯柱资产 prop_arena_stone_lantern.glb 则自动热替换挂载；无成品时不放置粗糙方块柱/圆球）
@@ -294,7 +300,7 @@ func _build_arena() -> void:
 	_respawn_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_respawn_label.font_size = 38
 	_respawn_label.outline_size = 7
-	_respawn_label.modulate = Color(0.76, 0.96, 1.0, 0.96)
+	_respawn_label.modulate = Color(1.0, 0.86, 0.48, 0.96)
 	_respawn_label.visible = false
 	_arena_root.add_child(_respawn_label)
 
@@ -416,22 +422,36 @@ func _build_boss_actor() -> void:
 	_blade_tip_marker.position = Vector3(0.0, 1.85, 0.0)
 	_sword_pivot.add_child(_blade_tip_marker)
 
-	# 天降 4 根霜青傀儡丝线（觉醒期 & 二阶段浮空蓄力期点亮）
+	# 天降 4 根流动金焰傀儡丝线（觉醒期 & 二阶段浮空蓄力期点亮，Shader 能量脉动 + 微飘摆）
 	_strings_root = Node3D.new()
 	_strings_root.name = "PuppetStrings"
 	_strings_root.visible = false
 	_visual_pivot.add_child(_strings_root)
-	var smat := StandardMaterial3D.new()
-	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	smat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	smat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	smat.albedo_color = Color(0.45, 0.96, 1.0, 0.62)
+	var slash_sh := load(SLASH_VFX_SHADER_PATH) as Shader if ResourceLoader.exists(SLASH_VFX_SHADER_PATH) else null
+	var smat: Material = null
+	if slash_sh != null:
+		var ssm := ShaderMaterial.new()
+		ssm.shader = slash_sh
+		ssm.set_shader_parameter("u_mode", 4)
+		ssm.set_shader_parameter("u_intensity", 2.2)
+		ssm.set_shader_parameter("u_alpha", 0.82)
+		smat = ssm
+	else:
+		var fb_sm := StandardMaterial3D.new()
+		fb_sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fb_sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fb_sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		fb_sm.albedo_color = Color(1.0, 0.72, 0.24, 0.65)
+		smat = fb_sm
 	for off in [Vector3(-1.35, 2.2, 0), Vector3(1.35, 2.2, 0), Vector3(-0.45, 2.6, 0), Vector3(0.45, 2.6, 0)]:
 		var st := MeshInstance3D.new()
 		var sc := CylinderMesh.new()
-		sc.top_radius = 0.014
-		sc.bottom_radius = 0.014
+		sc.top_radius = 0.012
+		sc.bottom_radius = 0.016
 		sc.height = 16.0
+		sc.rings = 10
+		sc.cap_top = false
+		sc.cap_bottom = false
 		st.mesh = sc
 		st.position = off + Vector3(0.0, 8.0, 0.0)
 		st.material_override = smat
@@ -487,18 +507,27 @@ func _build_telegraph_and_ribbon() -> void:
 	_telegraph_mesh.material_override = _telegraph_mat
 	add_child(_telegraph_mesh)
 
-	# 实时 Additive 刀光弧带网格（ImmediateMesh）
+	# 实时水墨赤焰刀光弧带（ImmediateMesh + UV + 噪点侵蚀 Shader，白热刃尖 + 墨边赤焰拖尾）
 	_ribbon_mesh = ImmediateMesh.new()
 	_ribbon_inst = MeshInstance3D.new()
 	_ribbon_inst.name = "OdachiSlashRibbon"
 	_ribbon_inst.mesh = _ribbon_mesh
-	var rmat := StandardMaterial3D.new()
-	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	rmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	rmat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	rmat.vertex_color_use_as_albedo = true
-	_ribbon_inst.material_override = rmat
+	var r_shader := load(SLASH_VFX_SHADER_PATH) as Shader if ResourceLoader.exists(SLASH_VFX_SHADER_PATH) else null
+	if r_shader != null:
+		var rmat := ShaderMaterial.new()
+		rmat.shader = r_shader
+		rmat.set_shader_parameter("u_mode", 0)
+		rmat.set_shader_parameter("u_intensity", 2.65)
+		rmat.set_shader_parameter("u_alpha", 0.96)
+		_ribbon_inst.material_override = rmat
+	else:
+		var fb_rmat := StandardMaterial3D.new()
+		fb_rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fb_rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fb_rmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		fb_rmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		fb_rmat.vertex_color_use_as_albedo = true
+		_ribbon_inst.material_override = fb_rmat
 	add_child(_ribbon_inst)
 
 
@@ -934,27 +963,137 @@ func _damage_player_if_in_radius(origin: Vector3, radius: float, dmg: float) -> 
 				hud.call("show_toast", "全队 3 人力竭撤出桥西古渡坪，已恢复体力可再次挑战！", 3.0)
 
 
+func _build_crescent_blade_mesh() -> ArrayMesh:
+	# 定制弯曲月牙戟气弧面网格（取代压扁 TorusMesh，两翼自然收尖 + 完整 UV 供水墨赤焰侵蚀！）
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs := 18
+	var span := deg_to_rad(132.0)
+	var outer_r := 2.35
+	for i in range(segs):
+		var u0 := float(i) / float(segs)
+		var u1 := float(i + 1) / float(segs)
+		var a0 := (u0 - 0.5) * span
+		var a1 := (u1 - 0.5) * span
+		var w0 := sin(u0 * PI) * 1.15
+		var w1 := sin(u1 * PI) * 1.15
+		var r_in0 := maxf(0.25, outer_r - w0)
+		var r_in1 := maxf(0.25, outer_r - w1)
+		var f0 := Vector3(sin(a0) * outer_r, 0.0, -cos(a0) * outer_r + outer_r * 0.65)
+		var f1 := Vector3(sin(a1) * outer_r, 0.0, -cos(a1) * outer_r + outer_r * 0.65)
+		var b0 := Vector3(sin(a0) * r_in0, 0.06, -cos(a0) * r_in0 + outer_r * 0.65)
+		var b1 := Vector3(sin(a1) * r_in1, 0.06, -cos(a1) * r_in1 + outer_r * 0.65)
+		st.set_uv(Vector2(u0, 0.0)); st.add_vertex(b0)
+		st.set_uv(Vector2(u1, 1.0)); st.add_vertex(f1)
+		st.set_uv(Vector2(u0, 1.0)); st.add_vertex(f0)
+		st.set_uv(Vector2(u0, 0.0)); st.add_vertex(b0)
+		st.set_uv(Vector2(u1, 0.0)); st.add_vertex(b1)
+		st.set_uv(Vector2(u1, 1.0)); st.add_vertex(f1)
+	return st.commit()
+
+
+func _spawn_ember_burst(pos: Vector3, amount: int, speed_min: float, speed_max: float, radius: float = 0.6, up_bias: float = 0.75) -> void:
+	var gp := GPUParticles3D.new()
+	gp.amount = maxi(8, amount / 2) if PlatformProfile.is_mobile() else amount
+	gp.one_shot = true
+	gp.explosiveness = 0.92
+	gp.lifetime = 0.95
+	gp.position = pos
+	gp.visibility_aabb = AABB(Vector3(-12.0, -2.0, -12.0), Vector3(24.0, 16.0, 24.0))
+
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	pm.emission_ring_axis = Vector3(0.0, 1.0, 0.0)
+	pm.emission_ring_height = 0.35
+	pm.emission_ring_radius = radius
+	pm.emission_ring_inner_radius = radius * 0.15
+	pm.direction = Vector3(0.0, up_bias, 0.0).normalized()
+	pm.spread = 82.0
+	pm.initial_velocity_min = speed_min
+	pm.initial_velocity_max = speed_max
+	pm.gravity = Vector3(0.0, -11.5, 0.0)
+	pm.damping_min = 1.6
+	pm.damping_max = 3.2
+	pm.scale_min = 0.45
+	pm.scale_max = 1.25
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.20, 0.68, 1.0])
+	grad.colors = PackedColorArray([
+		Color(1.0, 0.96, 0.82, 1.0),
+		Color(1.0, 0.62, 0.14, 1.0),
+		Color(0.92, 0.18, 0.04, 0.82),
+		Color(0.20, 0.04, 0.02, 0.0),
+	])
+	var gtex := GradientTexture1D.new()
+	gtex.gradient = grad
+	pm.color_ramp = gtex
+	gp.process_material = pm
+
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.18, 0.36)
+	var sp_sh := load(SPARK_SHADER_PATH) as Shader if ResourceLoader.exists(SPARK_SHADER_PATH) else null
+	if sp_sh != null:
+		var smat := ShaderMaterial.new()
+		smat.shader = sp_sh
+		smat.set_shader_parameter("u_spark_style", 1)
+		smat.set_shader_parameter("u_hdr_boost", 2.9)
+		qm.material = smat
+	else:
+		var dmat := StandardMaterial3D.new()
+		dmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		dmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		dmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		dmat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		dmat.vertex_color_use_as_albedo = true
+		qm.material = dmat
+	gp.draw_pass_1 = qm
+	add_child(gp)
+	gp.emitting = true
+	var tw := create_tween()
+	tw.tween_interval(1.25)
+	tw.tween_callback(gp.queue_free)
+
+
 func _fire_crescent_projectile() -> void:
 	if _player == null or not is_instance_valid(_player):
 		return
 	var dir := Vector3(_player.global_position.x - _boss_root.position.x, 0.0, _player.global_position.z - _boss_root.position.z)
 	dir = dir.normalized() if dir.length() > 0.1 else -_boss_root.global_transform.basis.z
+	var proj_root := Node3D.new()
+	proj_root.name = "InkFlameCrescentWave"
+	var spawn_pos := _boss_root.position + Vector3(0.0, 1.22, 0.0) + dir * 1.4
+	add_child(proj_root)
+	proj_root.look_at_from_position(spawn_pos, spawn_pos + dir, Vector3.UP)
+
 	var mi := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 1.45
-	tm.outer_radius = 1.95
-	mi.mesh = tm
-	mi.scale = Vector3(1.1, 0.25, 0.55)
-	mi.position = _boss_root.position + Vector3(0.0, 1.25, 0.0) + dir * 1.4
-	mi.look_at(mi.position + dir, Vector3.UP)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.albedo_color = Color(0.26, 0.96, 1.0, 0.92)
-	mi.material_override = mat
-	add_child(mi)
-	_projectiles.append({"node": mi, "dir": dir, "speed": 20.0, "life": 1.35, "hit": false})
+	mi.mesh = _build_crescent_blade_mesh()
+	var sh := load(SLASH_VFX_SHADER_PATH) as Shader if ResourceLoader.exists(SLASH_VFX_SHADER_PATH) else null
+	if sh != null:
+		var sm := ShaderMaterial.new()
+		sm.shader = sh
+		sm.set_shader_parameter("u_mode", 1)
+		sm.set_shader_parameter("u_intensity", 2.8)
+		sm.set_shader_parameter("u_alpha", 0.98)
+		mi.material_override = sm
+	proj_root.add_child(mi)
+
+	# 叠加第二层微倾交叉月牙，增加立体锋芒感
+	var mi2 := MeshInstance3D.new()
+	mi2.mesh = mi.mesh
+	mi2.rotation_degrees = Vector3(0.0, 0.0, 14.0)
+	mi2.scale = Vector3(0.92, 1.0, 0.85)
+	mi2.material_override = mi.material_override
+	proj_root.add_child(mi2)
+
+	# 贴地动态赤金点光，掠过青石板实时投射火光
+	var pl := OmniLight3D.new()
+	pl.light_color = Color(1.0, 0.48, 0.12)
+	pl.light_energy = 4.2
+	pl.omni_range = 8.5
+	proj_root.add_child(pl)
+
+	_spawn_ember_burst(proj_root.position, 20, 4.0, 9.5, 0.8, 0.35)
+	_projectiles.append({"node": proj_root, "dir": dir, "speed": 20.5, "life": 1.35, "hit": false})
 
 
 func _tick_projectiles(delta: float) -> void:
@@ -983,46 +1122,132 @@ func _clear_projectiles() -> void:
 
 
 func _spawn_frost_afterimage(pos: Vector3, yaw: float) -> void:
-	var ghost := MeshInstance3D.new()
-	var cm := CapsuleMesh.new()
-	cm.radius = 0.58
-	cm.height = 2.5
-	ghost.mesh = cm
-	ghost.position = pos + Vector3(0.0, 1.3, 0.0)
-	ghost.rotation.y = yaw
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.albedo_color = Color(0.28, 0.92, 1.0, 0.52)
-	ghost.material_override = mat
-	add_child(ghost)
+	# 墨焰疾退旋风残影（取代生硬 CapsuleMesh）+ 飞散赤金火星
+	var sh := load(SLASH_VFX_SHADER_PATH) as Shader if ResourceLoader.exists(SLASH_VFX_SHADER_PATH) else null
+	var swirl := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 1.25
+	cyl.bottom_radius = 0.55
+	cyl.height = 3.2
+	cyl.radial_segments = 24
+	cyl.cap_top = false
+	cyl.cap_bottom = false
+	swirl.mesh = cyl
+	swirl.position = pos + Vector3(0.0, 1.65, 0.0)
+	swirl.rotation.y = yaw
+	var sm: ShaderMaterial = null
+	if sh != null:
+		sm = ShaderMaterial.new()
+		sm.shader = sh
+		sm.set_shader_parameter("u_mode", 2)
+		sm.set_shader_parameter("u_intensity", 2.1)
+		sm.set_shader_parameter("u_progress", 0.05)
+		sm.set_shader_parameter("u_alpha", 0.88)
+		swirl.material_override = sm
+	add_child(swirl)
+	_spawn_ember_burst(pos + Vector3(0.0, 1.1, 0.0), 22, 2.5, 6.5, 0.75, 0.65)
 	var tw := create_tween()
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.55)
-	tw.tween_callback(ghost.queue_free)
+	tw.set_parallel(true)
+	tw.tween_property(swirl, "scale", Vector3(1.65, 1.18, 1.65), 0.48)
+	tw.tween_property(swirl, "rotation:y", yaw + 2.4, 0.48)
+	if sm != null:
+		tw.tween_method(func(v: float) -> void: sm.set_shader_parameter("u_progress", v), 0.05, 1.0, 0.48)
+	tw.chain().tween_callback(swirl.queue_free)
 
 
 func _spawn_frost_slam_pillar(pos: Vector3) -> void:
+	# 3A 四层重砸爆发编排：0.09s 白热爆闪点光 + 贴地扩散冲击波 + 螺旋墨焰龙卷 + 56 颗溅射火星 + 2.5s 焦裂余烬灼痕
+	var sh := load(SLASH_VFX_SHADER_PATH) as Shader if ResourceLoader.exists(SLASH_VFX_SHADER_PATH) else null
+	var tsh := load(TELEGRAPH_SHADER_PATH) as Shader if ResourceLoader.exists(TELEGRAPH_SHADER_PATH) else null
+
+	# 1. 短时爆闪点光源（瞬间点亮整片青石擂台）
+	var flash_light := OmniLight3D.new()
+	flash_light.position = pos + Vector3(0.0, 1.8, 0.0)
+	flash_light.light_color = Color(1.0, 0.56, 0.16)
+	flash_light.light_energy = 12.0
+	flash_light.omni_range = 22.0
+	add_child(flash_light)
+	var ltw := create_tween()
+	ltw.tween_property(flash_light, "light_energy", 0.0, 0.42).set_ease(Tween.EASE_OUT)
+	ltw.tween_callback(flash_light.queue_free)
+
+	# 2. 螺旋上升侵蚀墨焰龙卷光柱（无盖开口锥筒，反向菲涅尔软边 + 深度软接触）
 	var pillar := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 1.6
-	cyl.bottom_radius = 4.6
-	cyl.height = 12.0
+	cyl.top_radius = 3.2
+	cyl.bottom_radius = 1.65
+	cyl.height = 11.5
+	cyl.radial_segments = 32
+	cyl.rings = 8
+	cyl.cap_top = false
+	cyl.cap_bottom = false
 	pillar.mesh = cyl
-	pillar.position = pos + Vector3(0.0, 6.0, 0.0)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.albedo_color = Color(0.42, 0.98, 1.0, 0.72)
-	pillar.material_override = mat
+	pillar.position = pos + Vector3(0.0, 5.75, 0.0)
+	var pmat: ShaderMaterial = null
+	if sh != null:
+		pmat = ShaderMaterial.new()
+		pmat.shader = sh
+		pmat.set_shader_parameter("u_mode", 2)
+		pmat.set_shader_parameter("u_intensity", 3.1)
+		pmat.set_shader_parameter("u_progress", 0.0)
+		pmat.set_shader_parameter("u_alpha", 0.96)
+		pillar.material_override = pmat
 	add_child(pillar)
+
+	# 3. 贴地高速扩散撕裂冲击波环
+	var wave := MeshInstance3D.new()
+	var wq := QuadMesh.new()
+	wq.size = Vector2(15.5, 15.5)
+	wq.orientation = PlaneMesh.FACE_Y
+	wave.mesh = wq
+	wave.position = Vector3(pos.x, arena_center.y + 0.24, pos.z)
+	var wmat: ShaderMaterial = null
+	if sh != null:
+		wmat = ShaderMaterial.new()
+		wmat.shader = sh
+		wmat.set_shader_parameter("u_mode", 3)
+		wmat.set_shader_parameter("u_intensity", 2.9)
+		wmat.set_shader_parameter("u_progress", 0.0)
+		wmat.set_shader_parameter("u_alpha", 0.95)
+		wave.material_override = wmat
+	add_child(wave)
+
+	# 4. 56 颗溅射赤金火星粒子爆发
+	_spawn_ember_burst(pos + Vector3(0.0, 0.35, 0.0), 56, 6.5, 14.5, 1.4, 0.72)
+
+	# 5. 地面 2.5s 残留焦裂灼痕（慢慢冷却熄灭）
+	if tsh != null:
+		var scar := MeshInstance3D.new()
+		var sq := QuadMesh.new()
+		sq.size = Vector2(11.5, 11.5)
+		sq.orientation = PlaneMesh.FACE_Y
+		scar.mesh = sq
+		scar.position = Vector3(pos.x, arena_center.y + 0.21, pos.z)
+		var smat := ShaderMaterial.new()
+		smat.shader = tsh
+		smat.set_shader_parameter("u_mode", 3)
+		smat.set_shader_parameter("u_fill", 0.0)
+		smat.set_shader_parameter("u_alpha", 0.92)
+		scar.material_override = smat
+		add_child(scar)
+		var stw := create_tween()
+		stw.tween_method(func(v: float) -> void: smat.set_shader_parameter("u_fill", v), 0.0, 1.0, 2.5).set_ease(Tween.EASE_IN)
+		stw.tween_callback(scar.queue_free)
+
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(pillar, "scale", Vector3(1.8, 1.15, 1.8), 0.45)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.48)
-	tw.chain().tween_callback(pillar.queue_free)
+	tw.tween_property(pillar, "scale", Vector3(1.55, 1.15, 1.55), 0.56).set_ease(Tween.EASE_OUT)
+	tw.tween_property(pillar, "rotation:y", 2.6, 0.56)
+	if pmat != null:
+		tw.tween_method(func(v: float) -> void: pmat.set_shader_parameter("u_progress", v), 0.0, 1.0, 0.56)
+	if wmat != null:
+		tw.tween_method(func(v: float) -> void: wmat.set_shader_parameter("u_progress", v), 0.0, 1.0, 0.44)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(pillar):
+			pillar.queue_free()
+		if is_instance_valid(wave):
+			wave.queue_free()
+	)
 
 
 func _show_telegraph(pos: Vector3, diameter: float, mode: int) -> void:
@@ -1059,7 +1284,7 @@ func _tick_slash_ribbon(delta: float) -> void:
 		return
 	for i in range(_ribbon_points.size() - 1, -1, -1):
 		_ribbon_points[i]["age"] = float(_ribbon_points[i]["age"]) + delta
-		if float(_ribbon_points[i]["age"]) > 0.26:
+		if float(_ribbon_points[i]["age"]) > 0.28:
 			_ribbon_points.remove_at(i)
 	_ribbon_mesh.clear_surfaces()
 	if _ribbon_points.size() < 2:
@@ -1067,12 +1292,10 @@ func _tick_slash_ribbon(delta: float) -> void:
 	_ribbon_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in range(_ribbon_points.size()):
 		var pt: Dictionary = _ribbon_points[i]
-		var alpha := clampf(1.0 - float(pt["age"]) / 0.26, 0.0, 1.0) * 0.85
-		var c_tip := Color(0.45, 0.98, 1.0, alpha)
-		var c_base := Color(0.12, 0.62, 0.82, alpha * 0.25)
-		_ribbon_mesh.surface_set_color(c_base)
+		var u_age := clampf(float(pt["age"]) / 0.28, 0.0, 1.0)
+		_ribbon_mesh.surface_set_uv(Vector2(u_age, 0.0))
 		_ribbon_mesh.surface_add_vertex(pt["base"])
-		_ribbon_mesh.surface_set_color(c_tip)
+		_ribbon_mesh.surface_set_uv(Vector2(u_age, 1.0))
 		_ribbon_mesh.surface_add_vertex(pt["tip"])
 	_ribbon_mesh.surface_end()
 

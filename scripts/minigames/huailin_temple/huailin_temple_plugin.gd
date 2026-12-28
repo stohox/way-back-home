@@ -26,20 +26,21 @@ const TEMPLE_POS := Vector3(-379.5, 36.2, -354.0)
 const TEMPLE_TARGET_DEPTH := 21.5
 const ROAD_WIDTH := 7.2
 
-## 盘山公路 3D 控制点（严格沿西山东北坡真实等高线盘旋爬升至 36.2m 山顶平场，全程不钻山体、坡度 <= 11° 汽车/摩托/自行车皆可顺畅登顶）
+## 盘山公路 3D 控制点（严格沿西山东北坡等高线盘旋爬升，并在进入 z=-372 广场北沿前平滑齐平至 y=36.24，彻底消除庙前高差台阶）
 const MOUNTAIN_ROAD_CTRL := [
-	Vector3(-145.0, 0.05, -242.0),
-	Vector3(-196.0, 0.14, -252.0),
-	Vector3(-250.0, 0.50, -268.0),
+	Vector3(-145.0, 0.02, -242.0),
+	Vector3(-196.0, 0.12, -252.0),
+	Vector3(-250.0, 0.45, -268.0),
 	Vector3(-292.0, 5.80, -286.0),
 	Vector3(-314.0, 12.80, -316.0),
 	Vector3(-320.0, 17.40, -356.0),
 	Vector3(-326.0, 21.40, -394.0),
 	Vector3(-336.0, 25.80, -424.0),
-	Vector3(-360.0, 30.00, -426.0),
-	Vector3(-364.0, 33.40, -398.0),
-	Vector3(-360.0, 35.50, -374.0),
-	Vector3(-358.0, 36.20, -358.0),
+	Vector3(-360.0, 30.40, -426.0),
+	Vector3(-364.0, 34.10, -400.0),
+	Vector3(-360.0, 36.12, -378.0),
+	Vector3(-358.5, 36.24, -371.5),
+	Vector3(-358.0, 36.24, -365.0),
 ]
 
 signal temple_incense_offered(era: String, count: int, message: String)
@@ -198,8 +199,9 @@ func _build_mountain_road() -> void:
 		_append_quad_double(skirt_st, a0, a1, out_l1 + drop, out_l0 + drop)
 		_append_quad_double(skirt_st, b1, b0, out_r0 + drop, out_r1 + drop)
 
-		# 爬坡段（海拔 > 1.2m）加装两侧 0.62m 矮石防撞护栏及碰撞，防止车辆坠崖
-		if p0.y > 1.2 or p1.y > 1.2:
+		# 爬坡段（海拔 > 1.2m 且尚未进入山顶平场入口 z < -372.5）加装两侧 0.62m 矮石防撞护栏及碰撞
+		var in_summit_entry := (p0.z > -372.8 and p0.y > 35.4) or (p1.z > -372.8 and p1.y > 35.4)
+		if (p0.y > 1.2 or p1.y > 1.2) and not in_summit_entry:
 			var rh := Vector3(0.0, 0.62, 0.0)
 			var rw0 := r0.normalized() * 0.34
 			var rw1 := r1.normalized() * 0.34

@@ -58,7 +58,10 @@ var _rider_has_tight_coat_rig: bool = false
 func _ready() -> void:
 	collision_layer = 1
 	collision_mask = 1
-	floor_max_angle = deg_to_rad(35.0)
+	floor_max_angle = deg_to_rad(46.0)
+	floor_snap_length = 0.55
+	floor_constant_speed = true
+	floor_block_on_wall = false
 	add_to_group("town_vehicles")
 
 	_ensure_body_collider()
@@ -74,10 +77,27 @@ func _ensure_body_collider() -> void:
 		return
 	var cs := CollisionShape3D.new()
 	cs.name = "BodyCollision"
-	var box := BoxShape3D.new()
-	box.size = collider_size
-	cs.shape = box
-	cs.position = Vector3(0.0, collider_size.y * 0.5 + 0.04, 0.0)
+	# 采用前后底部 28° 接近角/离去角削角船型凸包（取代直角方形砖块），
+	# 彻底杜绝车头下沿在大桥引桥坡头、盘山路弯折缝与广场青石板接缝处顶死卡住！
+	var hw := collider_size.x * 0.48
+	var hl := collider_size.z * 0.50
+	var hl_in := collider_size.z * 0.28
+	var y_bot := 0.04
+	var y_bevel := minf(0.32, collider_size.y * 0.26)
+	var y_top := collider_size.y + 0.04
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = PackedVector3Array([
+		# 底部接触面（轴距内贴地）
+		Vector3(-hw, y_bot, -hl_in), Vector3(hw, y_bot, -hl_in),
+		Vector3(-hw, y_bot, hl_in),  Vector3(hw, y_bot, hl_in),
+		# 前后保险杠削角上扬高度（形成平滑爬坡导角）
+		Vector3(-hw, y_bevel, -hl),  Vector3(hw, y_bevel, -hl),
+		Vector3(-hw, y_bevel, hl),   Vector3(hw, y_bevel, hl),
+		# 车顶轮廓
+		Vector3(-hw, y_top, -hl),    Vector3(hw, y_top, -hl),
+		Vector3(-hw, y_top, hl),     Vector3(hw, y_top, hl),
+	])
+	cs.shape = hull
 	add_child(cs)
 
 
@@ -529,9 +549,10 @@ func _physics_process(delta: float) -> void:
 	velocity.x = fwd_vec.x
 	velocity.z = fwd_vec.z
 	move_and_slide()
+	_try_step_up_road_seam(delta)
 	_check_vehicle_ramming(delta)
 
-	# 真实压弯倾斜与加减速俯仰质感
+	# 真实压弯倾斜、加减速俯仰 + 贴合路面坡度（上桥/爬盘山公路车身自然抬头）
 	var target_roll := 0.0
 	if vehicle_type in ["moto", "bike"]:
 		target_roll = steer * speed_ratio * deg_to_rad(19.0)
@@ -539,7 +560,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		target_roll = -steer * speed_ratio * deg_to_rad(3.2)
 	var accel_delta := clampf((current_speed - prev_speed) / maxf(0.001, delta), -20.0, 20.0)
-	var target_pitch := clampf(accel_delta * 0.0022, deg_to_rad(-3.5), deg_to_rad(3.5))
+	var slope_pitch := 0.0
+	if is_on_floor():
+		var fn := get_floor_normal()
+		var fwd_dir := -global_transform.basis.z
+		slope_pitch = clampf(asin(clampf(-fn.dot(fwd_dir), -0.65, 0.65)), deg_to_rad(-24.0), deg_to_rad(24.0))
+	var target_pitch := slope_pitch + clampf(accel_delta * 0.0022, deg_to_rad(-3.5), deg_to_rad(3.5))
 	var ride_bob := sin(_ride_phase * 2.0) * 0.015 * speed_ratio if vehicle_type == "bike" else 0.0
 
 	_lean_roll = lerpf(_lean_roll, target_roll, minf(1.0, delta * 9.0))
@@ -561,6 +587,44 @@ func _physics_process(delta: float) -> void:
 	if _driver != null and is_instance_valid(_driver) and _driver.get_parent() != _seat_mount:
 		_driver.global_position = global_position
 		_driver.rotation.y = rotation.y
+
+
+## 路面微小高差/桥头接缝自动平滑越障（<= 0.42m 台阶自动顺滑驶上，避免车头被接缝顶死）
+func _try_step_up_road_seam(delta: float) -> void:
+	if absf(current_speed) < 0.5 or not is_on_wall() or get_world_3d() == null:
+		return
+	var space := get_world_3d().direct_space_state
+	var dir := (-global_transform.basis.z if current_speed >= 0.0 else global_transform.basis.z).normalized()
+	var probe_dist := collider_size.z * 0.5 + 0.35
+	var probe_xz := global_position + dir * probe_dist
+	# 1. 探测前方 0.85m 高度向下是否存在可行驶路面（高差在 0.03..0.44m 内）
+	var down_q := PhysicsRayQueryParameters3D.create(
+		Vector3(probe_xz.x, global_position.y + 0.72, probe_xz.z),
+		Vector3(probe_xz.x, global_position.y - 0.10, probe_xz.z),
+		1
+	)
+	down_q.exclude = [get_rid()]
+	var hit := space.intersect_ray(down_q)
+	if hit.is_empty():
+		return
+	var hit_n := hit["normal"] as Vector3
+	if hit_n.y < 0.70:
+		return
+	var step_h := (hit["position"] as Vector3).y - global_position.y
+	if step_h < 0.02 or step_h > 0.44:
+		return
+	# 2. 确认前方上半车身无实心墙体/护栏阻挡，才平滑抬升越过接缝
+	var clear_q := PhysicsRayQueryParameters3D.create(
+		global_position + Vector3(0.0, step_h + 0.55, 0.0),
+		Vector3(probe_xz.x, global_position.y + step_h + 0.55, probe_xz.z),
+		1
+	)
+	clear_q.exclude = [get_rid()]
+	if not space.intersect_ray(clear_q).is_empty():
+		return
+	global_position.y += minf(step_h + 0.03, 0.46)
+	global_position += dir * clampf(absf(current_speed) * delta * 0.85, 0.08, 0.32)
+	velocity.y = 0.0
 
 
 func _check_vehicle_ramming(delta: float) -> void:

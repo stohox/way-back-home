@@ -1497,6 +1497,12 @@ func _teleport_async(target: Dictionary) -> void:
 
 	var pd: Dictionary = target.get("position", {})
 	if player != null:
+		# 传送前先脱离载具与飞行，避免旧载具拉回或高空悬停偏差
+		if player.get("is_flying") == true and player.has_method("set_flight_mode"):
+			player.call("set_flight_mode", false)
+		for v in get_tree().get_nodes_in_group("town_vehicles"):
+			if v != null and v.get("is_occupied") == true and v.has_method("dismount_driver"):
+				v.call("dismount_driver")
 		var raw_pos := Vector3(float(pd.get("x", 0.0)), float(pd.get("y", 0.08)), float(pd.get("z", 0.0)))
 		player.global_position = snap_to_ground(raw_pos, maxf(0.08, raw_pos.y))
 		player.rotation.y = deg_to_rad(float(pd.get("rotation_y", 0.0)))
@@ -1670,7 +1676,7 @@ func _update_aerial_camera(delta: float) -> void:
 			var fwd := Vector3(-sin(_aerial_yaw), 0.0, -cos(_aerial_yaw))
 			var right := Vector3(cos(_aerial_yaw), 0.0, -sin(_aerial_yaw))
 			_aerial_focus += (right * inp.x - fwd * inp.y) * spd * delta
-			_aerial_focus.x = clampf(_aerial_focus.x, -210.0, 210.0)
+			_aerial_focus.x = clampf(_aerial_focus.x, -430.0, 240.0)
 			_aerial_focus.z = clampf(_aerial_focus.z, -490.0, 220.0)
 
 	var h_dist := _aerial_dist * cos(_aerial_pitch)
@@ -1870,17 +1876,23 @@ func _get_shared_road_material(era: String) -> Material:
 		return _shared_road_mat_2026
 
 
-## 向下物理射线自动贴地工具（用于载具召唤与动态放置，避免斜坡/桥头悬空）
+## 向下物理射线自动贴地工具（用于传送、载具召唤与动态放置，兼容 36m+ 西山顶平场，避免斜坡/桥头悬空或落到山脚）
 func snap_to_ground(world_pos: Vector3, fallback_y: float = 0.04) -> Vector3:
 	if not is_inside_tree() or get_world_3d() == null:
 		return Vector3(world_pos.x, fallback_y, world_pos.z)
 	var space := get_world_3d().direct_space_state
+	var ray_top := maxf(world_pos.y + 6.0, 8.0)
+	var ray_bot := minf(world_pos.y - 12.0, -8.0)
 	var rq := PhysicsRayQueryParameters3D.create(
-		Vector3(world_pos.x, maxf(world_pos.y + 4.0, 6.0), world_pos.z),
-		Vector3(world_pos.x, -8.0, world_pos.z),
+		Vector3(world_pos.x, ray_top, world_pos.z),
+		Vector3(world_pos.x, ray_bot, world_pos.z),
 		1
 	)
 	var hit := space.intersect_ray(rq)
 	if not hit.is_empty():
-		return Vector3(world_pos.x, (hit["position"] as Vector3).y + 0.04, world_pos.z)
+		var hit_y := (hit["position"] as Vector3).y
+		# 对山顶等显式高海拔地标（fallback_y > 8m），若射线偏离台面误打山坡底部则保留标定高程防掉山下
+		if fallback_y > 8.0 and hit_y < fallback_y - 3.5:
+			return Vector3(world_pos.x, fallback_y, world_pos.z)
+		return Vector3(world_pos.x, hit_y + 0.05, world_pos.z)
 	return Vector3(world_pos.x, fallback_y, world_pos.z)

@@ -795,7 +795,7 @@ func _physics_process(delta: float) -> void:
 		var target_vel := Vector3(horiz.x * f_spd, (v_in + pitch_lift) * flight_vertical_speed, horiz.z * f_spd)
 		velocity = velocity.lerp(target_vel, minf(1.0, delta * 6.5))
 		move_and_slide()
-		global_position.x = clampf(global_position.x, -260.0, 260.0)
+		global_position.x = clampf(global_position.x, -460.0, 260.0)
 		global_position.z = clampf(global_position.z, -540.0, 280.0)
 		global_position.y = clampf(global_position.y, -3.5, flight_max_altitude)
 		is_sprinting = boost and horiz.length() > 0.2
