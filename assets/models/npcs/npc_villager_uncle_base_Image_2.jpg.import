@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://coocnf2j1lfjs"
-path="res://.godot/imported/npc_villager_uncle_base_Image_2.jpg-c107e25bfb0e5d6e0de40f8063ae311c.ctex"
+path.s3tc="res://.godot/imported/npc_villager_uncle_base_Image_2.jpg-c107e25bfb0e5d6e0de40f8063ae311c.s3tc.ctex"
+path.etc2="res://.godot/imported/npc_villager_uncle_base_Image_2.jpg-c107e25bfb0e5d6e0de40f8063ae311c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a8fcf6c108389d7368a59979e96f81b9"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/npcs/npc_villager_uncle_base_Image_2.jpg"
-dest_files=["res://.godot/imported/npc_villager_uncle_base_Image_2.jpg-c107e25bfb0e5d6e0de40f8063ae311c.ctex"]
+dest_files=["res://.godot/imported/npc_villager_uncle_base_Image_2.jpg-c107e25bfb0e5d6e0de40f8063ae311c.s3tc.ctex", "res://.godot/imported/npc_villager_uncle_base_Image_2.jpg-c107e25bfb0e5d6e0de40f8063ae311c.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

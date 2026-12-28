@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2tlki1chrbob"
-path="res://.godot/imported/npc_uyghur_uncle_2008_Image_2.jpg-53dcf802283f4ae4810fa108b9d61cf8.ctex"
+path.s3tc="res://.godot/imported/npc_uyghur_uncle_2008_Image_2.jpg-53dcf802283f4ae4810fa108b9d61cf8.s3tc.ctex"
+path.etc2="res://.godot/imported/npc_uyghur_uncle_2008_Image_2.jpg-53dcf802283f4ae4810fa108b9d61cf8.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "eeda43008e5e2c2ead9b06b36ce07d6e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/npcs/npc_uyghur_uncle_2008_Image_2.jpg"
-dest_files=["res://.godot/imported/npc_uyghur_uncle_2008_Image_2.jpg-53dcf802283f4ae4810fa108b9d61cf8.ctex"]
+dest_files=["res://.godot/imported/npc_uyghur_uncle_2008_Image_2.jpg-53dcf802283f4ae4810fa108b9d61cf8.s3tc.ctex", "res://.godot/imported/npc_uyghur_uncle_2008_Image_2.jpg-53dcf802283f4ae4810fa108b9d61cf8.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqgdr8dxu1ir1"
-path="res://.godot/imported/npc_town_youth_male_base_Image_0.jpg-daf2f0630e4293705d5c3683fc26a311.ctex"
+path.s3tc="res://.godot/imported/npc_town_youth_male_base_Image_0.jpg-daf2f0630e4293705d5c3683fc26a311.s3tc.ctex"
+path.etc2="res://.godot/imported/npc_town_youth_male_base_Image_0.jpg-daf2f0630e4293705d5c3683fc26a311.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "935313e88cfd161cf73bbc128a087fb2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/npcs/npc_town_youth_male_base_Image_0.jpg"
-dest_files=["res://.godot/imported/npc_town_youth_male_base_Image_0.jpg-daf2f0630e4293705d5c3683fc26a311.ctex"]
+dest_files=["res://.godot/imported/npc_town_youth_male_base_Image_0.jpg-daf2f0630e4293705d5c3683fc26a311.s3tc.ctex", "res://.godot/imported/npc_town_youth_male_base_Image_0.jpg-daf2f0630e4293705d5c3683fc26a311.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0
