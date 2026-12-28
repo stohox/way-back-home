@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dm0k4e6duj461"
-path="res://.godot/imported/qiaodong_homecoming_2026_sign_5g_pillar.png-ddf97ba44cff0a6d5462e9e1eb7a5276.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2026_sign_5g_pillar.png-ddf97ba44cff0a6d5462e9e1eb7a5276.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2026_sign_5g_pillar.png-ddf97ba44cff0a6d5462e9e1eb7a5276.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0714fdddcd885a58fe2bea35c599853d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2026_sign_5g_pillar.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2026_sign_5g_pillar.png-ddf97ba44cff0a6d5462e9e1eb7a5276.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2026_sign_5g_pillar.png-ddf97ba44cff0a6d5462e9e1eb7a5276.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2026_sign_5g_pillar.png-ddf97ba44cff0a6d5462e9e1eb7a5276.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

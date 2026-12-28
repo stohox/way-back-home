@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sh5jrm3kc1s2"
-path="res://.godot/imported/school_homecoming_2008_old_concrete_rough.png-cd8c670d3d7e9294be5617e48ad69e19.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_2008_old_concrete_rough.png-cd8c670d3d7e9294be5617e48ad69e19.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_2008_old_concrete_rough.png-cd8c670d3d7e9294be5617e48ad69e19.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "177af9f94e9f5c227258253669e85996"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_2008_old_concrete_rough.png"
-dest_files=["res://.godot/imported/school_homecoming_2008_old_concrete_rough.png-cd8c670d3d7e9294be5617e48ad69e19.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_2008_old_concrete_rough.png-cd8c670d3d7e9294be5617e48ad69e19.s3tc.ctex", "res://.godot/imported/school_homecoming_2008_old_concrete_rough.png-cd8c670d3d7e9294be5617e48ad69e19.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

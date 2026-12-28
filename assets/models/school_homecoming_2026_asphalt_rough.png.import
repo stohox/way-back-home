@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bj4jr5yk6eycf"
-path="res://.godot/imported/school_homecoming_2026_asphalt_rough.png-6b9812137e3db440fc25c8f4b044f7a7.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_2026_asphalt_rough.png-6b9812137e3db440fc25c8f4b044f7a7.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_2026_asphalt_rough.png-6b9812137e3db440fc25c8f4b044f7a7.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "747fec52cdf397f7b4c2ea60bc93f561"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_2026_asphalt_rough.png"
-dest_files=["res://.godot/imported/school_homecoming_2026_asphalt_rough.png-6b9812137e3db440fc25c8f4b044f7a7.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_2026_asphalt_rough.png-6b9812137e3db440fc25c8f4b044f7a7.s3tc.ctex", "res://.godot/imported/school_homecoming_2026_asphalt_rough.png-6b9812137e3db440fc25c8f4b044f7a7.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1coxdn15brb8"
-path="res://.godot/imported/qiaodong_homecoming_2026_town_plaster_albedo.png-f37bd6019eed97895c13079a8d1c9f02.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2026_town_plaster_albedo.png-f37bd6019eed97895c13079a8d1c9f02.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2026_town_plaster_albedo.png-f37bd6019eed97895c13079a8d1c9f02.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "127b5141db993ccd8e2ba1c1a78aa81c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2026_town_plaster_albedo.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2026_town_plaster_albedo.png-f37bd6019eed97895c13079a8d1c9f02.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2026_town_plaster_albedo.png-f37bd6019eed97895c13079a8d1c9f02.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2026_town_plaster_albedo.png-f37bd6019eed97895c13079a8d1c9f02.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

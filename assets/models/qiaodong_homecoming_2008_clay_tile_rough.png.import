@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://jw2lu7r05qn0"
-path="res://.godot/imported/qiaodong_homecoming_2008_clay_tile_rough.png-91002b356de07b8407b162d8b9761762.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2008_clay_tile_rough.png-91002b356de07b8407b162d8b9761762.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2008_clay_tile_rough.png-91002b356de07b8407b162d8b9761762.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e189e41bb2354d864b034f8b809dbfb7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2008_clay_tile_rough.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2008_clay_tile_rough.png-91002b356de07b8407b162d8b9761762.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2008_clay_tile_rough.png-91002b356de07b8407b162d8b9761762.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2008_clay_tile_rough.png-91002b356de07b8407b162d8b9761762.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

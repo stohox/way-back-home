@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c62k7bruhc472"
-path="res://.godot/imported/school_homecoming_shared_river_water_normal.png-df1d5383df87080ae6f3ae9216586bac.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_shared_river_water_normal.png-df1d5383df87080ae6f3ae9216586bac.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_shared_river_water_normal.png-df1d5383df87080ae6f3ae9216586bac.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1f7bfda736f7bb4053aa79025c738df5"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_shared_river_water_normal.png"
-dest_files=["res://.godot/imported/school_homecoming_shared_river_water_normal.png-df1d5383df87080ae6f3ae9216586bac.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_shared_river_water_normal.png-df1d5383df87080ae6f3ae9216586bac.s3tc.ctex", "res://.godot/imported/school_homecoming_shared_river_water_normal.png-df1d5383df87080ae6f3ae9216586bac.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

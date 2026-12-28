@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://de03iemp8ygwf"
-path="res://.godot/imported/qiaodong_homecoming_2008_town_plaster_normal.png-ded2e08c36bdf0fc5ec2a691139ac795.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2008_town_plaster_normal.png-ded2e08c36bdf0fc5ec2a691139ac795.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2008_town_plaster_normal.png-ded2e08c36bdf0fc5ec2a691139ac795.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e15ed0991ca90999eb447a4f3feeb868"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2008_town_plaster_normal.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2008_town_plaster_normal.png-ded2e08c36bdf0fc5ec2a691139ac795.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2008_town_plaster_normal.png-ded2e08c36bdf0fc5ec2a691139ac795.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2008_town_plaster_normal.png-ded2e08c36bdf0fc5ec2a691139ac795.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://besfkka45yvmf"
-path="res://.godot/imported/school_homecoming_2026_sign_school_roof_motto.png-9eef567952e2bffaaa4ceabbf38c2c37.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_2026_sign_school_roof_motto.png-9eef567952e2bffaaa4ceabbf38c2c37.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_2026_sign_school_roof_motto.png-9eef567952e2bffaaa4ceabbf38c2c37.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ba243d056760489b2279cbca11983f4b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_2026_sign_school_roof_motto.png"
-dest_files=["res://.godot/imported/school_homecoming_2026_sign_school_roof_motto.png-9eef567952e2bffaaa4ceabbf38c2c37.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_2026_sign_school_roof_motto.png-9eef567952e2bffaaa4ceabbf38c2c37.s3tc.ctex", "res://.godot/imported/school_homecoming_2026_sign_school_roof_motto.png-9eef567952e2bffaaa4ceabbf38c2c37.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

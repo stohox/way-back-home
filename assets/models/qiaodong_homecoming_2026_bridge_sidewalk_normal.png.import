@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bguu6gdtww4fe"
-path="res://.godot/imported/qiaodong_homecoming_2026_bridge_sidewalk_normal.png-389719690ed0477080ca0fd1a53e69e7.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2026_bridge_sidewalk_normal.png-389719690ed0477080ca0fd1a53e69e7.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2026_bridge_sidewalk_normal.png-389719690ed0477080ca0fd1a53e69e7.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "168d41a2578fc2a1af983e6e4f03c33d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2026_bridge_sidewalk_normal.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2026_bridge_sidewalk_normal.png-389719690ed0477080ca0fd1a53e69e7.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2026_bridge_sidewalk_normal.png-389719690ed0477080ca0fd1a53e69e7.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2026_bridge_sidewalk_normal.png-389719690ed0477080ca0fd1a53e69e7.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

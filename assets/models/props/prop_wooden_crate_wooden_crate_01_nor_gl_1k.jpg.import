@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bl8bxgq4pyr88"
-path="res://.godot/imported/prop_wooden_crate_wooden_crate_01_nor_gl_1k.jpg-f7d26fdc15e03385c70adc1d8f004f0b.ctex"
+path.s3tc="res://.godot/imported/prop_wooden_crate_wooden_crate_01_nor_gl_1k.jpg-f7d26fdc15e03385c70adc1d8f004f0b.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_wooden_crate_wooden_crate_01_nor_gl_1k.jpg-f7d26fdc15e03385c70adc1d8f004f0b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "94cbb697795345532ab392a6fa3f6fab"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/prop_wooden_crate_wooden_crate_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/prop_wooden_crate_wooden_crate_01_nor_gl_1k.jpg-f7d26fdc15e03385c70adc1d8f004f0b.ctex"]
+dest_files=["res://.godot/imported/prop_wooden_crate_wooden_crate_01_nor_gl_1k.jpg-f7d26fdc15e03385c70adc1d8f004f0b.s3tc.ctex", "res://.godot/imported/prop_wooden_crate_wooden_crate_01_nor_gl_1k.jpg-f7d26fdc15e03385c70adc1d8f004f0b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

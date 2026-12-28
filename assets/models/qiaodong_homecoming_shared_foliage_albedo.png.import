@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cicpd8k73xbih"
-path="res://.godot/imported/qiaodong_homecoming_shared_foliage_albedo.png-5de3870b4c8903d4e07ba9f7161c4001.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_shared_foliage_albedo.png-5de3870b4c8903d4e07ba9f7161c4001.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_shared_foliage_albedo.png-5de3870b4c8903d4e07ba9f7161c4001.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1266498269aa5c6c590b579ff7b23baa"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_shared_foliage_albedo.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_shared_foliage_albedo.png-5de3870b4c8903d4e07ba9f7161c4001.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_shared_foliage_albedo.png-5de3870b4c8903d4e07ba9f7161c4001.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_shared_foliage_albedo.png-5de3870b4c8903d4e07ba9f7161c4001.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

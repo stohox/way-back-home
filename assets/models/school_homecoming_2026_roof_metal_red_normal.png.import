@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhoka60h1xpdj"
-path="res://.godot/imported/school_homecoming_2026_roof_metal_red_normal.png-abc6b4bc97e8e11b839436b07b6ae96f.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_2026_roof_metal_red_normal.png-abc6b4bc97e8e11b839436b07b6ae96f.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_2026_roof_metal_red_normal.png-abc6b4bc97e8e11b839436b07b6ae96f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c97d138d0134770396eeb346a85c3bb3"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_2026_roof_metal_red_normal.png"
-dest_files=["res://.godot/imported/school_homecoming_2026_roof_metal_red_normal.png-abc6b4bc97e8e11b839436b07b6ae96f.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_2026_roof_metal_red_normal.png-abc6b4bc97e8e11b839436b07b6ae96f.s3tc.ctex", "res://.godot/imported/school_homecoming_2026_roof_metal_red_normal.png-abc6b4bc97e8e11b839436b07b6ae96f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

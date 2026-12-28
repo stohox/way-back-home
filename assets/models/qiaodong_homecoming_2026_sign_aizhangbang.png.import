@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bieuj54af4tmb"
-path="res://.godot/imported/qiaodong_homecoming_2026_sign_aizhangbang.png-341cd512aa8b2dd43480d2a64babdfc2.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2026_sign_aizhangbang.png-341cd512aa8b2dd43480d2a64babdfc2.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2026_sign_aizhangbang.png-341cd512aa8b2dd43480d2a64babdfc2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "356034b97ae1e11933dc1ae7cdfb1808"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2026_sign_aizhangbang.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2026_sign_aizhangbang.png-341cd512aa8b2dd43480d2a64babdfc2.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2026_sign_aizhangbang.png-341cd512aa8b2dd43480d2a64babdfc2.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2026_sign_aizhangbang.png-341cd512aa8b2dd43480d2a64babdfc2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ps2nj51runyd"
-path="res://.godot/imported/qiaodong_homecoming_2026_town_tile_rough.png-485218d97cb3a6299993bdfb284b8bf3.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2026_town_tile_rough.png-485218d97cb3a6299993bdfb284b8bf3.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2026_town_tile_rough.png-485218d97cb3a6299993bdfb284b8bf3.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0328af526b6464f26783fe77c08209d8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2026_town_tile_rough.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2026_town_tile_rough.png-485218d97cb3a6299993bdfb284b8bf3.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2026_town_tile_rough.png-485218d97cb3a6299993bdfb284b8bf3.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2026_town_tile_rough.png-485218d97cb3a6299993bdfb284b8bf3.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

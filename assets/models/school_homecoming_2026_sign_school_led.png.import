@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cauv67qu8pe4k"
-path="res://.godot/imported/school_homecoming_2026_sign_school_led.png-dfa5a2cc86a43dbf80766570ec9389bb.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_2026_sign_school_led.png-dfa5a2cc86a43dbf80766570ec9389bb.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_2026_sign_school_led.png-dfa5a2cc86a43dbf80766570ec9389bb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f82445dfd3932e5562d3e6ed45b437dc"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_2026_sign_school_led.png"
-dest_files=["res://.godot/imported/school_homecoming_2026_sign_school_led.png-dfa5a2cc86a43dbf80766570ec9389bb.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_2026_sign_school_led.png-dfa5a2cc86a43dbf80766570ec9389bb.s3tc.ctex", "res://.godot/imported/school_homecoming_2026_sign_school_led.png-dfa5a2cc86a43dbf80766570ec9389bb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

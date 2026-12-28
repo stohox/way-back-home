@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c80ntv36t4fdk"
-path="res://.godot/imported/qiaodong_homecoming_shared_meadow_ground_rough.png-49e8e5feca9340a8745d933ab5126fe6.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_shared_meadow_ground_rough.png-49e8e5feca9340a8745d933ab5126fe6.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_shared_meadow_ground_rough.png-49e8e5feca9340a8745d933ab5126fe6.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d2db13470708e73480b3427aee70ec54"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_shared_meadow_ground_rough.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_shared_meadow_ground_rough.png-49e8e5feca9340a8745d933ab5126fe6.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_shared_meadow_ground_rough.png-49e8e5feca9340a8745d933ab5126fe6.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_shared_meadow_ground_rough.png-49e8e5feca9340a8745d933ab5126fe6.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

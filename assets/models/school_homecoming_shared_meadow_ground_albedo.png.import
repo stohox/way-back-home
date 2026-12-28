@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3l7anbtj2xk1"
-path="res://.godot/imported/school_homecoming_shared_meadow_ground_albedo.png-8ca15f6cb17452eece8833f5cc5cbfb6.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_shared_meadow_ground_albedo.png-8ca15f6cb17452eece8833f5cc5cbfb6.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_shared_meadow_ground_albedo.png-8ca15f6cb17452eece8833f5cc5cbfb6.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b630da823c70d8054160086051c364f8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_shared_meadow_ground_albedo.png"
-dest_files=["res://.godot/imported/school_homecoming_shared_meadow_ground_albedo.png-8ca15f6cb17452eece8833f5cc5cbfb6.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_shared_meadow_ground_albedo.png-8ca15f6cb17452eece8833f5cc5cbfb6.s3tc.ctex", "res://.godot/imported/school_homecoming_shared_meadow_ground_albedo.png-8ca15f6cb17452eece8833f5cc5cbfb6.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

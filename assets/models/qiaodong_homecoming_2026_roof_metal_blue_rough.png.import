@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bukf6gyiphtlw"
-path="res://.godot/imported/qiaodong_homecoming_2026_roof_metal_blue_rough.png-822e4d50afe567ebe1b697b72bc5c752.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2026_roof_metal_blue_rough.png-822e4d50afe567ebe1b697b72bc5c752.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2026_roof_metal_blue_rough.png-822e4d50afe567ebe1b697b72bc5c752.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "172363d6a2777797c5edf1e8430587d9"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2026_roof_metal_blue_rough.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2026_roof_metal_blue_rough.png-822e4d50afe567ebe1b697b72bc5c752.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2026_roof_metal_blue_rough.png-822e4d50afe567ebe1b697b72bc5c752.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2026_roof_metal_blue_rough.png-822e4d50afe567ebe1b697b72bc5c752.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

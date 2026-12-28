@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dsynyigenuulo"
-path="res://.godot/imported/school_homecoming_2026_school_basketball_court.png-11e242a7bd9b28174bd0566d28b3f378.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_2026_school_basketball_court.png-11e242a7bd9b28174bd0566d28b3f378.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_2026_school_basketball_court.png-11e242a7bd9b28174bd0566d28b3f378.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "75ee9d4b18290ecc2e6e821a17b72c4e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_2026_school_basketball_court.png"
-dest_files=["res://.godot/imported/school_homecoming_2026_school_basketball_court.png-11e242a7bd9b28174bd0566d28b3f378.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_2026_school_basketball_court.png-11e242a7bd9b28174bd0566d28b3f378.s3tc.ctex", "res://.godot/imported/school_homecoming_2026_school_basketball_court.png-11e242a7bd9b28174bd0566d28b3f378.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

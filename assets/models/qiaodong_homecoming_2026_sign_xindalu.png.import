@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://3no2spmsv2p1"
-path="res://.godot/imported/qiaodong_homecoming_2026_sign_xindalu.png-0dc285bf1268afd2ee499fc2bc9add8a.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2026_sign_xindalu.png-0dc285bf1268afd2ee499fc2bc9add8a.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2026_sign_xindalu.png-0dc285bf1268afd2ee499fc2bc9add8a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "bdd8ae334922be8e6fa618f692b87e48"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2026_sign_xindalu.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2026_sign_xindalu.png-0dc285bf1268afd2ee499fc2bc9add8a.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2026_sign_xindalu.png-0dc285bf1268afd2ee499fc2bc9add8a.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2026_sign_xindalu.png-0dc285bf1268afd2ee499fc2bc9add8a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

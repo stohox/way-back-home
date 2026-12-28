@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://deci3pifrltpn"
-path="res://.godot/imported/qiaodong_homecoming_2026_sign_baishiyou.png-f51fdef5a525c12c7cfa8b7a521e236b.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2026_sign_baishiyou.png-f51fdef5a525c12c7cfa8b7a521e236b.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2026_sign_baishiyou.png-f51fdef5a525c12c7cfa8b7a521e236b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9afd662ad0948af685931fbea2d76d5d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2026_sign_baishiyou.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2026_sign_baishiyou.png-f51fdef5a525c12c7cfa8b7a521e236b.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2026_sign_baishiyou.png-f51fdef5a525c12c7cfa8b7a521e236b.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2026_sign_baishiyou.png-f51fdef5a525c12c7cfa8b7a521e236b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2yagkax7txxy"
-path="res://.godot/imported/qiaodong_homecoming_2008_red_brick_albedo.png-3cdd9ed9772482c6011f0efc9cb6180c.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2008_red_brick_albedo.png-3cdd9ed9772482c6011f0efc9cb6180c.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2008_red_brick_albedo.png-3cdd9ed9772482c6011f0efc9cb6180c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8aa16fde68177016a0789df83d2c390e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2008_red_brick_albedo.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2008_red_brick_albedo.png-3cdd9ed9772482c6011f0efc9cb6180c.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2008_red_brick_albedo.png-3cdd9ed9772482c6011f0efc9cb6180c.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2008_red_brick_albedo.png-3cdd9ed9772482c6011f0efc9cb6180c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

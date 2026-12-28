@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbmglv8pxm0ux"
-path="res://.godot/imported/school_homecoming_2026_school_terracotta_tile_normal.png-88294fb52b043b041e4ea45d723a8147.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_2026_school_terracotta_tile_normal.png-88294fb52b043b041e4ea45d723a8147.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_2026_school_terracotta_tile_normal.png-88294fb52b043b041e4ea45d723a8147.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ff045c81d6aa6b494982c8de8caace91"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_2026_school_terracotta_tile_normal.png"
-dest_files=["res://.godot/imported/school_homecoming_2026_school_terracotta_tile_normal.png-88294fb52b043b041e4ea45d723a8147.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_2026_school_terracotta_tile_normal.png-88294fb52b043b041e4ea45d723a8147.s3tc.ctex", "res://.godot/imported/school_homecoming_2026_school_terracotta_tile_normal.png-88294fb52b043b041e4ea45d723a8147.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

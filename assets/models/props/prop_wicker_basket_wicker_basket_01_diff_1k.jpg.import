@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://drj7do5pkxcm5"
-path="res://.godot/imported/prop_wicker_basket_wicker_basket_01_diff_1k.jpg-c8b1e7e3fbe5dd0d4e56c02dae775abd.ctex"
+path.s3tc="res://.godot/imported/prop_wicker_basket_wicker_basket_01_diff_1k.jpg-c8b1e7e3fbe5dd0d4e56c02dae775abd.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_wicker_basket_wicker_basket_01_diff_1k.jpg-c8b1e7e3fbe5dd0d4e56c02dae775abd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "73ce8df4d6d6c3993a3b1174aa97e9c8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/prop_wicker_basket_wicker_basket_01_diff_1k.jpg"
-dest_files=["res://.godot/imported/prop_wicker_basket_wicker_basket_01_diff_1k.jpg-c8b1e7e3fbe5dd0d4e56c02dae775abd.ctex"]
+dest_files=["res://.godot/imported/prop_wicker_basket_wicker_basket_01_diff_1k.jpg-c8b1e7e3fbe5dd0d4e56c02dae775abd.s3tc.ctex", "res://.godot/imported/prop_wicker_basket_wicker_basket_01_diff_1k.jpg-c8b1e7e3fbe5dd0d4e56c02dae775abd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

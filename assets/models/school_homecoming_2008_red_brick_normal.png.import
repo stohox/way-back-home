@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cdvnu0l3mcuhi"
-path="res://.godot/imported/school_homecoming_2008_red_brick_normal.png-00391817bd37b41b17858b01c48451ec.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_2008_red_brick_normal.png-00391817bd37b41b17858b01c48451ec.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_2008_red_brick_normal.png-00391817bd37b41b17858b01c48451ec.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "75bf49f469f9665281e07c213b3a59d2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_2008_red_brick_normal.png"
-dest_files=["res://.godot/imported/school_homecoming_2008_red_brick_normal.png-00391817bd37b41b17858b01c48451ec.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_2008_red_brick_normal.png-00391817bd37b41b17858b01c48451ec.s3tc.ctex", "res://.godot/imported/school_homecoming_2008_red_brick_normal.png-00391817bd37b41b17858b01c48451ec.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

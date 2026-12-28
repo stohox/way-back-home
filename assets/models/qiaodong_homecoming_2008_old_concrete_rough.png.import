@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ux1xds3ug155"
-path="res://.godot/imported/qiaodong_homecoming_2008_old_concrete_rough.png-32c8e95e7e2b7980024e86d7e976d61e.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2008_old_concrete_rough.png-32c8e95e7e2b7980024e86d7e976d61e.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2008_old_concrete_rough.png-32c8e95e7e2b7980024e86d7e976d61e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "177af9f94e9f5c227258253669e85996"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2008_old_concrete_rough.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2008_old_concrete_rough.png-32c8e95e7e2b7980024e86d7e976d61e.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2008_old_concrete_rough.png-32c8e95e7e2b7980024e86d7e976d61e.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2008_old_concrete_rough.png-32c8e95e7e2b7980024e86d7e976d61e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

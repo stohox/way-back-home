@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vaqg4c8a0yq6"
-path="res://.godot/imported/qiaodong_homecoming_shared_riverbed_sand_rough.png-7828f3413286536182581705f33fc446.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_shared_riverbed_sand_rough.png-7828f3413286536182581705f33fc446.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_shared_riverbed_sand_rough.png-7828f3413286536182581705f33fc446.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "cd8a567997cf32c18746289c39f79b85"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_shared_riverbed_sand_rough.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_shared_riverbed_sand_rough.png-7828f3413286536182581705f33fc446.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_shared_riverbed_sand_rough.png-7828f3413286536182581705f33fc446.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_shared_riverbed_sand_rough.png-7828f3413286536182581705f33fc446.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

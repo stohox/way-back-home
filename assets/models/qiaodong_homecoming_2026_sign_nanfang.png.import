@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bygijgooe2w2b"
-path="res://.godot/imported/qiaodong_homecoming_2026_sign_nanfang.png-aab6136f935758d95c8bb19aa3fe3ccb.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2026_sign_nanfang.png-aab6136f935758d95c8bb19aa3fe3ccb.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2026_sign_nanfang.png-aab6136f935758d95c8bb19aa3fe3ccb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4965e5fa7d70df0114486496bb9ca108"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2026_sign_nanfang.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2026_sign_nanfang.png-aab6136f935758d95c8bb19aa3fe3ccb.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2026_sign_nanfang.png-aab6136f935758d95c8bb19aa3fe3ccb.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2026_sign_nanfang.png-aab6136f935758d95c8bb19aa3fe3ccb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

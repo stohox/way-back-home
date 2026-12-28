@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://de6b2x4uaw4vp"
-path="res://.godot/imported/qiaodong_homecoming_2008_sign_2008_wujin.png-85820aa47f3d205e02832df9b9b16474.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2008_sign_2008_wujin.png-85820aa47f3d205e02832df9b9b16474.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2008_sign_2008_wujin.png-85820aa47f3d205e02832df9b9b16474.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "357c303f3ebb0912be15e996f77f3d99"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2008_sign_2008_wujin.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2008_sign_2008_wujin.png-85820aa47f3d205e02832df9b9b16474.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2008_sign_2008_wujin.png-85820aa47f3d205e02832df9b9b16474.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2008_sign_2008_wujin.png-85820aa47f3d205e02832df9b9b16474.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

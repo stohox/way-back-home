@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3frufljjsswa"
-path="res://.godot/imported/prop_opera_chair_Image_2.jpg-eb0a9223500b2531a7f8190f2954a7da.ctex"
+path.s3tc="res://.godot/imported/prop_opera_chair_Image_2.jpg-eb0a9223500b2531a7f8190f2954a7da.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_opera_chair_Image_2.jpg-eb0a9223500b2531a7f8190f2954a7da.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8f34ee7880e94965aa6d74ee03cfe20c"
@@ -14,13 +16,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/prop_opera_chair_Image_2.jpg"
-dest_files=["res://.godot/imported/prop_opera_chair_Image_2.jpg-eb0a9223500b2531a7f8190f2954a7da.ctex"]
+dest_files=["res://.godot/imported/prop_opera_chair_Image_2.jpg-eb0a9223500b2531a7f8190f2954a7da.s3tc.ctex", "res://.godot/imported/prop_opera_chair_Image_2.jpg-eb0a9223500b2531a7f8190f2954a7da.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

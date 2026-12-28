@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5a3aqr71g5bo"
-path="res://.godot/imported/qiaodong_homecoming_2008_roof_iron_2008_normal.png-6d9f5b29628e6040ebd694a8f13111d0.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2008_roof_iron_2008_normal.png-6d9f5b29628e6040ebd694a8f13111d0.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2008_roof_iron_2008_normal.png-6d9f5b29628e6040ebd694a8f13111d0.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "940038dec7c4ee848fb7b15192e766d3"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2008_roof_iron_2008_normal.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2008_roof_iron_2008_normal.png-6d9f5b29628e6040ebd694a8f13111d0.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2008_roof_iron_2008_normal.png-6d9f5b29628e6040ebd694a8f13111d0.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2008_roof_iron_2008_normal.png-6d9f5b29628e6040ebd694a8f13111d0.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d4enpia0iehhq"
-path="res://.godot/imported/school_homecoming_2008_dirt_playground_rough.png-9efabcf4103ed51cbdaaef66e00b0446.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_2008_dirt_playground_rough.png-9efabcf4103ed51cbdaaef66e00b0446.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_2008_dirt_playground_rough.png-9efabcf4103ed51cbdaaef66e00b0446.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "69ca27b37891390eeca827e7df30b401"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_2008_dirt_playground_rough.png"
-dest_files=["res://.godot/imported/school_homecoming_2008_dirt_playground_rough.png-9efabcf4103ed51cbdaaef66e00b0446.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_2008_dirt_playground_rough.png-9efabcf4103ed51cbdaaef66e00b0446.s3tc.ctex", "res://.godot/imported/school_homecoming_2008_dirt_playground_rough.png-9efabcf4103ed51cbdaaef66e00b0446.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

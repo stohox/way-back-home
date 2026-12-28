@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bo5imxh6yv7qy"
-path="res://.godot/imported/school_homecoming_2008_town_plaster_rough.png-98a08b57ac1177734670bb7dc0cb441e.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_2008_town_plaster_rough.png-98a08b57ac1177734670bb7dc0cb441e.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_2008_town_plaster_rough.png-98a08b57ac1177734670bb7dc0cb441e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d07c05577fb06dac9f8172246588d773"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_2008_town_plaster_rough.png"
-dest_files=["res://.godot/imported/school_homecoming_2008_town_plaster_rough.png-98a08b57ac1177734670bb7dc0cb441e.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_2008_town_plaster_rough.png-98a08b57ac1177734670bb7dc0cb441e.s3tc.ctex", "res://.godot/imported/school_homecoming_2008_town_plaster_rough.png-98a08b57ac1177734670bb7dc0cb441e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

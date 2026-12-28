@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3yg6m85l4p1r"
-path="res://.godot/imported/school_homecoming_shared_town_tile_albedo.png-760221f556a634ebc3be08cc4b348b18.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_shared_town_tile_albedo.png-760221f556a634ebc3be08cc4b348b18.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_shared_town_tile_albedo.png-760221f556a634ebc3be08cc4b348b18.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b0aaf613b0ab86ffa62552933560d666"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_shared_town_tile_albedo.png"
-dest_files=["res://.godot/imported/school_homecoming_shared_town_tile_albedo.png-760221f556a634ebc3be08cc4b348b18.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_shared_town_tile_albedo.png-760221f556a634ebc3be08cc4b348b18.s3tc.ctex", "res://.godot/imported/school_homecoming_shared_town_tile_albedo.png-760221f556a634ebc3be08cc4b348b18.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

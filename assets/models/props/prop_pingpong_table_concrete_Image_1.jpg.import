@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ngcq1npi4v0m"
-path="res://.godot/imported/prop_pingpong_table_concrete_Image_1.jpg-7cf19599fc93f3b88d52177d9fb607ec.ctex"
+path.s3tc="res://.godot/imported/prop_pingpong_table_concrete_Image_1.jpg-7cf19599fc93f3b88d52177d9fb607ec.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_pingpong_table_concrete_Image_1.jpg-7cf19599fc93f3b88d52177d9fb607ec.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2c3a19bf401ca159796c8ca4d3f7b3c6"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/prop_pingpong_table_concrete_Image_1.jpg"
-dest_files=["res://.godot/imported/prop_pingpong_table_concrete_Image_1.jpg-7cf19599fc93f3b88d52177d9fb607ec.ctex"]
+dest_files=["res://.godot/imported/prop_pingpong_table_concrete_Image_1.jpg-7cf19599fc93f3b88d52177d9fb607ec.s3tc.ctex", "res://.godot/imported/prop_pingpong_table_concrete_Image_1.jpg-7cf19599fc93f3b88d52177d9fb607ec.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

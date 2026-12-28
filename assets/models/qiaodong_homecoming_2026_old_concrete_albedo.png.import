@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqla1nh4g6e1u"
-path="res://.godot/imported/qiaodong_homecoming_2026_old_concrete_albedo.png-30bb0f9cfdfbedebb30c815399f0140d.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2026_old_concrete_albedo.png-30bb0f9cfdfbedebb30c815399f0140d.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2026_old_concrete_albedo.png-30bb0f9cfdfbedebb30c815399f0140d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f20b38d2754594bede361e873a056aec"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2026_old_concrete_albedo.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2026_old_concrete_albedo.png-30bb0f9cfdfbedebb30c815399f0140d.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2026_old_concrete_albedo.png-30bb0f9cfdfbedebb30c815399f0140d.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2026_old_concrete_albedo.png-30bb0f9cfdfbedebb30c815399f0140d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

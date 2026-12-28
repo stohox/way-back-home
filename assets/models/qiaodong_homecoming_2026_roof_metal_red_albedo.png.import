@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://djljw67v38qbw"
-path="res://.godot/imported/qiaodong_homecoming_2026_roof_metal_red_albedo.png-56646d3f6e04c2e25956507dd785bd98.ctex"
+path.s3tc="res://.godot/imported/qiaodong_homecoming_2026_roof_metal_red_albedo.png-56646d3f6e04c2e25956507dd785bd98.s3tc.ctex"
+path.etc2="res://.godot/imported/qiaodong_homecoming_2026_roof_metal_red_albedo.png-56646d3f6e04c2e25956507dd785bd98.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "21f21fd4f643b6fbd0a478b00c9969dd"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/qiaodong_homecoming_2026_roof_metal_red_albedo.png"
-dest_files=["res://.godot/imported/qiaodong_homecoming_2026_roof_metal_red_albedo.png-56646d3f6e04c2e25956507dd785bd98.ctex"]
+dest_files=["res://.godot/imported/qiaodong_homecoming_2026_roof_metal_red_albedo.png-56646d3f6e04c2e25956507dd785bd98.s3tc.ctex", "res://.godot/imported/qiaodong_homecoming_2026_roof_metal_red_albedo.png-56646d3f6e04c2e25956507dd785bd98.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4wn1s7i44p3d"
-path="res://.godot/imported/school_homecoming_shared_clay_tile_normal.png-f62051128702a8988b0fc441163a8cd7.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_shared_clay_tile_normal.png-f62051128702a8988b0fc441163a8cd7.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_shared_clay_tile_normal.png-f62051128702a8988b0fc441163a8cd7.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "af53cbbaeb6b884cac03a54816805eb2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_shared_clay_tile_normal.png"
-dest_files=["res://.godot/imported/school_homecoming_shared_clay_tile_normal.png-f62051128702a8988b0fc441163a8cd7.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_shared_clay_tile_normal.png-f62051128702a8988b0fc441163a8cd7.s3tc.ctex", "res://.godot/imported/school_homecoming_shared_clay_tile_normal.png-f62051128702a8988b0fc441163a8cd7.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b671c44rq2i1r"
-path="res://.godot/imported/prop_road_barrier_concrete_road_barrier_nor_gl_1k.jpg-448312ad9b030f7f8127d9f77f38cb34.ctex"
+path.s3tc="res://.godot/imported/prop_road_barrier_concrete_road_barrier_nor_gl_1k.jpg-448312ad9b030f7f8127d9f77f38cb34.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_road_barrier_concrete_road_barrier_nor_gl_1k.jpg-448312ad9b030f7f8127d9f77f38cb34.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "83371d3173efc3619d3ef9202b0a7e8e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props/prop_road_barrier_concrete_road_barrier_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/prop_road_barrier_concrete_road_barrier_nor_gl_1k.jpg-448312ad9b030f7f8127d9f77f38cb34.ctex"]
+dest_files=["res://.godot/imported/prop_road_barrier_concrete_road_barrier_nor_gl_1k.jpg-448312ad9b030f7f8127d9f77f38cb34.s3tc.ctex", "res://.godot/imported/prop_road_barrier_concrete_road_barrier_nor_gl_1k.jpg-448312ad9b030f7f8127d9f77f38cb34.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

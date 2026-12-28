@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brn5wylmrnig5"
-path="res://.godot/imported/school_homecoming_shared_bark_rough.png-0e876a1890555ed947c74be754abb6e4.ctex"
+path.s3tc="res://.godot/imported/school_homecoming_shared_bark_rough.png-0e876a1890555ed947c74be754abb6e4.s3tc.ctex"
+path.etc2="res://.godot/imported/school_homecoming_shared_bark_rough.png-0e876a1890555ed947c74be754abb6e4.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "53bde0a4dc3c3744bb3b8600882b88c0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/school_homecoming_shared_bark_rough.png"
-dest_files=["res://.godot/imported/school_homecoming_shared_bark_rough.png-0e876a1890555ed947c74be754abb6e4.ctex"]
+dest_files=["res://.godot/imported/school_homecoming_shared_bark_rough.png-0e876a1890555ed947c74be754abb6e4.s3tc.ctex", "res://.godot/imported/school_homecoming_shared_bark_rough.png-0e876a1890555ed947c74be754abb6e4.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
