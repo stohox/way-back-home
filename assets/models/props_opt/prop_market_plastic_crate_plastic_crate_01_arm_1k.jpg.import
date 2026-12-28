@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gabanyto21wm"
-path="res://.godot/imported/prop_market_plastic_crate_plastic_crate_01_arm_1k.jpg-6b4b786822a24e926915d2534363e185.ctex"
+path.s3tc="res://.godot/imported/prop_market_plastic_crate_plastic_crate_01_arm_1k.jpg-6b4b786822a24e926915d2534363e185.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_market_plastic_crate_plastic_crate_01_arm_1k.jpg-6b4b786822a24e926915d2534363e185.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e39d725ea13049d6e57a910d134561f1"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_market_plastic_crate_plastic_crate_01_arm_1k.jpg"
-dest_files=["res://.godot/imported/prop_market_plastic_crate_plastic_crate_01_arm_1k.jpg-6b4b786822a24e926915d2534363e185.ctex"]
+dest_files=["res://.godot/imported/prop_market_plastic_crate_plastic_crate_01_arm_1k.jpg-6b4b786822a24e926915d2534363e185.s3tc.ctex", "res://.godot/imported/prop_market_plastic_crate_plastic_crate_01_arm_1k.jpg-6b4b786822a24e926915d2534363e185.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

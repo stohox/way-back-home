@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwjytx2ilwil8"
-path="res://.godot/imported/prop_hand_truck_hand_truck_diff_1k.jpg-0b0b2990bb83ef197129764189354a31.ctex"
+path.s3tc="res://.godot/imported/prop_hand_truck_hand_truck_diff_1k.jpg-0b0b2990bb83ef197129764189354a31.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_hand_truck_hand_truck_diff_1k.jpg-0b0b2990bb83ef197129764189354a31.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6c7904e9d42b26f92cf3c96ab5a5c5d2"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_hand_truck_hand_truck_diff_1k.jpg"
-dest_files=["res://.godot/imported/prop_hand_truck_hand_truck_diff_1k.jpg-0b0b2990bb83ef197129764189354a31.ctex"]
+dest_files=["res://.godot/imported/prop_hand_truck_hand_truck_diff_1k.jpg-0b0b2990bb83ef197129764189354a31.s3tc.ctex", "res://.godot/imported/prop_hand_truck_hand_truck_diff_1k.jpg-0b0b2990bb83ef197129764189354a31.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

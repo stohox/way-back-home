@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://djrnwd3pcrlc7"
-path="res://.godot/imported/env_qiaodong_hub_clay_roof_tiles_02_rough.png-d618d45495f701f2d978412de00eee97.ctex"
+path.s3tc="res://.godot/imported/env_qiaodong_hub_clay_roof_tiles_02_rough.png-d618d45495f701f2d978412de00eee97.s3tc.ctex"
+path.etc2="res://.godot/imported/env_qiaodong_hub_clay_roof_tiles_02_rough.png-d618d45495f701f2d978412de00eee97.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "96312dc67402e00811c8f2ffab4b4074"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/environment/env_qiaodong_hub_clay_roof_tiles_02_rough.png"
-dest_files=["res://.godot/imported/env_qiaodong_hub_clay_roof_tiles_02_rough.png-d618d45495f701f2d978412de00eee97.ctex"]
+dest_files=["res://.godot/imported/env_qiaodong_hub_clay_roof_tiles_02_rough.png-d618d45495f701f2d978412de00eee97.s3tc.ctex", "res://.godot/imported/env_qiaodong_hub_clay_roof_tiles_02_rough.png-d618d45495f701f2d978412de00eee97.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

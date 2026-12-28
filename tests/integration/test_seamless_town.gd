@@ -69,10 +69,24 @@ func test_seamless_town_chunks_era_and_nightmarket() -> void:
 	car.call("dismount_driver")
 	assert_false(bool(car.get("is_occupied")), "下车后应恢复步行状态")
 
+	var moto := vehicles[1]
+	moto.call("mount_driver", town.player)
+	assert_true(bool(moto.get("is_occupied")), "骑上摩托车应进入骑行状态")
+	assert_true(town.player.visible, "骑摩托车时主角应保持可见并坐在车座上")
+	assert_lt(town.player.position.y, -0.4, "骑车时应按角色骨盆高度落座于车座而非站立在坐垫上方")
+	assert_almost_eq(town.player.rotation.x, 0.0, 0.01, "骑车时不应整身僵直前倾，应通过骨骼屈膝坐姿实现")
+	var moto_skel: Skeleton3D = moto.get("_rider_skel") as Skeleton3D
+	assert_not_null(moto_skel, "骑摩托应绑定角色 Skeleton3D 施加跨骑坐姿")
+	var uleg_idx := moto_skel.find_bone("UpperLeg.L")
+	assert_gt(moto_skel.get_bone_rest(uleg_idx).basis.get_rotation_quaternion().angle_to(moto_skel.get_bone_pose_rotation(uleg_idx)), 0.35, "骑车时大腿应真实前抬屈膝")
+	moto.call("dismount_driver")
+	assert_false(bool(moto.get("is_occupied")), "下车后应恢复步行状态")
+
 	var bike := vehicles[2]
 	bike.call("mount_driver", town.player)
 	assert_true(bool(bike.get("is_occupied")), "骑上自行车应进入骑行状态")
 	assert_true(town.player.visible, "骑自行车时主角应保持可见并坐在车座上")
+	assert_lt(town.player.position.y, -0.4, "骑自行车时骨盆应精准落座于车座")
 	bike.call("dismount_driver")
 	assert_false(bool(bike.get("is_occupied")), "下车后应恢复步行状态")
 	assert_eq(town.player.get_parent(), town, "下车后主角应归还原父节点 TownWorld")

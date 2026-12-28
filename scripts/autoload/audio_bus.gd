@@ -81,6 +81,11 @@ const BGM_CANDIDATES := {
 		"res://assets/audio/music/bgm_combat.mp3",
 		"res://assets/audio/music/bgm_night_combat.wav",
 	],
+	"temple": [
+		"res://assets/audio/music/bgm_buddhist_chant.ogg",
+		"res://assets/audio/music/bgm_buddhist_chant.mp3",
+		"res://assets/audio/music/bgm_buddhist_chant.wav",
+	],
 }
 
 const SFX_BASE_PATHS := {
@@ -99,6 +104,7 @@ const SFX_BASE_PATHS := {
 	"car_horn": "res://assets/audio/vehicles/sfx_car_horn",
 	"bike_bell": "res://assets/audio/vehicles/sfx_bike_bell",
 	"school_bell": "res://assets/audio/ambience/sfx_school_bell",
+	"temple_bell": "res://assets/audio/sfx/sfx_temple_bell",
 }
 
 const MAX_SFX_VARIANTS := 6
@@ -113,6 +119,7 @@ var _current_music_path: String = ""
 var _current_music_slot: String = ""
 var _music_fade_tween: Tween = null
 var _global_music_scale: float = 1.0
+var _music_duck_sources: Dictionary = {}
 var _music_base_db: float = -11.0
 var _loop_cache: Dictionary = {}
 var _sfx_variants_cache: Dictionary = {}
@@ -364,10 +371,47 @@ func get_global_music_scale() -> float:
 	return _global_music_scale
 
 
+## 按来源键独立压低全局背景音乐（避免戏台与山顶寺庙等远距区域互相覆盖缩放值）
+func set_music_duck(source_id: String, scale: float) -> void:
+	if source_id.is_empty():
+		return
+	var clamped := clampf(scale, 0.0, 1.0)
+	if clamped >= 0.995:
+		if not _music_duck_sources.has(source_id):
+			return
+		_music_duck_sources.erase(source_id)
+	else:
+		var prev := float(_music_duck_sources.get(source_id, 1.0))
+		if absf(clamped - prev) < 0.005:
+			return
+		_music_duck_sources[source_id] = clamped
+	_apply_effective_music_volume()
+
+
+func clear_music_duck(source_id: String) -> void:
+	if _music_duck_sources.erase(source_id):
+		_apply_effective_music_volume()
+
+
+func get_effective_music_scale() -> float:
+	var eff := _global_music_scale
+	for v in _music_duck_sources.values():
+		eff = minf(eff, float(v))
+	return clampf(eff, 0.0, 1.0)
+
+
+func _apply_effective_music_volume() -> void:
+	if _current_music != null and is_instance_valid(_current_music):
+		if _music_fade_tween != null and _music_fade_tween.is_valid():
+			_music_fade_tween.kill()
+		_current_music.volume_db = _calc_global_music_db()
+
+
 func _calc_global_music_db() -> float:
-	if _global_music_scale <= 0.01:
+	var eff := get_effective_music_scale()
+	if eff <= 0.01:
 		return -48.0
-	return lerpf(-48.0, _music_base_db, pow(_global_music_scale, 0.55))
+	return lerpf(-48.0, _music_base_db, pow(eff, 0.55))
 
 
 func _collect_sfx_variants(sfx_name: String) -> Array:
@@ -413,7 +457,13 @@ func _pick_sfx_stream(sfx_name: String) -> AudioStream:
 	return null
 
 
-## 播放一次性音效（穿越、拾取、脚步多变体、喇叭、车铃、校铃、UI）
+func get_bgm_stream(slot: String) -> AudioStream:
+	var candidates: Array = BGM_CANDIDATES.get(slot, [])
+	var path := _resolve_first_existing(candidates)
+	return _load_looping_stream(path) if not path.is_empty() else null
+
+
+## 播放一次性音效（穿越、拾取、脚步多变体、喇叭、车铃、校铃、寺庙钟声、UI）
 func play_sfx(sfx_name: String, volume_db: float = -2.0, pitch_scale: float = 1.0) -> void:
 	var stream := _pick_sfx_stream(sfx_name)
 	if stream == null:
@@ -421,7 +471,7 @@ func play_sfx(sfx_name: String, volume_db: float = -2.0, pitch_scale: float = 1.
 
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
-	var to_ambience := sfx_name.begins_with("step_") or sfx_name in ["swim_stroke", "pistol_fire", "shotgun_blast", "car_horn", "bike_bell", "school_bell"]
+	var to_ambience := sfx_name.begins_with("step_") or sfx_name in ["swim_stroke", "pistol_fire", "shotgun_blast", "car_horn", "bike_bell", "school_bell", "temple_bell"]
 	p.bus = BUS_AMBIENCE if to_ambience else "Master"
 	p.volume_db = volume_db
 	p.pitch_scale = pitch_scale

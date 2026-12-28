@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://srpbytowrtut"
-path="res://.godot/imported/arch_couplet_board_tex_sign_couplets.png-0578067dd65e0f2ab515f3d5af8568ed.ctex"
+path.s3tc="res://.godot/imported/arch_couplet_board_tex_sign_couplets.png-0578067dd65e0f2ab515f3d5af8568ed.s3tc.ctex"
+path.etc2="res://.godot/imported/arch_couplet_board_tex_sign_couplets.png-0578067dd65e0f2ab515f3d5af8568ed.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e1ca9c630ef1cf2c0a80577c254aa801"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/arch_couplet_board_tex_sign_couplets.png"
-dest_files=["res://.godot/imported/arch_couplet_board_tex_sign_couplets.png-0578067dd65e0f2ab515f3d5af8568ed.ctex"]
+dest_files=["res://.godot/imported/arch_couplet_board_tex_sign_couplets.png-0578067dd65e0f2ab515f3d5af8568ed.s3tc.ctex", "res://.godot/imported/arch_couplet_board_tex_sign_couplets.png-0578067dd65e0f2ab515f3d5af8568ed.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

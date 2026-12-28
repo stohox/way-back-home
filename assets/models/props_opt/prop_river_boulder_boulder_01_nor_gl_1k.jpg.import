@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0ur3tbp0t8rk"
-path="res://.godot/imported/prop_river_boulder_boulder_01_nor_gl_1k.jpg-3f23dc99d3942cdb57d6b3511b577ecb.ctex"
+path.s3tc="res://.godot/imported/prop_river_boulder_boulder_01_nor_gl_1k.jpg-3f23dc99d3942cdb57d6b3511b577ecb.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_river_boulder_boulder_01_nor_gl_1k.jpg-3f23dc99d3942cdb57d6b3511b577ecb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0e4121fed93ba7582248de3727c8eaad"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_river_boulder_boulder_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/prop_river_boulder_boulder_01_nor_gl_1k.jpg-3f23dc99d3942cdb57d6b3511b577ecb.ctex"]
+dest_files=["res://.godot/imported/prop_river_boulder_boulder_01_nor_gl_1k.jpg-3f23dc99d3942cdb57d6b3511b577ecb.s3tc.ctex", "res://.godot/imported/prop_river_boulder_boulder_01_nor_gl_1k.jpg-3f23dc99d3942cdb57d6b3511b577ecb.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

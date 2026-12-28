@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cjl7jn24fu6m7"
-path="res://.godot/imported/prop_wicker_basket_wicker_basket_01_nor_gl_1k.jpg-151c4e1f86f3c7b304e455c98a3428c5.ctex"
+path.s3tc="res://.godot/imported/prop_wicker_basket_wicker_basket_01_nor_gl_1k.jpg-151c4e1f86f3c7b304e455c98a3428c5.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_wicker_basket_wicker_basket_01_nor_gl_1k.jpg-151c4e1f86f3c7b304e455c98a3428c5.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c0a19c161b4a2b6a9d7c75be1d65a23a"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_wicker_basket_wicker_basket_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/prop_wicker_basket_wicker_basket_01_nor_gl_1k.jpg-151c4e1f86f3c7b304e455c98a3428c5.ctex"]
+dest_files=["res://.godot/imported/prop_wicker_basket_wicker_basket_01_nor_gl_1k.jpg-151c4e1f86f3c7b304e455c98a3428c5.s3tc.ctex", "res://.godot/imported/prop_wicker_basket_wicker_basket_01_nor_gl_1k.jpg-151c4e1f86f3c7b304e455c98a3428c5.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

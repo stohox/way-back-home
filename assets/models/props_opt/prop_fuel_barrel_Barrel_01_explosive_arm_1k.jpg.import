@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmild1c7nmb1"
-path="res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_arm_1k.jpg-37f11dc259810ee1d5d4a5e89f2827c3.ctex"
+path.s3tc="res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_arm_1k.jpg-37f11dc259810ee1d5d4a5e89f2827c3.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_arm_1k.jpg-37f11dc259810ee1d5d4a5e89f2827c3.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a81b5981e0895959e92eae643ddc825a"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_fuel_barrel_Barrel_01_explosive_arm_1k.jpg"
-dest_files=["res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_arm_1k.jpg-37f11dc259810ee1d5d4a5e89f2827c3.ctex"]
+dest_files=["res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_arm_1k.jpg-37f11dc259810ee1d5d4a5e89f2827c3.s3tc.ctex", "res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_arm_1k.jpg-37f11dc259810ee1d5d4a5e89f2827c3.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

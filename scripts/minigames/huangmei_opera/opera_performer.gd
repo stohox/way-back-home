@@ -67,8 +67,8 @@ func _build_actor_visual() -> void:
 	_visual_root.name = "VisualRoot"
 	add_child(_visual_root)
 
-	var model_path := str(_cfg.get("model_path", ""))
-	if not model_path.is_empty() and ResourceLoader.exists(model_path):
+	var model_path := PlatformProfile.resolve_model_path(str(_cfg.get("model_path", "")))
+	if not model_path.is_empty():
 		var packed := load(model_path) as PackedScene
 		if packed != null:
 			var inst := packed.instantiate() as Node3D

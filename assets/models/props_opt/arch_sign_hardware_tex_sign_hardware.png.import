@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://g1lx0wkuh50"
-path="res://.godot/imported/arch_sign_hardware_tex_sign_hardware.png-345f1973ebac498a4f8b842d48c2369a.ctex"
+path.s3tc="res://.godot/imported/arch_sign_hardware_tex_sign_hardware.png-345f1973ebac498a4f8b842d48c2369a.s3tc.ctex"
+path.etc2="res://.godot/imported/arch_sign_hardware_tex_sign_hardware.png-345f1973ebac498a4f8b842d48c2369a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "207b68298e646835a55b3b8531e9124d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/arch_sign_hardware_tex_sign_hardware.png"
-dest_files=["res://.godot/imported/arch_sign_hardware_tex_sign_hardware.png-345f1973ebac498a4f8b842d48c2369a.ctex"]
+dest_files=["res://.godot/imported/arch_sign_hardware_tex_sign_hardware.png-345f1973ebac498a4f8b842d48c2369a.s3tc.ctex", "res://.godot/imported/arch_sign_hardware_tex_sign_hardware.png-345f1973ebac498a4f8b842d48c2369a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

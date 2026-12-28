@@ -165,6 +165,20 @@ func _on_dialogue_started(npc_id: String, _dlg_id: String) -> void:
 
 
 func toggle_notebook() -> void:
+	# 若主场景挂载了统一实体宣纸手账本（HUD.open_journal_tab），优先直达「方言」索引页签
+	if is_inside_tree():
+		var cur := get_tree().current_scene
+		var hud := cur.get_node_or_null("HUD") if cur != null else null
+		if hud != null and hud.has_method("open_journal_tab") and hud.has_method("is_journal_open"):
+			var j_open := bool(hud.call("is_journal_open"))
+			var cur_tab := str(hud.call("get_journal_active_tab")) if hud.has_method("get_journal_active_tab") else ""
+			if j_open and cur_tab == "dialect":
+				hud.call("close_journal")
+				_is_open = false
+			else:
+				hud.call("open_journal_tab", "dialect")
+				_is_open = true
+			return
 	_is_open = not _is_open
 	if _panel != null:
 		_panel.visible = _is_open

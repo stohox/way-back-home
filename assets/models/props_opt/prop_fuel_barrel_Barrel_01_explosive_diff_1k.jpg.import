@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2heysxh7pub4"
-path="res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_diff_1k.jpg-9f66f6ab06f05c67dd903a7f5d561163.ctex"
+path.s3tc="res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_diff_1k.jpg-9f66f6ab06f05c67dd903a7f5d561163.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_diff_1k.jpg-9f66f6ab06f05c67dd903a7f5d561163.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2131edf7fa292b1ffddc94ccce779c54"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_fuel_barrel_Barrel_01_explosive_diff_1k.jpg"
-dest_files=["res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_diff_1k.jpg-9f66f6ab06f05c67dd903a7f5d561163.ctex"]
+dest_files=["res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_diff_1k.jpg-9f66f6ab06f05c67dd903a7f5d561163.s3tc.ctex", "res://.godot/imported/prop_fuel_barrel_Barrel_01_explosive_diff_1k.jpg-9f66f6ab06f05c67dd903a7f5d561163.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

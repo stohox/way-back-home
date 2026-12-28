@@ -129,7 +129,8 @@ func _build_qiaodong_backyard_transitions() -> void:
 	var shed_st := SurfaceTool.new()
 	shed_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var shed_specs := [
-		[Vector3(93.0, 1.25, 68.5), Vector3(4.8, 2.5, 3.2), -36.0],
+		# 移出古戏台青石广场范围（OperaPlazaPad X∈[96,124], Z∈[51,85]），退至桥东后巷背街区
+		[Vector3(74.0, 1.25, 62.0), Vector3(4.8, 2.5, 3.2), -24.0],
 		[Vector3(14.5, 1.25, 83.0), Vector3(4.6, 2.5, 3.0), 12.0],
 	]
 	for ss in shed_specs:
@@ -141,9 +142,9 @@ func _build_qiaodong_backyard_transitions() -> void:
 	soil_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var veg_st := SurfaceTool.new()
 	veg_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# 清理曾占压古戏台青石广场的菜地 (102, 72) 与南缘压边菜地 (118, 86)，保留街区后背农田菜圃
 	var garden_centers := [
-		Vector3(102.0, 0.06, 72.0),
-		Vector3(118.0, 0.06, 86.0),
+		Vector3(136.0, 0.06, 86.0),
 		Vector3(22.0, 0.06, 84.0),
 		Vector3(-18.0, 0.06, 58.0),
 	]
@@ -161,7 +162,8 @@ func _build_qiaodong_backyard_transitions() -> void:
 func _build_butcher_alley_setpiece() -> void:
 	var root := Node3D.new()
 	root.name = "ButcherAlleySetpiece"
-	root.position = Vector3(94.0, 0.0, 58.0)
+	# 向西退让至 X=82，彻底离开古戏台青石广场西边界（X=95.7）近 9m，不再侵入戏台广场西北角
+	root.position = Vector3(82.0, 0.0, 58.0)
 	add_child(root)
 
 	var wall_mat := _mat_pbr(Color(0.38, 0.26, 0.24), "res://assets/textures/hubei_pbr/tex_old_brick_plaster.png", 0.92)

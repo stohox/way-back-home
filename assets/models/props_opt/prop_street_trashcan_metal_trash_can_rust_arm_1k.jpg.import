@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcw1yjbx5ugui"
-path="res://.godot/imported/prop_street_trashcan_metal_trash_can_rust_arm_1k.jpg-f8e43eda9cd7fb06fc5cada1975b850d.ctex"
+path.s3tc="res://.godot/imported/prop_street_trashcan_metal_trash_can_rust_arm_1k.jpg-f8e43eda9cd7fb06fc5cada1975b850d.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_street_trashcan_metal_trash_can_rust_arm_1k.jpg-f8e43eda9cd7fb06fc5cada1975b850d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fecbe3a232b62f662a005a9543d09333"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_street_trashcan_metal_trash_can_rust_arm_1k.jpg"
-dest_files=["res://.godot/imported/prop_street_trashcan_metal_trash_can_rust_arm_1k.jpg-f8e43eda9cd7fb06fc5cada1975b850d.ctex"]
+dest_files=["res://.godot/imported/prop_street_trashcan_metal_trash_can_rust_arm_1k.jpg-f8e43eda9cd7fb06fc5cada1975b850d.s3tc.ctex", "res://.godot/imported/prop_street_trashcan_metal_trash_can_rust_arm_1k.jpg-f8e43eda9cd7fb06fc5cada1975b850d.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

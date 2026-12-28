@@ -257,7 +257,11 @@ func exit_to_start_menu() -> void:
 		combat_component.teardown()
 	GameState.is_combat_session = false
 	var target_scene: String = _return_scene_path if not _return_scene_path.is_empty() else "res://scenes/ui/start_menu.tscn"
-	get_tree().change_scene_to_file(target_scene)
+	if SceneManager != null and SceneManager.has_method("load_scene_file_async") and DisplayServer.get_name() != "headless":
+		var dest_label := "正在返回 · 开始菜单" if target_scene.ends_with("start_menu.tscn") else "正在返回 · 张塝镇"
+		SceneManager.load_scene_file_async(target_scene, dest_label, EraController.current_era)
+	else:
+		get_tree().change_scene_to_file(target_scene)
 
 
 ## 响应「Q · 2008 时空闪切」：即时切换双年代场景/碰撞/导航并等待 2 个物理帧后防卡墙校正

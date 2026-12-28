@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1da1qjdwkxg7"
-path="res://.godot/imported/env_qiaodong_hub_brick_wall_001_rough.png-d34e0cc2f021edab9d99c7e578d19080.ctex"
+path.s3tc="res://.godot/imported/env_qiaodong_hub_brick_wall_001_rough.png-d34e0cc2f021edab9d99c7e578d19080.s3tc.ctex"
+path.etc2="res://.godot/imported/env_qiaodong_hub_brick_wall_001_rough.png-d34e0cc2f021edab9d99c7e578d19080.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "134ac3f23c7e79f3b96e6bf06d244985"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/environment/env_qiaodong_hub_brick_wall_001_rough.png"
-dest_files=["res://.godot/imported/env_qiaodong_hub_brick_wall_001_rough.png-d34e0cc2f021edab9d99c7e578d19080.ctex"]
+dest_files=["res://.godot/imported/env_qiaodong_hub_brick_wall_001_rough.png-d34e0cc2f021edab9d99c7e578d19080.s3tc.ctex", "res://.godot/imported/env_qiaodong_hub_brick_wall_001_rough.png-d34e0cc2f021edab9d99c7e578d19080.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

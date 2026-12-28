@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csiyqn7qkr5ve"
-path="res://.godot/imported/prop_park_bench_painted_wooden_bench_arm_1k.jpg-cb81eb17c5892cc641a31adfcb94ae83.ctex"
+path.s3tc="res://.godot/imported/prop_park_bench_painted_wooden_bench_arm_1k.jpg-cb81eb17c5892cc641a31adfcb94ae83.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_park_bench_painted_wooden_bench_arm_1k.jpg-cb81eb17c5892cc641a31adfcb94ae83.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4c1997b7122fcfa729962d63d919f81e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_park_bench_painted_wooden_bench_arm_1k.jpg"
-dest_files=["res://.godot/imported/prop_park_bench_painted_wooden_bench_arm_1k.jpg-cb81eb17c5892cc641a31adfcb94ae83.ctex"]
+dest_files=["res://.godot/imported/prop_park_bench_painted_wooden_bench_arm_1k.jpg-cb81eb17c5892cc641a31adfcb94ae83.s3tc.ctex", "res://.godot/imported/prop_park_bench_painted_wooden_bench_arm_1k.jpg-cb81eb17c5892cc641a31adfcb94ae83.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

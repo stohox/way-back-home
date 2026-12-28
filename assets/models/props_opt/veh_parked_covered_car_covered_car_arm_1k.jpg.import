@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b85nhvfbj8umg"
-path="res://.godot/imported/veh_parked_covered_car_covered_car_arm_1k.jpg-7cd9a9dec0264bba0ae51cd2b2461c97.ctex"
+path.s3tc="res://.godot/imported/veh_parked_covered_car_covered_car_arm_1k.jpg-7cd9a9dec0264bba0ae51cd2b2461c97.s3tc.ctex"
+path.etc2="res://.godot/imported/veh_parked_covered_car_covered_car_arm_1k.jpg-7cd9a9dec0264bba0ae51cd2b2461c97.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fa804b4bc9b5f021a91536e460c83388"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/veh_parked_covered_car_covered_car_arm_1k.jpg"
-dest_files=["res://.godot/imported/veh_parked_covered_car_covered_car_arm_1k.jpg-7cd9a9dec0264bba0ae51cd2b2461c97.ctex"]
+dest_files=["res://.godot/imported/veh_parked_covered_car_covered_car_arm_1k.jpg-7cd9a9dec0264bba0ae51cd2b2461c97.s3tc.ctex", "res://.godot/imported/veh_parked_covered_car_covered_car_arm_1k.jpg-7cd9a9dec0264bba0ae51cd2b2461c97.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

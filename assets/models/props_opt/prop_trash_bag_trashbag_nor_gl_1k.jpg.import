@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bu6epiuh65fma"
-path="res://.godot/imported/prop_trash_bag_trashbag_nor_gl_1k.jpg-718c18ea0d90fe12b4e8434b46ccff65.ctex"
+path.s3tc="res://.godot/imported/prop_trash_bag_trashbag_nor_gl_1k.jpg-718c18ea0d90fe12b4e8434b46ccff65.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_trash_bag_trashbag_nor_gl_1k.jpg-718c18ea0d90fe12b4e8434b46ccff65.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7d6cddafa23571abedb84258d8255d56"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_trash_bag_trashbag_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/prop_trash_bag_trashbag_nor_gl_1k.jpg-718c18ea0d90fe12b4e8434b46ccff65.ctex"]
+dest_files=["res://.godot/imported/prop_trash_bag_trashbag_nor_gl_1k.jpg-718c18ea0d90fe12b4e8434b46ccff65.s3tc.ctex", "res://.godot/imported/prop_trash_bag_trashbag_nor_gl_1k.jpg-718c18ea0d90fe12b4e8434b46ccff65.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

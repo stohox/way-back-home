@@ -31,6 +31,9 @@ var _vehicles: Array[Node3D] = []
 var _station_node: Node3D = null
 var _road_nav: TownRoadNavigator = null
 var _evade_timer: float = 0.0
+var _time_since_crime: float = 0.0
+var _last_player_pos: Vector3 = Vector3.ZERO
+var _has_last_player_pos: bool = false
 var _bust_accum: float = 0.0
 var _bust_cooldown: float = 0.0
 var _spawn_timer: float = 0.0
@@ -48,6 +51,7 @@ class PatrolVehicle extends Node3D:
 	var wp_idx: int = 0
 	var drive_speed: float = 14.0
 	var dismounted: bool = false
+	var enroute_elapsed: float = 0.0
 	var passengers: int = 1
 	var is_2026: bool = true
 	var beacon_red: MeshInstance3D = null
@@ -63,8 +67,8 @@ class PatrolVehicle extends Node3D:
 		drive_speed = 14.5 if is_2026 else 12.2
 		blink_phase = float(idx) * 1.4
 
-		var model_path := CAR_GLB if is_2026 else MOTO_GLB
-		if ResourceLoader.exists(model_path):
+		var model_path := PlatformProfile.resolve_model_path(CAR_GLB if is_2026 else MOTO_GLB)
+		if not model_path.is_empty():
 			var packed := load(model_path) as PackedScene
 			if packed != null:
 				var inst := packed.instantiate() as Node3D
@@ -147,6 +151,7 @@ class PatrolVehicle extends Node3D:
 
 		if dismounted:
 			return false
+		enroute_elapsed += delta
 
 		var dist_to_player := Vector2(player_pos.x - global_position.x, player_pos.z - global_position.z).length()
 		if dist_to_player <= 16.5:
@@ -576,8 +581,8 @@ func _build_police_station() -> void:
 
 	# 2. 挂载精修混元 3D 2026 张塝派出所小楼（若缺失则回退至程序化块体）
 	var loaded_glb := false
-	if ResourceLoader.exists(POLICE_STATION_GLB):
-		var spack := load(POLICE_STATION_GLB) as PackedScene
+	var spack := PlatformProfile.load_model_scene(POLICE_STATION_GLB)
+	if true:
 		if spack != null:
 			var sinst := spack.instantiate() as Node3D
 			if sinst != null:
@@ -653,8 +658,8 @@ func _build_police_station() -> void:
 		_station_node.add_child(lamp)
 
 	# 4. 执勤车位常驻备用警车
-	if ResourceLoader.exists(CAR_GLB):
-		var cpack := load(CAR_GLB) as PackedScene
+	var cpack := PlatformProfile.load_model_scene(CAR_GLB)
+	if true:
 		if cpack != null:
 			var parked := cpack.instantiate() as Node3D
 			if parked != null:
@@ -737,9 +742,12 @@ func _build_siren_wav() -> AudioStreamWAV:
 func report_crime(kind: String, heat_add: float = 24.0) -> int:
 	heat = clampf(heat + heat_add, 0.0, 100.0)
 	_evade_timer = 0.0
+	_time_since_crime = 0.0
 	is_evading = false
 	var prev_stars := stars
 	stars = _compute_stars(heat)
+	if EraController != null and not EraController.era_changed.is_connected(_on_era_changed_clear):
+		EraController.era_changed.connect(_on_era_changed_clear)
 
 	if _get_era() == "2008" and is_inside_tree():
 		var scene := get_tree().current_scene
@@ -806,24 +814,25 @@ func _get_status_text() -> String:
 	if stars <= 0:
 		return ""
 	if is_evading:
-		return "正在甩掉追捕…"
+		var remain_s := maxi(1, int(ceilf(heat / 11.5)))
+		return "正在甩掉追捕 · 约%ds消星 (F9退出)" % remain_s
 	var nearest_veh := _get_nearest_enroute_vehicle_dist()
 	if nearest_veh < INF:
 		var vlabel := "派出所警车赶来中" if era == "2026" else "联防摩托赶来中"
-		return "%s · 距你 %d m" % [vlabel, int(roundf(nearest_veh))]
+		return "%s · %dm (F9/切年代退出)" % [vlabel, int(roundf(nearest_veh))]
 	if era == "2026":
 		match stars:
-			1: return "治安警报 · 民警追捕中"
-			2: return "二级追捕 · 警笛拉响"
-			3: return "三级通缉 · 包抄拦截"
-			4: return "四级警戒 · 全镇搜捕"
-			_: return "五级通缉 · 全面合围"
+			1: return "治安警报 · 民警追捕 (F9退出)"
+			2: return "二级追捕 · 警笛拉响 (F9退出)"
+			3: return "三级通缉 · 包抄拦截 (F9退出)"
+			4: return "四级警戒 · 全镇搜捕 (F9退出)"
+			_: return "五级通缉 · 远离/切年代/F9退出"
 	else:
 		match stars:
-			1: return "邻里报警 · 联防出动"
-			2: return "二级追击 · 别想跑"
-			3: return "三级告状 · 围堵村口"
-			_: return "全村追捕 · 快躲奶奶家"
+			1: return "邻里报警 · 联防出动 (F9退出)"
+			2: return "二级追击 · 联防围堵 (F9退出)"
+			3: return "三级告状 · 围堵村口 (F9退出)"
+			_: return "五星联防 · 远离/切年代/F9退出"
 
 
 func _get_nearest_enroute_vehicle_dist() -> float:
@@ -844,6 +853,7 @@ func clear_wanted() -> void:
 	is_evading = false
 	_bust_accum = 0.0
 	_evade_timer = 0.0
+	_time_since_crime = 0.0
 	for off in _officers:
 		if is_instance_valid(off):
 			off.queue_free()
@@ -853,9 +863,47 @@ func clear_wanted() -> void:
 			veh.queue_free()
 	_vehicles.clear()
 	_stop_siren()
+	# 2008 年同步清空联防/熊孩子星级，避免双通缉面板残留一直闪星
+	if is_inside_tree() and get_tree().current_scene != null:
+		var ws := get_tree().current_scene.find_child("WantedStarsSystem", true, false)
+		if ws != null and ws.has_method("enter_safe_zone") and int(ws.get("stars")) > 0:
+			ws.call("enter_safe_zone", "grandma_house")
 	if AudioBus != null and AudioBus.has_method("ensure_bgm_for_context"):
 		AudioBus.call("ensure_bgm_for_context", _get_era(), _get_hour(), false)
 	wanted_changed.emit(0, 0.0, false, "")
+
+
+func _on_era_changed_clear(_new_era: String) -> void:
+	if stars > 0:
+		clear_wanted()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if (event as InputEventKey).physical_keycode == KEY_F9:
+			var has_ws_stars := false
+			if is_inside_tree() and get_tree().current_scene != null:
+				var ws := get_tree().current_scene.find_child("WantedStarsSystem", true, false)
+				if ws != null and int(ws.get("stars")) > 0:
+					has_ws_stars = true
+			if stars > 0 or has_ws_stars:
+				exit_wanted_voluntarily()
+				get_viewport().set_input_as_handled()
+
+
+func exit_wanted_voluntarily() -> void:
+	var has_ws_stars := false
+	if is_inside_tree() and get_tree().current_scene != null:
+		var ws := get_tree().current_scene.find_child("WantedStarsSystem", true, false)
+		if ws != null and int(ws.get("stars")) > 0:
+			has_ws_stars = true
+	if stars <= 0 and not has_ws_stars:
+		return
+	clear_wanted()
+	if is_inside_tree() and get_tree().current_scene != null:
+		var hud := get_tree().current_scene.get_node_or_null("HUD")
+		if hud != null and hud.has_method("show_toast"):
+			hud.call("show_toast", "已退出联防/警方通缉标记，恢复自由探索！", 2.4)
 
 
 func get_active_officer_count() -> int:
@@ -958,17 +1006,33 @@ func _physics_process(delta: float) -> void:
 	_vehicles = _vehicles.filter(func(n: Node3D) -> bool: return is_instance_valid(n))
 
 	var player_pos := _player.global_position
-	var player_swimming := bool(_player.get("is_swimming"))
-	var player_flying := bool(_player.get("is_flying"))
+	var player_swimming: bool = (_player.get("is_swimming") == true)
+	var player_flying: bool = (_player.get("is_flying") == true)
+	_time_since_crime += delta
 
-	# 驱动出警警车/摩托沿路网赶往现场
+	# 检测玩家跨区传送（单帧位移 > 35m）自动脱离当前追捕
+	if _has_last_player_pos and Vector2(player_pos.x - _last_player_pos.x, player_pos.z - _last_player_pos.z).length() > 35.0:
+		_last_player_pos = player_pos
+		clear_wanted()
+		return
+	_last_player_pos = player_pos
+	_has_last_player_pos = true
+
+	# 驱动出警警车/摩托沿路网赶往现场（超过 22s 无法抵达自动撤销，杜绝 5★ 永久卡死！）
 	var enroute_count := 0
-	for vn in _vehicles:
-		var pv := vn as PatrolVehicle
+	var near_vehicle := false
+	for i in range(_vehicles.size() - 1, -1, -1):
+		var pv := _vehicles[i] as PatrolVehicle
 		if pv == null:
 			continue
 		if not pv.dismounted:
+			if pv.enroute_elapsed > 22.0:
+				pv.queue_free()
+				_vehicles.remove_at(i)
+				continue
 			enroute_count += 1
+			if Vector2(pv.global_position.x - player_pos.x, pv.global_position.z - player_pos.z).length() <= 45.0:
+				near_vehicle = true
 		var arrived := pv.drive_step(delta, player_pos)
 		if arrived:
 			_dismount_officers_from_vehicle(pv)
@@ -976,7 +1040,8 @@ func _physics_process(delta: float) -> void:
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
 		_spawn_timer = 5.0
-		if enroute_count == 0 and get_active_officer_count() < _desired_officer_count():
+		# 12s 无新犯罪或已进入甩脱态后不再无限增援，避免 5★ 死循环
+		if not is_evading and _time_since_crime < 12.0 and enroute_count == 0 and get_active_officer_count() < _desired_officer_count():
 			_dispatch_units_if_needed()
 
 	# 警笛音效随距离变化（警车出动中或 2★+ 时响起）
@@ -995,7 +1060,7 @@ func _physics_process(delta: float) -> void:
 		_stop_siren()
 
 	var closest_dist := INF
-	var active_near := enroute_count > 0
+	var active_near := near_vehicle
 	var spd := _get_chase_speed()
 	for n in _officers:
 		var off := n as PoliceOfficer
@@ -1004,7 +1069,7 @@ func _physics_process(delta: float) -> void:
 		var d := off.update_officer(delta, player_pos, not player_flying, spd)
 		if off.state == "chase":
 			closest_dist = minf(closest_dist, d)
-			if d <= 36.0:
+			if d <= 32.0:
 				active_near = true
 
 	_status_refresh_timer -= delta
@@ -1012,24 +1077,24 @@ func _physics_process(delta: float) -> void:
 		_status_refresh_timer = 0.65
 		wanted_changed.emit(stars, heat, is_evading, _get_status_text())
 
-	# 若已无警车赶来且徒步警员距离 > 36m 或在深水/高空 → 闪烁消星
-	var now_evading := (enroute_count == 0 and not active_near) or player_swimming or player_flying
+	# 只要警员距离 > 32m 且无 45m 内警车、或下水/起飞、或停手超过 30s → 进入消星阶段，绝不永久标记！
+	var now_evading := (not active_near) or player_swimming or player_flying or (_time_since_crime >= 30.0)
 	if now_evading != is_evading:
 		is_evading = now_evading
 		wanted_changed.emit(stars, heat, is_evading, _get_status_text())
 
 	if is_evading:
 		_evade_timer += delta
-		if _evade_timer >= 4.0:
+		if _evade_timer >= 2.8:
 			var prev := stars
-			heat = maxf(0.0, heat - 7.5 * delta)
+			heat = maxf(0.0, heat - 11.5 * delta)
 			stars = _compute_stars(heat)
 			if stars <= 0:
 				clear_wanted()
 				var scene := get_tree().current_scene
 				var hud := scene.get_node_or_null("HUD") if scene != null else null
 				if hud != null and hud.has_method("show_toast"):
-					hud.call("show_toast", "已成功甩掉追捕！", 2.8)
+					hud.call("show_toast", "已成功甩掉追捕，通缉解除！", 2.8)
 				return
 			elif stars != prev:
 				wanted_changed.emit(stars, heat, is_evading, _get_status_text())
@@ -1107,3 +1172,5 @@ func _get_hour() -> float:
 
 func _exit_tree() -> void:
 	_stop_siren()
+	if EraController != null and EraController.era_changed.is_connected(_on_era_changed_clear):
+		EraController.era_changed.disconnect(_on_era_changed_clear)

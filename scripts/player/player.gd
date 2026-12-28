@@ -321,8 +321,8 @@ func _ensure_extra_model(char_id: String) -> Node3D:
 		return _extra_models[char_id] as Node3D
 	if not EXTRA_PROTAGONISTS.has(char_id) or visual_pivot == null:
 		return null
-	var mpath: String = str(EXTRA_PROTAGONISTS[char_id])
-	if not ResourceLoader.exists(mpath):
+	var mpath := PlatformProfile.resolve_model_path(str(EXTRA_PROTAGONISTS[char_id]))
+	if mpath.is_empty():
 		return null
 	var packed := load(mpath) as PackedScene
 	if packed == null:

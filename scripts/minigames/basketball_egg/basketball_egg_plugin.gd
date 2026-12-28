@@ -278,8 +278,8 @@ func _build_kunkun_figure(offset: Vector3, overhead_text: String) -> void:
 	var ball_mat: StandardMaterial3D = _make_mat(Color(0.92, 0.42, 0.10), 0.60)
 	var loaded_glb := false
 	const KUNKUN_GLB := "res://assets/models/npcs/npc_kunkun_basketball.glb"
-	if ResourceLoader.exists(KUNKUN_GLB):
-		var packed := load(KUNKUN_GLB) as PackedScene
+	var packed := PlatformProfile.load_model_scene(KUNKUN_GLB)
+	if true:
 		if packed != null:
 			var inst := packed.instantiate() as Node3D
 			if inst != null:

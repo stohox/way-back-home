@@ -168,8 +168,11 @@ func _refresh_character_preview() -> void:
 				model_path = "res://assets/models/characters/protagonist_xiaoying.glb"
 			"kunkun":
 				model_path = "res://assets/models/npcs/npc_kunkun_basketball.glb"
-	if not ResourceLoader.exists(model_path):
-		model_path = "res://assets/models/characters/protagonist_custom_2026.glb" if EraController.current_era == "2026" else "res://assets/models/characters/protagonist_custom_2008.glb"
+	var resolved := PlatformProfile.resolve_model_path(model_path)
+	if resolved.is_empty():
+		model_path = PlatformProfile.resolve_model_path("res://assets/models/characters/protagonist_custom_2026.glb" if EraController.current_era == "2026" else "res://assets/models/characters/protagonist_custom_2008.glb")
+	else:
+		model_path = resolved
 	if preview.has_method("load_model"):
 		preview.call("load_model", model_path)
 	if preview.has_method("reset_view"):
@@ -227,4 +230,7 @@ func _on_save_quit_pressed() -> void:
 		GameState.is_combat_session = false
 	_is_paused = false
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://scenes/ui/start_menu.tscn")
+	if SceneManager != null and SceneManager.has_method("load_scene_file_async") and DisplayServer.get_name() != "headless":
+		SceneManager.load_scene_file_async("res://scenes/ui/start_menu.tscn", "正在返回 · 归乡", GameState.current_era)
+	else:
+		get_tree().change_scene_to_file("res://scenes/ui/start_menu.tscn")

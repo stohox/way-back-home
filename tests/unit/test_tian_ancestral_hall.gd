@@ -29,7 +29,16 @@ func test_ancestral_hall_loads_and_inspect_persists() -> void:
 	var plugin := TianAncestralHallPlugin.new()
 	add_child_autofree(plugin)
 	assert_true(plugin.model_loaded, "田氏宗祠 .glb 模型应成功实例化")
-	assert_eq(plugin.position, TianAncestralHallPlugin.HALL_CENTER, "宗祠应位于田六村北首中轴 (-48, 0.02, -403)")
+	assert_eq(plugin.position, TianAncestralHallPlugin.HALL_CENTER, "宗祠应位于避让 S205 弯道后的青石高台 (-43, 0.02, -412)")
+	assert_null(plugin.get_node_or_null("StoneIncenseBurner"), "无现成香炉模型时应清理原方块香炉占位")
+
+	# 祠前广场与主体台基必须全部铺设真实青石板 PBR 贴图（opera_bluestone）
+	var court_slab := plugin.find_child("ForecourtBluestoneSlab", true, false) as MeshInstance3D
+	assert_not_null(court_slab, "应存在青石板祠前广场网格")
+	var court_mat := court_slab.material_override as StandardMaterial3D
+	assert_not_null(court_mat)
+	assert_not_null(court_mat.albedo_texture, "青石板广场必须绑定真实青石板贴图而非纯色方块")
+	assert_true(court_mat.uv1_triplanar, "青石板材质应启用三平面映射避免大幅拉伸")
 
 	# 牌匾应贴合门廊原木匾（Z ≈ 6.54），绝不悬空
 	var plaque_board := plugin.get_node_or_null("AncestralPlaqueBoard") as Node3D
@@ -79,3 +88,29 @@ func test_tianliu_chunk_replan_clears_s205_center_road() -> void:
 	assert_not_null(center_walls, "应保留 House_Center 实体")
 	# 原局部 X≈1.2（世界 X≈-49.2 死堵 S205 主路），重规划后应向东移 +13m（世界 X≈-36.2，彻底让出 S205）
 	assert_gt(center_walls.global_position.x, -41.0, "原堵路屋应移至东排南口，彻底打通 S205 主街")
+
+
+func test_ancestral_hall_and_bluestone_forecourt_clear_s205_traffic() -> void:
+	var nav := TownRoadNavigator.new()
+	assert_true(nav.build_from_json("res://data/town_chunks.json"), "应正常加载 town_chunks.json 路网")
+	var hc := TianAncestralHallPlugin.HALL_CENTER
+	# 主体台基 (14.2 x 19.0)、祠前青石广场 (16.0 x 8.5)、入口青石引道 (5.0 x 3.1)
+	var rects := [
+		[Vector2(hc.x - 7.1, hc.z - 9.5), Vector2(hc.x + 7.1, hc.z + 9.5)],
+		[Vector2(hc.x - 8.0, hc.z + 9.2), Vector2(hc.x + 8.0, hc.z + 17.7)],
+		[Vector2(hc.x - 2.5, hc.z + 17.7), Vector2(hc.x + 2.5, hc.z + 20.8)],
+	]
+	for pl in nav.get_road_polylines():
+		var rid := str(pl.get("id", ""))
+		if not rid.begins_with("s205"):
+			continue
+		var outer_half := float(pl.get("width", 9.0)) * 0.5 + 1.28
+		var pts: PackedVector3Array = pl.get("points", PackedVector3Array())
+		for bp in pts:
+			var p := Vector2(bp.x, bp.z)
+			for r in rects:
+				var rmin: Vector2 = r[0]
+				var rmax: Vector2 = r[1]
+				var q := Vector2(clampf(p.x, rmin.x, rmax.x), clampf(p.y, rmin.y, rmax.y))
+				var clearance := p.distance_to(q) - outer_half
+				assert_gt(clearance, 0.8, "宗祠主体/青石广场/引道必须完全避让 %s 路面与路缘石（余量=%.2fm）" % [rid, clearance])

@@ -162,3 +162,27 @@ func test_procedural_opera_audio_fallback_generates_valid_wav() -> void:
 
 	var clap := OperaAudioSynth.get_applause_sfx()
 	assert_gt(clap.data.size(), 4000, "叫好掌声小锣音效数据应非空")
+
+
+func test_opera_plaza_has_no_scenery_overhaul_intrusions() -> void:
+	# 回归断言：古戏台青石广场 (X∈[95.7, 124.3], Z∈[50.7, 85.3]) 不得被后巷菜地、铁皮棚或屠夫肉铺墙壁占压
+	var dummy_world := Node3D.new()
+	add_child_autofree(dummy_world)
+	var overhaul := TownSceneryOverhaul.new()
+	add_child_autofree(overhaul)
+	overhaul.build_all(dummy_world)
+
+	var butcher_root := overhaul.get_node_or_null("ButcherAlleySetpiece") as Node3D
+	assert_not_null(butcher_root)
+	assert_lt(butcher_root.position.x + 4.4, 95.0, "屠夫肉铺后巷墙体必须完全退离古戏台西侧路沿 (X=95.7)")
+
+	var plaza_min := Vector2(95.7, 50.7)
+	var plaza_max := Vector2(124.3, 85.3)
+	for mname in ["BackyardVeggieBeds", "BackyardVeggieRows", "BackyardIronSheds"]:
+		var mi := overhaul.find_child(mname, true, false) as MeshInstance3D
+		assert_not_null(mi, "应存在场景装饰网格: " + mname)
+		var arr := mi.mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		for v in verts:
+			var inside := (v.x > plaza_min.x and v.x < plaza_max.x and v.z > plaza_min.y and v.z < plaza_max.y)
+			assert_false(inside, "%s 存在顶点 (%.1f, %.1f) 侵入古戏台青石广场" % [mname, v.x, v.z])

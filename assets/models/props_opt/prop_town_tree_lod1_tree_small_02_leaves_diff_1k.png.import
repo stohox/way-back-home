@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cofa88iyngl02"
-path="res://.godot/imported/prop_town_tree_lod1_tree_small_02_leaves_diff_1k.png-8a1444a1dc42b9d203fd13c9bde7a269.ctex"
+path.s3tc="res://.godot/imported/prop_town_tree_lod1_tree_small_02_leaves_diff_1k.png-8a1444a1dc42b9d203fd13c9bde7a269.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_town_tree_lod1_tree_small_02_leaves_diff_1k.png-8a1444a1dc42b9d203fd13c9bde7a269.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "41db8f83f6e3701350e51971f285c2b6"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_town_tree_lod1_tree_small_02_leaves_diff_1k.png"
-dest_files=["res://.godot/imported/prop_town_tree_lod1_tree_small_02_leaves_diff_1k.png-8a1444a1dc42b9d203fd13c9bde7a269.ctex"]
+dest_files=["res://.godot/imported/prop_town_tree_lod1_tree_small_02_leaves_diff_1k.png-8a1444a1dc42b9d203fd13c9bde7a269.s3tc.ctex", "res://.godot/imported/prop_town_tree_lod1_tree_small_02_leaves_diff_1k.png-8a1444a1dc42b9d203fd13c9bde7a269.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

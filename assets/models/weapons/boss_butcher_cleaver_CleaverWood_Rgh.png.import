@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwukio2fm65dy"
-path="res://.godot/imported/boss_butcher_cleaver_CleaverWood_Rgh.png-3ba6eae26483f7b27d2261f9e18df169.ctex"
+path.s3tc="res://.godot/imported/boss_butcher_cleaver_CleaverWood_Rgh.png-3ba6eae26483f7b27d2261f9e18df169.s3tc.ctex"
+path.etc2="res://.godot/imported/boss_butcher_cleaver_CleaverWood_Rgh.png-3ba6eae26483f7b27d2261f9e18df169.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "dede17d0a45dc82bc8020a5565608eff"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/weapons/boss_butcher_cleaver_CleaverWood_Rgh.png"
-dest_files=["res://.godot/imported/boss_butcher_cleaver_CleaverWood_Rgh.png-3ba6eae26483f7b27d2261f9e18df169.ctex"]
+dest_files=["res://.godot/imported/boss_butcher_cleaver_CleaverWood_Rgh.png-3ba6eae26483f7b27d2261f9e18df169.s3tc.ctex", "res://.godot/imported/boss_butcher_cleaver_CleaverWood_Rgh.png-3ba6eae26483f7b27d2261f9e18df169.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

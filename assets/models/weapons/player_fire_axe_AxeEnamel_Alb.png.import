@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbh3lwjkk5nye"
-path="res://.godot/imported/player_fire_axe_AxeEnamel_Alb.png-716ff4af6f095f1d47a5d86eb6dc0649.ctex"
+path.s3tc="res://.godot/imported/player_fire_axe_AxeEnamel_Alb.png-716ff4af6f095f1d47a5d86eb6dc0649.s3tc.ctex"
+path.etc2="res://.godot/imported/player_fire_axe_AxeEnamel_Alb.png-716ff4af6f095f1d47a5d86eb6dc0649.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a5a714c3aefdcbcc944063bb0135ffba"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/weapons/player_fire_axe_AxeEnamel_Alb.png"
-dest_files=["res://.godot/imported/player_fire_axe_AxeEnamel_Alb.png-716ff4af6f095f1d47a5d86eb6dc0649.ctex"]
+dest_files=["res://.godot/imported/player_fire_axe_AxeEnamel_Alb.png-716ff4af6f095f1d47a5d86eb6dc0649.s3tc.ctex", "res://.godot/imported/player_fire_axe_AxeEnamel_Alb.png-716ff4af6f095f1d47a5d86eb6dc0649.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

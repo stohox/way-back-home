@@ -54,7 +54,7 @@ window/handheld/orientation=4
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gut/plugin.cfg", "res://addons/gdgs/plugin.cfg")
+enabled=PackedStringArray("res://addons/gut/plugin.cfg", "res://addons/gdgs/plugin.cfg", "res://addons/platform_asset_tier/plugin.cfg")
 
 [gui]
 

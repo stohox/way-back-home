@@ -124,7 +124,10 @@ func launch_boss_arena(change_scene: bool = true) -> Dictionary:
 		"arena_scene": _arena_scene,
 	}
 	if change_scene and is_inside_tree():
-		get_tree().change_scene_to_file(_arena_scene)
+		if SceneManager != null and SceneManager.has_method("load_scene_file_async") and DisplayServer.get_name() != "headless":
+			SceneManager.load_scene_file_async(_arena_scene, "正在进入 · 决战擂台", EraController.current_era)
+		else:
+			get_tree().change_scene_to_file(_arena_scene)
 	return _last_launch_meta.duplicate(true)
 
 

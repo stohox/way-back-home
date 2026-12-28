@@ -307,6 +307,30 @@ func _mount_feature_plugins() -> void:
 		hall_plugin.name = "TianAncestralHallPlugin"
 		plugins_root.add_child(hall_plugin)
 
+	if FeatureFlags.is_enabled("huailin_temple"):
+		var temple_plugin := HuailinTemplePlugin.new()
+		temple_plugin.name = "HuailinTemplePlugin"
+		plugins_root.add_child(temple_plugin)
+		temple_plugin.setup(player)
+
+	if FeatureFlags.is_enabled("town_minimap"):
+		var minimap_plugin := TownMinimapPlugin.new()
+		minimap_plugin.name = "TownMinimapPlugin"
+		plugins_root.add_child(minimap_plugin)
+		minimap_plugin.setup(player)
+
+	if FeatureFlags.is_enabled("quick_character_switch_proto"):
+		var switch_plugin := CharacterSwitchPlugin.new()
+		switch_plugin.name = "CharacterSwitchPlugin"
+		plugins_root.add_child(switch_plugin)
+		switch_plugin.setup(player)
+
+	if FeatureFlags.is_enabled("qiaoxi_world_boss"):
+		var qx_boss := QiaoxiWorldBossPlugin.new()
+		qx_boss.name = "QiaoxiWorldBossPlugin"
+		plugins_root.add_child(qx_boss)
+		qx_boss.setup(player)
+
 
 func _load_town_layout() -> void:
 	var path := "res://data/town_chunks.json"
@@ -1228,7 +1252,7 @@ func _spawn_town_vehicles() -> void:
 			"box": Vector3(0.84, 1.25, 2.05),
 			"cam_dist": 4.2,
 			"cam_h": 1.9,
-			"seat_offset": Vector3(0.0, 0.46, 0.18),
+			"seat_offset": Vector3(0.0, 0.84, 0.28),
 		},
 		{
 			"id": "bike_qiaodong",
@@ -1243,7 +1267,7 @@ func _spawn_town_vehicles() -> void:
 			"box": Vector3(0.55, 1.05, 1.75),
 			"cam_dist": 3.6,
 			"cam_h": 1.7,
-			"seat_offset": Vector3(0.0, 0.48, 0.14),
+			"seat_offset": Vector3(0.0, 0.84, 0.20),
 		},
 	]
 	for sp in specs:
@@ -1722,15 +1746,14 @@ func _mount_li_shizhen_statue() -> void:
 	root.add_child(pad_mi)
 
 	# 雕像本体（直接落在薄石坪 y=0.16 上，适度放大至气势庄重）
-	if ResourceLoader.exists(STATUE_GLB):
-		var sp := load(STATUE_GLB) as PackedScene
-		if sp != null:
-			var inst := sp.instantiate() as Node3D
-			if inst != null:
-				inst.name = "LiShizhenModel"
-				inst.position = Vector3(0.0, 0.16, 0.0)
-				inst.scale = Vector3.ONE * 1.18
-				root.add_child(inst)
+	var sp := PlatformProfile.load_model_scene(STATUE_GLB)
+	if sp != null:
+		var inst := sp.instantiate() as Node3D
+		if inst != null:
+			inst.name = "LiShizhenModel"
+			inst.position = Vector3(0.0, 0.16, 0.0)
+			inst.scale = Vector3.ONE * 1.18
+			root.add_child(inst)
 
 	# 前方低矮铭牌（不遮挡汉白玉台阶与浮雕）
 	var plaque_post := MeshInstance3D.new()

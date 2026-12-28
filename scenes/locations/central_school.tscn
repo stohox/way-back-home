@@ -15,7 +15,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/objects/blackboard.glb" id="14"]
 [ext_resource type="PackedScene" path="res://assets/models/objects/bike_shed.glb" id="15"]
 [ext_resource type="Script" path="res://scripts/world/npc_base.gd" id="16"]
-[ext_resource type="PackedScene" path="res://assets/models/props/prop_pingpong_table_concrete.glb" id="17"]
+[ext_resource type="Script" path="res://scripts/core/platform_model_mount.gd" id="17"]
 
 [sub_resource type="BoxShape3D" id="SubResource_BoxShape3D_ground"]
 size = Vector3(200, 0.2, 200)
@@ -189,7 +189,10 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 6.2, 0.0, 6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, 0)
 shape = SubResource("SubResource_BoxShape3D_pingpong")
 
-[node name="Model" parent="SharedProps/PingPongTable1" instance=ExtResource("17")]
+[node name="Model" type="Node3D" parent="SharedProps/PingPongTable1"]
+script = ExtResource("17")
+model_path = "res://assets/models/props/prop_pingpong_table_concrete.glb"
+child_name = "PingPongMesh"
 
 [node name="PingPongTable2" type="StaticBody3D" parent="SharedProps"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 6.2, 0.0, 1.8)
@@ -198,7 +201,10 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 6.2, 0.0, 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, 0)
 shape = SubResource("SubResource_BoxShape3D_pingpong")
 
-[node name="Model" parent="SharedProps/PingPongTable2" instance=ExtResource("17")]
+[node name="Model" type="Node3D" parent="SharedProps/PingPongTable2"]
+script = ExtResource("17")
+model_path = "res://assets/models/props/prop_pingpong_table_concrete.glb"
+child_name = "PingPongMesh"
 
 [node name="ExitToHome" type="Area3D" parent="SharedProps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 1.2, -17.5)

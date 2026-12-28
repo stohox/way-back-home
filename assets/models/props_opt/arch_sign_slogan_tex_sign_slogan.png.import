@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgp3pmc42dtqc"
-path="res://.godot/imported/arch_sign_slogan_tex_sign_slogan.png-a86f16636b30fc4f8de312a67d32dd2a.ctex"
+path.s3tc="res://.godot/imported/arch_sign_slogan_tex_sign_slogan.png-a86f16636b30fc4f8de312a67d32dd2a.s3tc.ctex"
+path.etc2="res://.godot/imported/arch_sign_slogan_tex_sign_slogan.png-a86f16636b30fc4f8de312a67d32dd2a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "87c5e5a10526ccf1002ccc66a4d7d6be"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/arch_sign_slogan_tex_sign_slogan.png"
-dest_files=["res://.godot/imported/arch_sign_slogan_tex_sign_slogan.png-a86f16636b30fc4f8de312a67d32dd2a.ctex"]
+dest_files=["res://.godot/imported/arch_sign_slogan_tex_sign_slogan.png-a86f16636b30fc4f8de312a67d32dd2a.s3tc.ctex", "res://.godot/imported/arch_sign_slogan_tex_sign_slogan.png-a86f16636b30fc4f8de312a67d32dd2a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

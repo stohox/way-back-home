@@ -1,7 +1,7 @@
 ## 张塝镇精细交互式地形地图（真实河弯/稻田格/建筑轮廓/缩放平移/沿路 GPS 导航/直达传送侧栏/鸟瞰入口）
 extends CanvasLayer
 
-const WORLD_MIN := Vector2(-190.0, -490.0)
+const WORLD_MIN := Vector2(-415.0, -495.0)
 const WORLD_MAX := Vector2(205.0, 225.0)
 const RIVER_CTRL_PTS := [
 	Vector2(142.0, -720.0),
@@ -372,6 +372,19 @@ func _on_canvas_draw() -> void:
 			elif is_2026:
 				map_canvas.draw_polyline(cpts, Color(0.92, 0.78, 0.32, 0.65), 1.0)
 
+	# 5.5 田六村西山「懷林庵盘山公路」曲线
+	if FeatureFlags.is_enabled("huailin_temple"):
+		var mpts3 := HuailinTemplePlugin.sample_mountain_road_points()
+		if mpts3.size() >= 2:
+			var mcpts := PackedVector2Array()
+			for mp3 in mpts3:
+				mcpts.append(world_to_canvas(Vector2(mp3.x, mp3.z)))
+			var mrw := maxf(4.5, 7.2 * px_per_m * 0.85)
+			map_canvas.draw_polyline(mcpts, Color(0.18, 0.16, 0.14, 0.92), mrw + 2.5)
+			map_canvas.draw_polyline(mcpts, Color(0.76, 0.72, 0.62) if not is_2026 else Color(0.30, 0.32, 0.36), mrw)
+			if is_2026:
+				map_canvas.draw_polyline(mcpts, Color(0.95, 0.82, 0.34, 0.72), 1.0)
+
 	# 6. 桥东中心三角绿岛与公园小径
 	var plaza_pts: Array = _plaza_cache.get("points", [])
 	if plaza_pts.size() >= 3:
@@ -408,6 +421,7 @@ func _on_canvas_draw() -> void:
 		[Vector2(76.0, -8.0), "沿河街"],
 		[Vector2(-22.0, 86.0), "政府路"],
 		[Vector2(16.0, -110.0), "蕲 水"],
+		[Vector2(-315.0, -328.0), "懷林庵盘山路"],
 	]
 	for rl in road_labels:
 		var rp := world_to_canvas(rl[0])
@@ -474,6 +488,29 @@ func _on_canvas_draw() -> void:
 			lbl_off = Vector2(10, -8)
 		map_canvas.draw_string(font, lp + lbl_off + Vector2(1, 1), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.06, 0.08, 0.08, 0.95))
 		map_canvas.draw_string(font, lp + lbl_off, title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.98, 0.90) if teleport_ok else Color(0.84, 0.84, 0.82))
+
+	# 11.5 地域 Boss 专属双圈圆形头像标（支持实时刷新倒计时显示）
+	if FeatureFlags.is_enabled("qiaoxi_world_boss"):
+		var bp := world_to_canvas(Vector2(-100.0, -60.0))
+		var pulse_b := 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.006)
+		var b_defeats := int(GameState.get_module_value("qiaoxi_world_boss", "defeats", 0)) if GameState != null else 0
+		var respawn_s := 0.0
+		var cur_sc := get_tree().current_scene
+		if cur_sc != null:
+			var bplug := cur_sc.find_child("QiaoxiWorldBossPlugin", true, false)
+			if bplug != null and bplug.has_method("get_respawn_remaining"):
+				respawn_s = float(bplug.call("get_respawn_remaining"))
+		var on_respawn := respawn_s > 0.5
+		var ring_col := Color(0.62, 0.66, 0.70, 0.86) if on_respawn else (Color(0.95, 0.78, 0.34, 0.96) if b_defeats > 0 else Color(0.28, 0.94, 1.0, 0.96))
+		if not on_respawn:
+			map_canvas.draw_circle(bp, 14.0 + pulse_b * 3.0, Color(ring_col.r, ring_col.g, ring_col.b, 0.22))
+		map_canvas.draw_circle(bp, 11.5, Color(0.08, 0.11, 0.15, 0.96))
+		map_canvas.draw_arc(bp, 11.5, 0.0, TAU, 32, ring_col, 2.2)
+		map_canvas.draw_arc(bp, 8.2, 0.0, TAU, 24, Color(0.95, 0.92, 0.84, 0.90), 1.4)
+		map_canvas.draw_string(font, bp + Vector2(-5.0, 4.5), "鬼", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ring_col)
+		var blbl := ("⏳ 桥西剑鬼 (刷新 %ds)" % int(ceilf(respawn_s))) if on_respawn else ("⚔ 桥西剑鬼" + (" ✓" if b_defeats > 0 else "（地域BOSS）"))
+		map_canvas.draw_string(font, bp + Vector2(-46, -16) + Vector2(1, 1), blbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.04, 0.06, 0.08, 0.95))
+		map_canvas.draw_string(font, bp + Vector2(-46, -16), blbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ring_col)
 
 	# 12. 玩家实时位置与朝向箭头
 	var player := get_tree().get_first_node_in_group("player") as Node3D

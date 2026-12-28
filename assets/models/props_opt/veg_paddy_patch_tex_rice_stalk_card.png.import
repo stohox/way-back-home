@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cluovalo3wfaq"
-path="res://.godot/imported/veg_paddy_patch_tex_rice_stalk_card.png-5e4d4630fc20f9d0e8c08b992bd3ce77.ctex"
+path.s3tc="res://.godot/imported/veg_paddy_patch_tex_rice_stalk_card.png-5e4d4630fc20f9d0e8c08b992bd3ce77.s3tc.ctex"
+path.etc2="res://.godot/imported/veg_paddy_patch_tex_rice_stalk_card.png-5e4d4630fc20f9d0e8c08b992bd3ce77.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "16124cfe904a6eb7827d15c5c97ce875"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/veg_paddy_patch_tex_rice_stalk_card.png"
-dest_files=["res://.godot/imported/veg_paddy_patch_tex_rice_stalk_card.png-5e4d4630fc20f9d0e8c08b992bd3ce77.ctex"]
+dest_files=["res://.godot/imported/veg_paddy_patch_tex_rice_stalk_card.png-5e4d4630fc20f9d0e8c08b992bd3ce77.s3tc.ctex", "res://.godot/imported/veg_paddy_patch_tex_rice_stalk_card.png-5e4d4630fc20f9d0e8c08b992bd3ce77.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

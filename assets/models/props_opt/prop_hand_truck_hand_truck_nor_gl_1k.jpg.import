@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dk6o2wvk0i5iy"
-path="res://.godot/imported/prop_hand_truck_hand_truck_nor_gl_1k.jpg-4bea57d31ffafc453050ef5664241463.ctex"
+path.s3tc="res://.godot/imported/prop_hand_truck_hand_truck_nor_gl_1k.jpg-4bea57d31ffafc453050ef5664241463.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_hand_truck_hand_truck_nor_gl_1k.jpg-4bea57d31ffafc453050ef5664241463.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "37fd34d74eb83e10496bc4cc4f5e25aa"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_hand_truck_hand_truck_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/prop_hand_truck_hand_truck_nor_gl_1k.jpg-4bea57d31ffafc453050ef5664241463.ctex"]
+dest_files=["res://.godot/imported/prop_hand_truck_hand_truck_nor_gl_1k.jpg-4bea57d31ffafc453050ef5664241463.s3tc.ctex", "res://.godot/imported/prop_hand_truck_hand_truck_nor_gl_1k.jpg-4bea57d31ffafc453050ef5664241463.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

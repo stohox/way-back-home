@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmxnvfdft1p6d"
-path="res://.godot/imported/env_qiaodong_hub_corrugated_iron_diffuse.jpg-ee099ca9c9c1d44878483c9f08d68688.ctex"
+path.s3tc="res://.godot/imported/env_qiaodong_hub_corrugated_iron_diffuse.jpg-ee099ca9c9c1d44878483c9f08d68688.s3tc.ctex"
+path.etc2="res://.godot/imported/env_qiaodong_hub_corrugated_iron_diffuse.jpg-ee099ca9c9c1d44878483c9f08d68688.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0bfa8e357b0b64205cfb10d4f296064b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/environment/env_qiaodong_hub_corrugated_iron_diffuse.jpg"
-dest_files=["res://.godot/imported/env_qiaodong_hub_corrugated_iron_diffuse.jpg-ee099ca9c9c1d44878483c9f08d68688.ctex"]
+dest_files=["res://.godot/imported/env_qiaodong_hub_corrugated_iron_diffuse.jpg-ee099ca9c9c1d44878483c9f08d68688.s3tc.ctex", "res://.godot/imported/env_qiaodong_hub_corrugated_iron_diffuse.jpg-ee099ca9c9c1d44878483c9f08d68688.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

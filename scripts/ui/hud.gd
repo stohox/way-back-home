@@ -18,6 +18,7 @@ const SCENE_TITLES := {
 	"tianliu_village": "田六村",
 	"town_museum": "乡土记忆博物馆",
 	"tian_ancestral_hall": "田氏宗祠",
+	"huailin_temple": "懷林庵",
 	"qiaodong_market": "桥东市场",
 	"central_school": "中心小学 / 华毅学校",
 	"zhangbang_town": "张塝镇",
@@ -40,6 +41,7 @@ const CharacterPreview3D := preload("res://scripts/ui/character_preview_3d.gd")
 
 var _subtitle_tween: Tween = null
 var _journal_open: bool = false
+var _notebook_ui: HomecomingNotebookUI = null
 var _backpack_open: bool = false
 var _photo_mode_active: bool = false
 var _aerial_mode_active: bool = false
@@ -198,6 +200,26 @@ func _unhandled_input(event: InputEvent) -> void:
 	if DialogueManager != null and DialogueManager.is_active:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if _journal_open and _notebook_ui != null and is_instance_valid(_notebook_ui):
+			if event.physical_keycode == KEY_1:
+				_notebook_ui.set_active_tab("memories")
+				get_viewport().set_input_as_handled()
+				return
+			elif event.physical_keycode == KEY_2:
+				_notebook_ui.set_active_tab("dialect")
+				get_viewport().set_input_as_handled()
+				return
+			elif event.physical_keycode == KEY_3:
+				_notebook_ui.set_active_tab("quests")
+				get_viewport().set_input_as_handled()
+				return
+			elif event.physical_keycode == KEY_F8:
+				if _notebook_ui.get_active_tab() == "dialect":
+					close_journal()
+				else:
+					_notebook_ui.set_active_tab("dialect")
+				get_viewport().set_input_as_handled()
+				return
 		if event.keycode == KEY_TAB or event.physical_keycode == KEY_TAB:
 			if _photo_mode_active:
 				return
@@ -340,11 +362,42 @@ func close_town_map() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func open_journal() -> void:
+func _ensure_notebook_ui() -> HomecomingNotebookUI:
+	if _notebook_ui != null and is_instance_valid(_notebook_ui):
+		return _notebook_ui
+	var root_ctrl := get_node_or_null("Root")
+	if root_ctrl == null:
+		return null
+	_notebook_ui = HomecomingNotebookUI.new()
+	_notebook_ui.name = "HomecomingNotebookOverlay"
+	_notebook_ui.visible = false
+	_notebook_ui.setup(OBJECT_CATALOG)
+	_notebook_ui.close_requested.connect(close_journal)
+	root_ctrl.add_child(_notebook_ui)
+	return _notebook_ui
+
+
+func get_journal_active_tab() -> String:
+	if _notebook_ui != null and is_instance_valid(_notebook_ui):
+		return _notebook_ui.get_active_tab()
+	return "memories"
+
+
+func open_journal_tab(tab_id: String) -> void:
+	open_journal(tab_id)
+
+
+func open_journal(initial_tab: String = "memories") -> void:
 	_journal_open = true
 	AudioBus.play_sfx("ui_click", -6.0)
 	_rebuild_journal_content()
-	journal_overlay.visible = true
+	var nb := _ensure_notebook_ui()
+	if nb != null:
+		journal_overlay.visible = false
+		nb.set_active_tab(initial_tab)
+		nb.visible = true
+	else:
+		journal_overlay.visible = true
 	crosshair.visible = false
 	if not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -353,6 +406,8 @@ func open_journal() -> void:
 func close_journal() -> void:
 	_journal_open = false
 	journal_overlay.visible = false
+	if _notebook_ui != null and is_instance_valid(_notebook_ui):
+		_notebook_ui.visible = false
 	crosshair.visible = true
 	if not OS.has_feature("android") and not get_tree().paused:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

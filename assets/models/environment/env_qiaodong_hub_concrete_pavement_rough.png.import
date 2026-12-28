@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1gwiuyqiq7ep"
-path="res://.godot/imported/env_qiaodong_hub_concrete_pavement_rough.png-152ddf3279db9838d92a56335022ec73.ctex"
+path.s3tc="res://.godot/imported/env_qiaodong_hub_concrete_pavement_rough.png-152ddf3279db9838d92a56335022ec73.s3tc.ctex"
+path.etc2="res://.godot/imported/env_qiaodong_hub_concrete_pavement_rough.png-152ddf3279db9838d92a56335022ec73.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "43b125e4601fa42967d9239ee9b85f03"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/environment/env_qiaodong_hub_concrete_pavement_rough.png"
-dest_files=["res://.godot/imported/env_qiaodong_hub_concrete_pavement_rough.png-152ddf3279db9838d92a56335022ec73.ctex"]
+dest_files=["res://.godot/imported/env_qiaodong_hub_concrete_pavement_rough.png-152ddf3279db9838d92a56335022ec73.s3tc.ctex", "res://.godot/imported/env_qiaodong_hub_concrete_pavement_rough.png-152ddf3279db9838d92a56335022ec73.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7nueb6q7ohu1"
-path="res://.godot/imported/env_qiaodong_hub_painted_plaster_wall_diffuse.jpg-713fb69126395d63c006923ccf8e2c6b.ctex"
+path.s3tc="res://.godot/imported/env_qiaodong_hub_painted_plaster_wall_diffuse.jpg-713fb69126395d63c006923ccf8e2c6b.s3tc.ctex"
+path.etc2="res://.godot/imported/env_qiaodong_hub_painted_plaster_wall_diffuse.jpg-713fb69126395d63c006923ccf8e2c6b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2e48f1b7db128a3bef4bdd27d53e9594"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/environment/env_qiaodong_hub_painted_plaster_wall_diffuse.jpg"
-dest_files=["res://.godot/imported/env_qiaodong_hub_painted_plaster_wall_diffuse.jpg-713fb69126395d63c006923ccf8e2c6b.ctex"]
+dest_files=["res://.godot/imported/env_qiaodong_hub_painted_plaster_wall_diffuse.jpg-713fb69126395d63c006923ccf8e2c6b.s3tc.ctex", "res://.godot/imported/env_qiaodong_hub_painted_plaster_wall_diffuse.jpg-713fb69126395d63c006923ccf8e2c6b.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.85
 compress/uastc_level=0

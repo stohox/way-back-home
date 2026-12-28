@@ -135,8 +135,8 @@ func _spawn_instanced_trees_and_bamboo() -> void:
 	var village_bamboo := [
 		Vector3(-76.0, 0.0, -396.0), Vector3(-82.0, 0.0, -384.0), Vector3(-78.0, 0.0, -370.0),
 		Vector3(-74.0, 0.0, -356.0), Vector3(-20.0, 0.0, -395.0), Vector3(-16.0, 0.0, -378.0),
-		Vector3(-22.0, 0.0, -362.0), Vector3(-32.0, 0.0, -412.0), Vector3(-42.0, 0.0, -419.0),
-		Vector3(-54.0, 0.0, -419.0), Vector3(-75.0, 0.0, -412.0),
+		Vector3(-22.0, 0.0, -362.0), Vector3(-29.5, 0.0, -411.0), Vector3(-42.0, 0.0, -425.5),
+		Vector3(-54.5, 0.0, -424.5), Vector3(-75.0, 0.0, -412.0),
 	]
 	for i in range(village_bamboo.size()):
 		var p: Vector3 = village_bamboo[i]
@@ -147,8 +147,8 @@ func _spawn_instanced_trees_and_bamboo() -> void:
 		# 田六村口、田氏宗祠两侧守望古樟与 S205 沿途点景树（远离路面与宗祠本体）
 		[Vector3(-28.0, 0.0, -350.0), 1.12],
 		[Vector3(-64.0, 0.0, -342.0), 1.05],
-		[Vector3(-35.5, 0.0, -396.0), 1.16],
-		[Vector3(-37.5, 0.0, -416.0), 1.22],
+		[Vector3(-30.5, 0.0, -397.5), 1.16],
+		[Vector3(-31.0, 0.0, -418.0), 1.22],
 		[Vector3(-58.5, 0.0, -416.0), 1.20],
 		[Vector3(-42.0, 0.0, -290.0), 1.08],
 		[Vector3(-88.0, 0.0, -256.0), 1.15],
@@ -213,10 +213,12 @@ func _spawn_swaying_paddy_fields() -> void:
 			for iz in range(nz):
 				var px := x0 + ix * (w / float(nx)) + rng.randf_range(-0.35, 0.35)
 				var pz := z0 + iz * (d / float(nz)) + rng.randf_range(-0.35, 0.35)
-				# 避开东升驾校水泥练车场（-122±17, -264±17）与张塝中学小院（-108±13, -450±13）
+				# 避开东升驾校水泥练车场（-122±17, -264±17）、张塝中学小院（-108±13, -450±13）与田氏宗祠青石广场（-43±10.5, -408±16.5）
 				if absf(px - (-122.0)) < 17.5 and absf(pz - (-264.0)) < 17.5:
 					continue
 				if absf(px - (-108.0)) < 13.0 and absf(pz - (-450.0)) < 13.0:
+					continue
+				if px >= -53.5 and px <= -32.5 and pz >= -424.5 and pz <= -391.0:
 					continue
 				var yaw := rng.randf_range(0.0, TAU)
 				var sc_xz := rng.randf_range(1.25, 1.58) if near_corridor else rng.randf_range(1.75, 2.20)
@@ -272,7 +274,7 @@ func _spawn_wild_grass_and_river_rocks() -> void:
 	var tl_grass_rings := [
 		Vector3(-67.5, 0.0, -378.0), Vector3(-67.0, 0.0, -364.0), Vector3(-65.0, 0.0, -352.0),
 		Vector3(-29.0, 0.0, -378.0), Vector3(-29.0, 0.0, -364.0), Vector3(-29.5, 0.0, -346.0),
-		Vector3(-58.0, 0.0, -417.0), Vector3(-48.0, 0.0, -419.0), Vector3(-38.0, 0.0, -417.0),
+		Vector3(-53.0, 0.0, -424.5), Vector3(-43.0, 0.0, -425.0), Vector3(-33.5, 0.0, -424.5),
 		Vector3(-70.0, 0.0, -382.0), Vector3(-27.0, 0.0, -382.0), Vector3(-68.0, 0.0, -368.0),
 		Vector3(-28.0, 0.0, -368.0), Vector3(-61.0, 0.0, -346.0), Vector3(-33.5, 0.0, -335.0),
 	]

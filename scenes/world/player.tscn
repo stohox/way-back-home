@@ -1,8 +1,7 @@
 [gd_scene load_steps=9 format=3 uid="uid://bplayer0001"]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/protagonist_custom_2008.glb" id="2"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/protagonist_custom_2026.glb" id="3"]
+[ext_resource type="Script" path="res://scripts/core/platform_model_mount.gd" id="2"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.24
@@ -64,7 +63,13 @@ collision_mask = 1
 [node name="VisualPivot" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
 
-[node name="Model2008" parent="VisualPivot" instance=ExtResource("2")]
+[node name="Model2008" type="Node3D" parent="VisualPivot"]
+script = ExtResource("2")
+model_path = "res://assets/models/characters/protagonist_custom_2008.glb"
+child_name = "Protagonist2008"
 
-[node name="Model2026" parent="VisualPivot" instance=ExtResource("3")]
+[node name="Model2026" type="Node3D" parent="VisualPivot"]
 visible = false
+script = ExtResource("2")
+model_path = "res://assets/models/characters/protagonist_custom_2026.glb"
+child_name = "Protagonist2026"

@@ -1,7 +1,7 @@
 # 《归乡 Way Back Home》待办任务与需求规划总表
 
 > **当前已发布基线**：`v1.4.2`（commit `8d59a2f` · tag `v1.4.2` · [GitHub Pages](https://stohox.github.io/way-back-home/)）  
-> **最新本地开发基线（`v1.5.0-dev`，暂未发包）**：Godot 4.7.1 · GUT **39 脚本 / 175 用例 / 1412 断言 100% 通过**  
+> **最新本地开发基线（`v1.5.0`，P0 瘦身与文档已收口）**：Godot 4.7.1 · GUT **42 脚本 / 187 用例 / 1563 断言 100% 通过**  
 > **架构铁律**：严格遵循 [插件化玩法管理架构规范](plans/2026-12-25-pluginized-architecture-and-wanted-stars.md) —— **禁增 Autoload、一机制一目录、开关由 `data/features.json` 控制、存档分舱写入 `GameState.modules[id]`、物理层 2 统一交互契约、战斗模式零存档污染。**  
 > **关联文档**：[v1.2–v1.5 无缝小镇总规划](v1.2-v1.5-seamless-town-roadmap.md) | [玩法头脑风暴归档](plans/2026-12-25-gameplay-brainstorm-archive.md)
 

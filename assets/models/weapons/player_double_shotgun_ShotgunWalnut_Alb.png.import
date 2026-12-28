@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcwgyn1jo3ipd"
-path="res://.godot/imported/player_double_shotgun_ShotgunWalnut_Alb.png-80f7788642e3fea75a678e007e573d71.ctex"
+path.s3tc="res://.godot/imported/player_double_shotgun_ShotgunWalnut_Alb.png-80f7788642e3fea75a678e007e573d71.s3tc.ctex"
+path.etc2="res://.godot/imported/player_double_shotgun_ShotgunWalnut_Alb.png-80f7788642e3fea75a678e007e573d71.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7e1721ea6d20c804bc15f9562ec8364c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/weapons/player_double_shotgun_ShotgunWalnut_Alb.png"
-dest_files=["res://.godot/imported/player_double_shotgun_ShotgunWalnut_Alb.png-80f7788642e3fea75a678e007e573d71.ctex"]
+dest_files=["res://.godot/imported/player_double_shotgun_ShotgunWalnut_Alb.png-80f7788642e3fea75a678e007e573d71.s3tc.ctex", "res://.godot/imported/player_double_shotgun_ShotgunWalnut_Alb.png-80f7788642e3fea75a678e007e573d71.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

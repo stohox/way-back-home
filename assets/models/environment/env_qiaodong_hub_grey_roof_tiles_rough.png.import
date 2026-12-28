@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ikff253j3w6h"
-path="res://.godot/imported/env_qiaodong_hub_grey_roof_tiles_rough.png-78e63dc660597640977149706ef933bd.ctex"
+path.s3tc="res://.godot/imported/env_qiaodong_hub_grey_roof_tiles_rough.png-78e63dc660597640977149706ef933bd.s3tc.ctex"
+path.etc2="res://.godot/imported/env_qiaodong_hub_grey_roof_tiles_rough.png-78e63dc660597640977149706ef933bd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7eecbf598579cb1bd28b73fdfcfb1fcb"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/environment/env_qiaodong_hub_grey_roof_tiles_rough.png"
-dest_files=["res://.godot/imported/env_qiaodong_hub_grey_roof_tiles_rough.png-78e63dc660597640977149706ef933bd.ctex"]
+dest_files=["res://.godot/imported/env_qiaodong_hub_grey_roof_tiles_rough.png-78e63dc660597640977149706ef933bd.s3tc.ctex", "res://.godot/imported/env_qiaodong_hub_grey_roof_tiles_rough.png-78e63dc660597640977149706ef933bd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

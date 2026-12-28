@@ -63,6 +63,8 @@ func test_player_water_state_transitions() -> void:
 
 
 func test_sandbox_combat_weapons_and_resident_reactions() -> void:
+	var prev_cid := GameState.selected_character_id
+	GameState.selected_character_id = "default"
 	var plugin := TownSandboxCombatPlugin.new()
 	assert_true(plugin.load_config("res://data/town_sandbox_combat.json"), "town_sandbox_combat.json 应正常加载")
 	var p_packed := load("res://scenes/world/player.tscn") as PackedScene
@@ -153,6 +155,7 @@ func test_sandbox_combat_weapons_and_resident_reactions() -> void:
 	assert_eq(police.stars, 0, "清除通缉后星级归零")
 	assert_eq(police.get_active_vehicle_count(), 0, "清除通缉后警车应撤离清空")
 	assert_eq(police.get_active_officer_count(), 0, "清除通缉后民警队列应清空")
+	GameState.selected_character_id = prev_cid
 
 
 func test_player_swimming_posture_tilts_forward() -> void:

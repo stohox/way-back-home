@@ -11,7 +11,8 @@
         "qiaodong_market": {"x": 28.0, "y": 0.02, "z": 38.0, "rotation_y": -145.0},
         "central_school": {"x": 122.0, "y": 0.02, "z": 151.0, "rotation_y": -145.0},
         "from_museum": {"x": 164.0, "y": 0.05, "z": 38.5, "rotation_y": 0.0},
-        "from_ancestral_hall": {"x": -48.0, "y": 0.06, "z": -391.5, "rotation_y": 180.0}
+        "from_ancestral_hall": {"x": -43.0, "y": 0.16, "z": -397.5, "rotation_y": 180.0},
+        "from_huailin_temple": {"x": -363.5, "y": 36.25, "z": -354.0, "rotation_y": -90.0}
       },
       "exit_points": [],
       "objects": []
@@ -87,6 +88,20 @@
       },
       "exit_points": [
         {"id": "back_to_tianliu", "label": "走出田氏宗祠", "target_scene": "zhangbang_town"}
+      ],
+      "objects": []
+    },
+    {
+      "id": "huailin_temple",
+      "name": "田六村西山顶 · 懷林庵",
+      "scene_file": "res://scenes/locations/huailin_temple.tscn",
+      "is_starting_scene": false,
+      "entry_point": {"x": 0.0, "y": 0.08, "z": 22.8, "rotation_y": 0.0},
+      "spawn_points": {
+        "default": {"x": 0.0, "y": 0.08, "z": 22.8, "rotation_y": 0.0}
+      },
+      "exit_points": [
+        {"id": "back_to_summit", "label": "走出懷林庵山门", "target_scene": "zhangbang_town"}
       ],
       "objects": []
     }

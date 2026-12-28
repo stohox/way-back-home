@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal weapon_selected(slot: int)
 signal attack_pressed()
+signal wanted_exit_pressed()
 
 var _bar: HBoxContainer = null
 var _slot_btns: Dictionary = {}
@@ -74,37 +75,44 @@ func _build_ui() -> void:
 	_wanted_panel.name = "GtaWantedPanel"
 	_wanted_panel.anchor_left = 1.0
 	_wanted_panel.anchor_right = 1.0
-	_wanted_panel.offset_left = -280.0
+	_wanted_panel.offset_left = -310.0
 	_wanted_panel.offset_right = -20.0
 	_wanted_panel.offset_top = 86.0
-	_wanted_panel.offset_bottom = 148.0
-	_wanted_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wanted_panel.offset_bottom = 176.0
+	_wanted_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	_wanted_panel.visible = false
-	var wsb := StyleBoxFlat.new()
-	wsb.bg_color = Color(0.05, 0.07, 0.12, 0.78)
-	wsb.border_color = Color(0.95, 0.30, 0.28, 0.88)
-	wsb.set_border_width_all(2)
-	wsb.set_corner_radius_all(10)
-	wsb.content_margin_left = 12.0
-	wsb.content_margin_right = 12.0
-	wsb.content_margin_top = 6.0
-	wsb.content_margin_bottom = 6.0
+	var wsb := UiTokens.make_stylebox(UiTokens.INK_PANEL_STRONG, Color(0.95, 0.30, 0.28, 0.88), 10, 2, 12.0, 6.0)
 	_wanted_panel.add_theme_stylebox_override("panel", wsb)
 	root.add_child(_wanted_panel)
 
 	var wvb := VBoxContainer.new()
-	wvb.add_theme_constant_override("separation", 2)
+	wvb.add_theme_constant_override("separation", 3)
 	_wanted_panel.add_child(wvb)
+
+	var top_w := HBoxContainer.new()
+	top_w.alignment = BoxContainer.ALIGNMENT_END
+	top_w.add_theme_constant_override("separation", 8)
+	wvb.add_child(top_w)
+
+	var exit_btn := Button.new()
+	exit_btn.name = "ExitWantedBtn"
+	exit_btn.text = "退出追捕(F9)"
+	exit_btn.focus_mode = Control.FOCUS_NONE
+	exit_btn.custom_minimum_size = Vector2(96.0, 26.0)
+	exit_btn.add_theme_font_size_override("font_size", 11)
+	exit_btn.add_theme_stylebox_override("normal", UiTokens.make_hud_capsule(8))
+	exit_btn.pressed.connect(func() -> void: wanted_exit_pressed.emit())
+	top_w.add_child(exit_btn)
 
 	_wanted_stars_lbl = Label.new()
 	_wanted_stars_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_wanted_stars_lbl.add_theme_font_size_override("font_size", 24)
+	_wanted_stars_lbl.add_theme_font_size_override("font_size", 22)
 	_wanted_stars_lbl.add_theme_color_override("font_color", Color(1.0, 0.82, 0.28, 1.0))
-	wvb.add_child(_wanted_stars_lbl)
+	top_w.add_child(_wanted_stars_lbl)
 
 	_wanted_status_lbl = Label.new()
 	_wanted_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_wanted_status_lbl.add_theme_font_size_override("font_size", 13)
+	_wanted_status_lbl.add_theme_font_size_override("font_size", 12)
 	_wanted_status_lbl.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0, 0.94))
 	wvb.add_child(_wanted_status_lbl)
 
@@ -157,15 +165,7 @@ func _build_ui() -> void:
 	panel.offset_right = half_w
 	panel.offset_bottom = -18.0 if not is_mob else -14.0
 	panel.offset_top = -62.0 if not is_mob else -66.0
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.07, 0.10, 0.62)
-	sb.border_color = Color(0.90, 0.76, 0.42, 0.34)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(10)
-	sb.content_margin_left = 8.0
-	sb.content_margin_right = 8.0
-	sb.content_margin_top = 5.0
-	sb.content_margin_bottom = 5.0
+	var sb := UiTokens.make_stylebox(UiTokens.INK_HUD_BG, UiTokens.BRASS_BORDER, 12, 1, 8.0, 5.0)
 	panel.add_theme_stylebox_override("panel", sb)
 	root.add_child(panel)
 

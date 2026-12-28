@@ -253,12 +253,29 @@ func _on_continue_pressed() -> void:
 		GameLogger.error("读档失败")
 
 
+func _set_menu_buttons_disabled(disabled: bool) -> void:
+	if continue_button != null:
+		continue_button.disabled = disabled or GameState.check_save_status() != 1
+	if new_game_button != null:
+		new_game_button.disabled = disabled
+	if combat_button != null:
+		combat_button.disabled = disabled
+	if settings_button != null:
+		settings_button.disabled = disabled
+
+
 func _on_combat_mode_pressed() -> void:
 	GameLogger.info("进入独立生化危机 · 撤离突围模式（零存档污染）")
 	CombatArenaScene.pending_launch_mode = "extraction" if FeatureFlags.is_enabled("extraction_combat_mode") else ""
 	CombatArenaScene.return_scene_path = ""
 	GameState.is_combat_session = true
-	get_tree().change_scene_to_file("res://scenes/combat/tianliu_combat.tscn")
+	_set_menu_buttons_disabled(true)
+	if _confirm_dialog != null and is_instance_valid(_confirm_dialog):
+		_confirm_dialog.hide()
+	if SceneManager != null and SceneManager.has_method("load_scene_file_async") and DisplayServer.get_name() != "headless":
+		SceneManager.load_scene_file_async("res://scenes/combat/tianliu_combat.tscn", "正在前往 · 生化危机撤离突围", "2026", "tianliu_combat")
+	else:
+		get_tree().change_scene_to_file("res://scenes/combat/tianliu_combat.tscn")
 
 
 func _on_new_game_pressed() -> void:
@@ -281,6 +298,9 @@ func _show_confirm_dialog() -> void:
 
 
 func _start_new_game() -> void:
+	if _confirm_dialog != null and is_instance_valid(_confirm_dialog):
+		_confirm_dialog.hide()
+	_set_menu_buttons_disabled(true)
 	GameState.reset_to_initial()
 	GameState.current_scene_id = "zhangbang_town"
 	GameLogger.info("开始新游戏（无缝张塝镇）")
@@ -288,6 +308,9 @@ func _start_new_game() -> void:
 
 
 func _load_game_scene() -> void:
+	if _confirm_dialog != null and is_instance_valid(_confirm_dialog):
+		_confirm_dialog.hide()
+	_set_menu_buttons_disabled(true)
 	var scene_id: String = GameState.current_scene_id
 	if scene_id in ["tianliu_village", "qiaodong_market", "central_school"]:
 		# 兼容 v1 旧存档或按区域进入无缝主世界并落在对应地标
@@ -298,8 +321,12 @@ func _load_game_scene() -> void:
 	var scene_file: String = scene_meta.get("scene_file", "res://scenes/world/zhangbang_town.tscn")
 	if scene_file.is_empty():
 		scene_file = "res://scenes/world/zhangbang_town.tscn"
+	var sname: String = str(scene_meta.get("name", SCENE_NAMES.get(scene_id, "张塝镇")))
 	EraController.current_era = GameState.current_era
-	get_tree().change_scene_to_file(scene_file)
+	if SceneManager != null and SceneManager.has_method("load_scene_file_async") and DisplayServer.get_name() != "headless":
+		SceneManager.load_scene_file_async(scene_file, "正在前往 · %s · %s" % [sname, GameState.current_era], GameState.current_era, scene_id)
+	else:
+		get_tree().change_scene_to_file(scene_file)
 
 
 func _find_scene_by_id(scene_id: String) -> Dictionary:

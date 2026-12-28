@@ -116,9 +116,10 @@ func load_model(model_path: String) -> void:
 		_model_instance.queue_free()
 		_model_instance = null
 
-	if model_path.is_empty() or not ResourceLoader.exists(model_path):
+	var resolved := PlatformProfile.resolve_model_path(model_path)
+	if resolved.is_empty():
 		return
-	var packed := load(model_path) as PackedScene
+	var packed := load(resolved) as PackedScene
 	if packed == null:
 		return
 	_model_instance = packed.instantiate() as Node3D

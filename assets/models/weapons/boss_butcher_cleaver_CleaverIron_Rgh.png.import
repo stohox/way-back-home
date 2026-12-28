@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfmuln6kpwn47"
-path="res://.godot/imported/boss_butcher_cleaver_CleaverIron_Rgh.png-9ffa27b4b9e05d0f79c1f6c9d0928b8d.ctex"
+path.s3tc="res://.godot/imported/boss_butcher_cleaver_CleaverIron_Rgh.png-9ffa27b4b9e05d0f79c1f6c9d0928b8d.s3tc.ctex"
+path.etc2="res://.godot/imported/boss_butcher_cleaver_CleaverIron_Rgh.png-9ffa27b4b9e05d0f79c1f6c9d0928b8d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d7fbbdc42def0190a0b15cbd5fc6c82c"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/weapons/boss_butcher_cleaver_CleaverIron_Rgh.png"
-dest_files=["res://.godot/imported/boss_butcher_cleaver_CleaverIron_Rgh.png-9ffa27b4b9e05d0f79c1f6c9d0928b8d.ctex"]
+dest_files=["res://.godot/imported/boss_butcher_cleaver_CleaverIron_Rgh.png-9ffa27b4b9e05d0f79c1f6c9d0928b8d.s3tc.ctex", "res://.godot/imported/boss_butcher_cleaver_CleaverIron_Rgh.png-9ffa27b4b9e05d0f79c1f6c9d0928b8d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

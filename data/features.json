@@ -160,6 +160,38 @@
       "module_key": "tian_ancestral_hall",
       "eras": ["2008", "2026"],
       "description": "田六村村头中轴「田氏宗祠」与青石祠前广场（坐北朝南，双年代瞻仰上香）"
+    },
+    "quick_character_switch_proto": {
+      "enabled": true,
+      "status": "stable",
+      "owner_folder": "scripts/minigames/character_switch",
+      "module_key": "",
+      "eras": ["2008", "2026"],
+      "description": "原神风格快捷切人插件：PC 固定 3 槽键帽（Z 轮切 / Alt+1/2/3 直切），手机仅显示后台 2 槽，含预热瞬切/暖金光柱/0.8s 冷却/防抖写盘"
+    },
+    "town_minimap": {
+      "enabled": true,
+      "status": "stable",
+      "owner_folder": "scripts/minigames/town_minimap",
+      "module_key": "",
+      "eras": ["2008", "2026"],
+      "description": "借鉴原神左上角圆形实时小地图（真实蕲水河/主干道/地标/任务导航），PC 按住 Alt 调出鼠标点击小地图秒开全屏地图"
+    },
+    "qiaoxi_world_boss": {
+      "enabled": true,
+      "status": "stable",
+      "owner_folder": "scripts/minigames/qiaoxi_world_boss",
+      "module_key": "qiaoxi_world_boss",
+      "eras": ["2008", "2026"],
+      "description": "桥西古渡坪地域 Boss「桥西剑鬼 · 万般机巧，风霜旧影」：36m 青石圆阵 + 3A 霜蓝战气/六边形预警/刀光弧带 + 击败同秒刷宝箱与电影黑边横排奖品卡"
+    },
+    "huailin_temple": {
+      "enabled": true,
+      "status": "stable",
+      "owner_folder": "scripts/minigames/huailin_temple",
+      "module_key": "huailin_temple",
+      "eras": ["2008", "2026"],
+      "description": "田六村西侧山顶古刹「懷林庵」：盘山公路直达山顶观景平场 + 快速传送 + 推门步入三进空间（天王殿四大天王/弥勒韦驮 -> 露天中庭 -> 宏伟大雄宝殿三世大佛）"
     }
   }
 }

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "feature_id": "qiaoxi_world_boss",
+  "module_key": "qiaoxi_world_boss",
+  "boss_id": "qiaoxi_kenki",
+  "name": "桥西剑鬼",
+  "subtitle": "万般机巧，风霜旧影",
+  "region_banner": "桥西古渡坪",
+  "level_label": "Lv.90",
+  "arena_center": [-100.0, 0.05, -60.0],
+  "arena_radius": 18.0,
+  "banner_radius": 25.0,
+  "aggro_radius": 16.0,
+  "reset_radius": 36.0,
+  "awakening_sec": 2.8,
+  "max_hp": 960.0,
+  "phase2_hp_ratio": 0.55,
+  "stun_duration_sec": 2.6,
+  "stun_damage_mult": 1.55,
+  "player_max_hp": 1000.0,
+  "respawn_sec": 60.0,
+  "model_candidates": [
+    "res://assets/models/bosses/boss_qiaoxi.glb",
+    "res://assets/models/npcs/npc_opera_xiaosheng.glb"
+  ],
+  "rewards": [
+    {"id": "rmb_2026", "name": "乡土赏金", "amount": 88, "unit": "元", "rarity": 4, "icon": "¥"},
+    {"id": "coin_2008", "name": "童年零花", "amount": 15, "unit": "角", "rarity": 3, "icon": "角"},
+    {"id": "kenki_core", "name": "剑鬼风霜机心", "amount": 2, "unit": "枚", "rarity": 5, "icon": "❖"},
+    {"id": "qiaoxi_seal", "name": "桥西古渡印记", "amount": 1, "unit": "枚", "rarity": 4, "icon": "印"}
+  ]
+}

@@ -54,3 +54,5 @@ temp_*/
 
 # Blender 脚本生成的中间文件
 *.ply.tmp
+__pycache__/
+*.pyc

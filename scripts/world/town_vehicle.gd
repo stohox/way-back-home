@@ -49,6 +49,10 @@ var _prev_brake_pressed: bool = false
 var _prev_horn_key_pressed: bool = false
 var _engine_player: AudioStreamPlayer = null
 var _ram_cooldowns: Dictionary = {}
+var _rider_skel: Skeleton3D = null
+var _rider_bones: Dictionary = {}
+var _rider_steer_smooth: float = 0.0
+var _rider_has_tight_coat_rig: bool = false
 
 
 func _ready() -> void:
@@ -92,13 +96,12 @@ func _ensure_visual_model() -> void:
 	mesh_holder.rotation.y = deg_to_rad(model_yaw_offset_deg)
 	_visual_root.add_child(mesh_holder)
 
-	if not model_path.is_empty() and ResourceLoader.exists(model_path):
-		var packed := load(model_path) as PackedScene
-		if packed != null:
-			var inst := packed.instantiate() as Node3D
-			if inst != null:
-				mesh_holder.add_child(inst)
-				return
+	var packed := PlatformProfile.load_model_scene(model_path)
+	if packed != null:
+		var inst := packed.instantiate() as Node3D
+		if inst != null:
+			mesh_holder.add_child(inst)
+			return
 
 	var fallback := MeshInstance3D.new()
 	var bm := BoxMesh.new()
@@ -276,14 +279,22 @@ func mount_driver(player: CharacterBody3D) -> void:
 		p_col.disabled = true
 	_driver.process_mode = Node.PROCESS_MODE_DISABLED
 
-	# 摩托与自行车骑行时保持主角可见并坐上车座，汽车内隐藏
+	# 摩托与自行车骑行时保持主角可见并真实屈膝坐上车座、双手握把，汽车内隐藏
 	if vehicle_type in ["moto", "bike"] and _seat_mount != null:
 		_driver.visible = true
 		if _driver_orig_parent != null:
 			_driver_orig_parent.remove_child(_driver)
 		_seat_mount.add_child(_driver)
-		_driver.position = Vector3.ZERO
-		_driver.rotation = Vector3(deg_to_rad(-15.0), 0.0, 0.0)
+		_driver.rotation = Vector3.ZERO
+		var vp := _driver.get_node_or_null("VisualPivot") as Node3D
+		if vp != null:
+			vp.rotation = Vector3(0.0, PI, 0.0)
+		_bind_rider_skeleton()
+		var hips_drop := _compute_rider_hips_height()
+		# 精确将骨盆落座于车座中心（不整身前倾，保证双脚自然落踏板、身姿挺拔自然）
+		_driver.position = Vector3(0.0, -hips_drop, 0.0)
+		_rider_steer_smooth = 0.0
+		_apply_rider_pose(0.0, 0.0)
 	else:
 		_driver.visible = false
 		_driver.global_position = global_position
@@ -321,12 +332,20 @@ func dismount_driver() -> void:
 	var exit_pos := global_position + exit_offset
 	exit_pos.y = maxf(0.02, global_position.y)
 
+	if _rider_skel != null and is_instance_valid(_rider_skel):
+		_rider_skel.reset_bone_poses()
+	_rider_skel = null
+	_rider_bones.clear()
+
 	if _driver.get_parent() == _seat_mount and _driver_orig_parent != null and is_instance_valid(_driver_orig_parent):
 		_seat_mount.remove_child(_driver)
 		_driver_orig_parent.add_child(_driver)
 
 	_driver.global_position = exit_pos
 	_driver.rotation = Vector3(0.0, rotation.y, 0.0)
+	var vp_exit := _driver.get_node_or_null("VisualPivot") as Node3D
+	if vp_exit != null:
+		vp_exit.rotation = Vector3(0.0, PI, 0.0)
 	var p_col := _driver.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if p_col != null:
 		p_col.disabled = false
@@ -528,6 +547,9 @@ func _physics_process(delta: float) -> void:
 	if _visual_root != null:
 		_visual_root.rotation = Vector3(_pitch_tilt, 0.0, _lean_roll)
 		_visual_root.position.y = ride_bob
+	if vehicle_type in ["moto", "bike"] and _rider_skel != null and is_instance_valid(_rider_skel):
+		_rider_steer_smooth = lerpf(_rider_steer_smooth, steer, minf(1.0, delta * 9.0))
+		_apply_rider_pose(_rider_steer_smooth, _ride_phase)
 	_update_engine_audio(delta, blocked)
 
 	if _cam_pivot != null:
@@ -583,6 +605,150 @@ func _check_vehicle_ramming(delta: float) -> void:
 			var tw := create_tween()
 			tw.tween_property(_cam_pivot, "position:y", orig_y + 0.16, 0.05)
 			tw.tween_property(_cam_pivot, "position:y", orig_y, 0.14)
+
+
+func _bind_rider_skeleton() -> void:
+	_rider_skel = null
+	_rider_bones.clear()
+	_rider_has_tight_coat_rig = false
+	if _driver == null:
+		return
+	var vp := _driver.get_node_or_null("VisualPivot") as Node3D
+	var search_root: Node = vp if vp != null else _driver
+	var visible_model_name := ""
+	# 优先拾取当前可见角色模型的 Skeleton3D（兼容 2008/2026 默认主角、小樱、坤坤）
+	for ch in search_root.get_children():
+		if ch is Node3D and (ch as Node3D).visible:
+			visible_model_name = ch.name
+			for sub in ch.find_children("*", "Skeleton3D", true, false):
+				_rider_skel = sub as Skeleton3D
+				break
+			if _rider_skel != null:
+				break
+	if _rider_skel == null:
+		for sub in search_root.find_children("*", "Skeleton3D", true, false):
+			_rider_skel = sub as Skeleton3D
+			break
+	if _rider_skel == null:
+		return
+	# 小樱宽袖马甲与默认主角腰包模型手部/衣袖与躯干距离较近，臂部需采用温和前伸包络避免衣物拉丝
+	var low_name := visible_model_name.to_lower()
+	_rider_has_tight_coat_rig = ("xiaoying" in low_name) or ("model2026" in low_name) or ("model2008" in low_name)
+	for bn in [
+		"Hips", "Spine", "Chest", "Neck", "Head",
+		"UpperArm.L", "LowerArm.L", "Hand.L",
+		"UpperArm.R", "LowerArm.R", "Hand.R",
+		"UpperLeg.L", "LowerLeg.L", "Foot.L",
+		"UpperLeg.R", "LowerLeg.R", "Foot.R",
+	]:
+		_rider_bones[bn] = _rider_skel.find_bone(bn)
+
+
+func _compute_rider_hips_height() -> float:
+	if _rider_skel == null:
+		return 0.85
+	var hips_idx: int = int(_rider_bones.get("Hips", -1))
+	if hips_idx == -1:
+		return 0.85
+	var rest_y := _rider_skel.get_bone_global_rest(hips_idx).origin.y
+	# 累乘 Skeleton3D 到 _driver 之间的缩放系数（不同年代/角色体型自动对齐车座）
+	var scale_y := 1.0
+	var cur: Node = _rider_skel
+	while cur != null and cur != _driver:
+		if cur is Node3D:
+			scale_y *= (cur as Node3D).scale.y
+		cur = cur.get_parent()
+	return clampf(rest_y * scale_y, 0.45, 1.15)
+
+
+func _apply_rider_pose(steer_val: float, pedal_phase: float) -> void:
+	if _rider_skel == null or not is_instance_valid(_rider_skel):
+		return
+	_rider_skel.reset_bone_poses()
+
+	var is_bike := (vehicle_type == "bike")
+	var spine_idx: int = int(_rider_bones.get("Spine", -1))
+	var chest_idx: int = int(_rider_bones.get("Chest", -1))
+	var neck_idx: int = int(_rider_bones.get("Neck", -1))
+	var head_idx: int = int(_rider_bones.get("Head", -1))
+	var uleg_l: int = int(_rider_bones.get("UpperLeg.L", -1))
+	var uleg_r: int = int(_rider_bones.get("UpperLeg.R", -1))
+	var lleg_l: int = int(_rider_bones.get("LowerLeg.L", -1))
+	var lleg_r: int = int(_rider_bones.get("LowerLeg.R", -1))
+	var foot_l: int = int(_rider_bones.get("Foot.L", -1))
+	var foot_r: int = int(_rider_bones.get("Foot.R", -1))
+	var uarm_l: int = int(_rider_bones.get("UpperArm.L", -1))
+	var uarm_r: int = int(_rider_bones.get("UpperArm.R", -1))
+	var larm_l: int = int(_rider_bones.get("LowerArm.L", -1))
+	var larm_r: int = int(_rider_bones.get("LowerArm.R", -1))
+
+	# 1. 上身自然前倾迎向车把 + 头部抬头直视前方路况（不扭动 Shoulder，保护背带与衣领不变形）
+	var lean_spine := 11.0 if is_bike else 12.0
+	var lean_chest := 11.0 if is_bike else 12.0
+	NpcVariantFactory._apply_world_bone_rot(_rider_skel, spine_idx, Basis(Vector3.RIGHT, deg_to_rad(lean_spine)))
+	NpcVariantFactory._apply_world_bone_rot(
+		_rider_skel,
+		chest_idx,
+		Basis(Vector3.UP, deg_to_rad(-steer_val * 5.0)) * Basis(Vector3.RIGHT, deg_to_rad(lean_chest))
+	)
+	NpcVariantFactory._apply_world_bone_rot(_rider_skel, neck_idx, Basis(Vector3.RIGHT, deg_to_rad(-8.0)))
+	NpcVariantFactory._apply_world_bone_rot(
+		_rider_skel,
+		head_idx,
+		Basis(Vector3.UP, deg_to_rad(-steer_val * 10.0)) * Basis(Vector3.RIGHT, deg_to_rad(-11.0))
+	)
+
+	# 2. 双腿跨骑油箱/车梁并自然屈膝落脚踏（自行车叠加流畅踩踏周期）
+	var pedal_l := sin(pedal_phase) * 14.0 if is_bike else 0.0
+	var pedal_r := -sin(pedal_phase) * 14.0 if is_bike else 0.0
+	var thigh_fwd_l := (-46.0 + pedal_l) if is_bike else -48.0
+	var thigh_fwd_r := (-46.0 + pedal_r) if is_bike else -48.0
+	var thigh_splay := 9.0 if is_bike else 16.5
+	var knee_bend_l := (54.0 - pedal_l * 1.1) if is_bike else 60.0
+	var knee_bend_r := (54.0 - pedal_r * 1.1) if is_bike else 60.0
+	var shin_tuck := 4.0 if is_bike else 9.0
+
+	NpcVariantFactory._apply_world_bone_rot(
+		_rider_skel,
+		uleg_l,
+		Basis(Vector3.BACK, deg_to_rad(-thigh_splay)) * Basis(Vector3.RIGHT, deg_to_rad(thigh_fwd_l))
+	)
+	NpcVariantFactory._apply_world_bone_rot(
+		_rider_skel,
+		uleg_r,
+		Basis(Vector3.BACK, deg_to_rad(thigh_splay)) * Basis(Vector3.RIGHT, deg_to_rad(thigh_fwd_r))
+	)
+	NpcVariantFactory._apply_world_bone_rot(
+		_rider_skel,
+		lleg_l,
+		Basis(Vector3.BACK, deg_to_rad(shin_tuck)) * Basis(Vector3.RIGHT, deg_to_rad(knee_bend_l))
+	)
+	NpcVariantFactory._apply_world_bone_rot(
+		_rider_skel,
+		lleg_r,
+		Basis(Vector3.BACK, deg_to_rad(-shin_tuck)) * Basis(Vector3.RIGHT, deg_to_rad(knee_bend_r))
+	)
+	NpcVariantFactory._apply_world_bone_rot(_rider_skel, foot_l, Basis(Vector3.RIGHT, deg_to_rad(8.0)))
+	NpcVariantFactory._apply_world_bone_rot(_rider_skel, foot_r, Basis(Vector3.RIGHT, deg_to_rad(8.0)))
+
+	# 3. 双臂前伸握把：分离式服装（坤坤）充分前伸稳握车把；连袖/腰包网格采用温和包络防衣摆拉伸
+	var arm_pitch_base := (-20.0 if _rider_has_tight_coat_rig else (-50.0 if is_bike else -54.0))
+	var arm_open := (3.5 if _rider_has_tight_coat_rig else (6.0 if is_bike else 9.0))
+	var elbow_bend := (-18.0 if _rider_has_tight_coat_rig else (-18.0 if is_bike else -18.0))
+	var steer_arm := steer_val * (4.0 if _rider_has_tight_coat_rig else 7.0)
+
+	NpcVariantFactory._apply_world_bone_rot(
+		_rider_skel,
+		uarm_l,
+		Basis(Vector3.BACK, deg_to_rad(-arm_open)) * Basis(Vector3.RIGHT, deg_to_rad(arm_pitch_base - steer_arm))
+	)
+	NpcVariantFactory._apply_world_bone_rot(
+		_rider_skel,
+		uarm_r,
+		Basis(Vector3.BACK, deg_to_rad(arm_open)) * Basis(Vector3.RIGHT, deg_to_rad(arm_pitch_base + steer_arm))
+	)
+	NpcVariantFactory._apply_world_bone_rot(_rider_skel, larm_l, Basis(Vector3.RIGHT, deg_to_rad(elbow_bend)))
+	NpcVariantFactory._apply_world_bone_rot(_rider_skel, larm_r, Basis(Vector3.RIGHT, deg_to_rad(elbow_bend)))
 
 
 func _find_hud() -> Node:

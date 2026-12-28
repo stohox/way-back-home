@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cn2cjv07mw80b"
-path="res://.godot/imported/env_qiaodong_hub_tex_old_brick_plaster.png-cd44bf6ed3869767eda1d173b81977a7.ctex"
+path.s3tc="res://.godot/imported/env_qiaodong_hub_tex_old_brick_plaster.png-cd44bf6ed3869767eda1d173b81977a7.s3tc.ctex"
+path.etc2="res://.godot/imported/env_qiaodong_hub_tex_old_brick_plaster.png-cd44bf6ed3869767eda1d173b81977a7.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5596c04c0f0af05c2f520ebe356d889e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/environment/env_qiaodong_hub_tex_old_brick_plaster.png"
-dest_files=["res://.godot/imported/env_qiaodong_hub_tex_old_brick_plaster.png-cd44bf6ed3869767eda1d173b81977a7.ctex"]
+dest_files=["res://.godot/imported/env_qiaodong_hub_tex_old_brick_plaster.png-cd44bf6ed3869767eda1d173b81977a7.s3tc.ctex", "res://.godot/imported/env_qiaodong_hub_tex_old_brick_plaster.png-cd44bf6ed3869767eda1d173b81977a7.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

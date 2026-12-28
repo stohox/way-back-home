@@ -26,6 +26,7 @@ const QUALITY_PRESETS := {
 		"vignette_scale": 0.0,
 		"allow_scanline": false,
 		"allow_soft_focus": false,
+		"mesh_lod_threshold": 3.5,
 	},
 	"balanced": {
 		"label": "均衡流畅",
@@ -41,6 +42,7 @@ const QUALITY_PRESETS := {
 		"vignette_scale": 0.65,
 		"allow_scanline": false,
 		"allow_soft_focus": false,
+		"mesh_lod_threshold": 2.2,
 	},
 	"high": {
 		"label": "高清画质",
@@ -56,6 +58,7 @@ const QUALITY_PRESETS := {
 		"vignette_scale": 1.0,
 		"allow_scanline": true,
 		"allow_soft_focus": true,
+		"mesh_lod_threshold": 1.0,
 	},
 	"ultra": {
 		"label": "极致画质",
@@ -71,6 +74,7 @@ const QUALITY_PRESETS := {
 		"vignette_scale": 1.0,
 		"allow_scanline": true,
 		"allow_soft_focus": true,
+		"mesh_lod_threshold": 0.6,
 	},
 }
 
@@ -176,6 +180,40 @@ static func get_safe_insets(logical_width: float = 1920.0, logical_height: float
 	return out
 
 
+## 统一双端模型路径解析：
+##   - 手机端优先加载同目录同名 `*_mobile.glb`（若存在）
+##   - 桌面端优先加载原路径 PC 高保真 `.glb`（缺失时兜底 `*_mobile.glb`）
+static func get_mobile_model_path(pc_path: String) -> String:
+	if pc_path.is_empty():
+		return ""
+	if pc_path.ends_with("_mobile.glb"):
+		return pc_path
+	if pc_path.ends_with(".glb"):
+		return pc_path.substr(0, pc_path.length() - 4) + "_mobile.glb"
+	return pc_path
+
+
+static func resolve_model_path(pc_path: String, force_mobile: Variant = null) -> String:
+	if pc_path.is_empty():
+		return ""
+	var use_mobile: bool = bool(force_mobile) if force_mobile != null else is_mobile()
+	var mobile_path := get_mobile_model_path(pc_path)
+	if use_mobile and mobile_path != pc_path and ResourceLoader.exists(mobile_path):
+		return mobile_path
+	if ResourceLoader.exists(pc_path):
+		return pc_path
+	if mobile_path != pc_path and ResourceLoader.exists(mobile_path):
+		return mobile_path
+	return ""
+
+
+static func load_model_scene(pc_path: String, force_mobile: Variant = null) -> PackedScene:
+	var resolved := resolve_model_path(pc_path, force_mobile)
+	if resolved.is_empty():
+		return null
+	return load(resolved) as PackedScene
+
+
 ## 将画质档位与帧率上限真正落到 Viewport / RenderingServer / Engine 与场景光照
 static func apply_graphics(tree: SceneTree, quality_id: String, fps_cap: int = -1, scene_root: Node = null) -> Dictionary:
 	var qid := normalize_quality_id(quality_id)
@@ -207,6 +245,7 @@ static func apply_graphics(tree: SceneTree, quality_id: String, fps_cap: int = -
 				vp.scaling_3d_scale = float(p["render_scale"])
 				vp.msaa_3d = eff_msaa as Viewport.MSAA
 				vp.positional_shadow_atlas_size = eff_shadow_atlas
+				vp.mesh_lod_threshold = float(p.get("mesh_lod_threshold", 1.0))
 
 	var target := scene_root if scene_root != null else (tree.current_scene if tree != null else null)
 	if target != null:
@@ -218,6 +257,7 @@ static func apply_graphics(tree: SceneTree, quality_id: String, fps_cap: int = -
 		"render_scale": float(p["render_scale"]),
 		"msaa_3d": int(p["msaa_3d"]),
 		"shadows": bool(p["shadows"]),
+		"mesh_lod_threshold": float(p.get("mesh_lod_threshold", 1.0)),
 	}
 
 

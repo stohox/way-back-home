@@ -82,6 +82,10 @@ func setup(player_ref: CharacterBody3D) -> void:
 	_hud.name = "TownSandboxHud"
 	_hud.weapon_selected.connect(equip_slot)
 	_hud.attack_pressed.connect(_on_attack_button)
+	_hud.wanted_exit_pressed.connect(func() -> void:
+		if _police != null:
+			_police.exit_wanted_voluntarily()
+	)
 	add_child(_hud)
 
 	_police = TownPoliceSystem.new()
@@ -465,6 +469,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var ke := event as InputEventKey
 		if ke.pressed and not ke.echo:
+			if ke.alt_pressed:
+				return
 			match ke.physical_keycode:
 				KEY_0, KEY_X:
 					if _active_slot != 0:
@@ -519,11 +525,12 @@ func perform_attack() -> int:
 	_play_fp_attack_anim(kind, wid)
 	_play_attack_sfx(kind, wid)
 
+	var in_boss_zone := _is_in_boss_zone()
 	if kind == "ranged":
 		_spawn_muzzle_flash(wid == "shotgun")
 		_add_cam_shake(0.065 if wid == "shotgun" else 0.028)
-		# 开枪在小镇本身就制造巨响警报！
-		if _police != null:
+		# 开枪在小镇本身就制造巨响警报（地域 Boss 战区域内免除通缉干扰！）
+		if _police != null and not in_boss_zone:
 			_police.report_crime("assault_resident", 18.0 if wid == "shotgun" else 10.0)
 	else:
 		_add_cam_shake(0.012)
@@ -531,17 +538,20 @@ func perform_attack() -> int:
 	var aim_origin := _get_aim_origin()
 	var aim_dir := _get_aim_direction()
 	var hits := 0
+	var civilian_hits := 0
 	var hit_police := false
 
 	if kind == "melee":
 		var res_m := _resolve_melee_hits(aim_origin, aim_dir, rng_dist, float(w.get("hit_radius", 1.15)), dmg, kb, wname)
 		hits = int(res_m["hits"])
+		civilian_hits = int(res_m["civilian_hits"])
 		hit_police = bool(res_m["hit_police"])
 	else:
 		var pellets := maxi(1, int(w.get("pellets", 1)))
 		var spread_deg := float(w.get("spread_deg", 1.5))
 		var res_r := _resolve_ranged_hits(aim_origin, aim_dir, rng_dist, pellets, spread_deg, dmg, kb, wname)
 		hits = int(res_r["hits"])
+		civilian_hits = int(res_r["civilian_hits"])
 		hit_police = bool(res_r["hit_police"])
 
 	if hits > 0:
@@ -554,11 +564,25 @@ func perform_attack() -> int:
 		_add_cam_shake(0.055 if is_heavy else 0.032)
 		if _hud != null:
 			_hud.show_hit_marker(is_heavy)
-		if _police != null:
-			_police.report_crime("assault_police" if hit_police else "assault_resident", float(hits) * 24.0)
+		# 仅击中真实镇民或警员才触发通缉，击中地域 Boss / 幻想 Boss 绝不报警！
+		if _police != null and (civilian_hits > 0 or hit_police):
+			_police.report_crime("assault_police" if hit_police else "assault_resident", float(maxi(1, civilian_hits)) * 24.0)
 
 	attack_executed.emit(wid, hits)
 	return hits
+
+
+func _is_in_boss_zone() -> bool:
+	if not is_inside_tree() or _player == null or not is_instance_valid(_player):
+		return false
+	var ppos := _player.global_position
+	for grp in ["qiaoxi_world_boss", "fantasy_bosses"]:
+		for node in get_tree().get_nodes_in_group(grp):
+			if node is Node3D and is_instance_valid(node) and (node as Node3D).visible:
+				var npos := (node as Node3D).global_position
+				if Vector2(ppos.x - npos.x, ppos.z - npos.z).length() <= 32.0:
+					return true
+	return false
 
 
 func _collect_targets() -> Array[Node3D]:
@@ -574,6 +598,7 @@ func _collect_targets() -> Array[Node3D]:
 
 func _resolve_melee_hits(origin: Vector3, dir: Vector3, reach: float, radius: float, dmg: float, kb: float, wname: String) -> Dictionary:
 	var hit_count := 0
+	var civilian_hits := 0
 	var hit_police := false
 	var ppos := _player.global_position
 	var fwd := Vector3(dir.x, 0.0, dir.z).normalized()
@@ -594,12 +619,15 @@ func _resolve_melee_hits(origin: Vector3, dir: Vector3, reach: float, radius: fl
 			hit_count += 1
 			if res.is_in_group("town_police"):
 				hit_police = true
+			elif not res.is_in_group("fantasy_bosses") and not res.is_in_group("qiaoxi_world_boss"):
+				civilian_hits += 1
 			_spawn_hit_fx(target_center, Color(1.0, 0.84, 0.45, 0.92))
-	return {"hits": hit_count, "hit_police": hit_police}
+	return {"hits": hit_count, "civilian_hits": civilian_hits, "hit_police": hit_police}
 
 
 func _resolve_ranged_hits(origin: Vector3, dir: Vector3, reach: float, pellets: int, spread_deg: float, dmg: float, kb: float, wname: String) -> Dictionary:
 	var hit_count := 0
+	var civilian_hits := 0
 	var hit_police := false
 	var spread_rad := deg_to_rad(spread_deg)
 	var targets := _collect_targets()
@@ -624,8 +652,10 @@ func _resolve_ranged_hits(origin: Vector3, dir: Vector3, reach: float, pellets: 
 			_spawn_hit_fx(best_pt, Color(1.0, 0.56, 0.26, 0.95))
 			if best_node.is_in_group("town_police"):
 				hit_police = true
+			elif not best_node.is_in_group("fantasy_bosses") and not best_node.is_in_group("qiaoxi_world_boss"):
+				civilian_hits += 1
 			hit_count += 1
-	return {"hits": hit_count, "hit_police": hit_police}
+	return {"hits": hit_count, "civilian_hits": civilian_hits, "hit_police": hit_police}
 
 
 func _play_fp_attack_anim(kind: String, wid: String) -> void:

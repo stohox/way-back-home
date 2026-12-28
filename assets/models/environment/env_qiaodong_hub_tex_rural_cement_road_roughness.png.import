@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvrhaej5pcplk"
-path="res://.godot/imported/env_qiaodong_hub_tex_rural_cement_road_roughness.png-36107109b36b10d7b77ae97e55ebb1fc.ctex"
+path.s3tc="res://.godot/imported/env_qiaodong_hub_tex_rural_cement_road_roughness.png-36107109b36b10d7b77ae97e55ebb1fc.s3tc.ctex"
+path.etc2="res://.godot/imported/env_qiaodong_hub_tex_rural_cement_road_roughness.png-36107109b36b10d7b77ae97e55ebb1fc.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6d303c7595934075fba2f342a40b7e0e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/environment/env_qiaodong_hub_tex_rural_cement_road_roughness.png"
-dest_files=["res://.godot/imported/env_qiaodong_hub_tex_rural_cement_road_roughness.png-36107109b36b10d7b77ae97e55ebb1fc.ctex"]
+dest_files=["res://.godot/imported/env_qiaodong_hub_tex_rural_cement_road_roughness.png-36107109b36b10d7b77ae97e55ebb1fc.s3tc.ctex", "res://.godot/imported/env_qiaodong_hub_tex_rural_cement_road_roughness.png-36107109b36b10d7b77ae97e55ebb1fc.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

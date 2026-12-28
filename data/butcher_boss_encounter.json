@@ -6,7 +6,7 @@
   "return_scene": "res://scenes/world/zhangbang_town.tscn",
   "location": {
     "name": "桥东东侧后巷肉铺",
-    "position": [94.0, 0.05, 58.0]
+    "position": [82.0, 0.05, 58.0]
   },
   "warn_radius": 9.5,
   "enter_radius": 2.8,

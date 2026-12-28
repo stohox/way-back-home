@@ -48,4 +48,7 @@ func _on_continue_pressed() -> void:
 
 func _on_return_menu_pressed() -> void:
 	GameState.save_game()
-	get_tree().change_scene_to_file("res://scenes/ui/start_menu.tscn")
+	if SceneManager != null and SceneManager.has_method("load_scene_file_async") and DisplayServer.get_name() != "headless":
+		SceneManager.load_scene_file_async("res://scenes/ui/start_menu.tscn", "正在返回 · 归乡", GameState.current_era)
+	else:
+		get_tree().change_scene_to_file("res://scenes/ui/start_menu.tscn")

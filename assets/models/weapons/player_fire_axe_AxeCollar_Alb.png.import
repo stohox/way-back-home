@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bb8scoxtmuwri"
-path="res://.godot/imported/player_fire_axe_AxeCollar_Alb.png-921872b9c13c1d2a84bcd08f140a45fc.ctex"
+path.s3tc="res://.godot/imported/player_fire_axe_AxeCollar_Alb.png-921872b9c13c1d2a84bcd08f140a45fc.s3tc.ctex"
+path.etc2="res://.godot/imported/player_fire_axe_AxeCollar_Alb.png-921872b9c13c1d2a84bcd08f140a45fc.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "65c191b7a5b455600deced607ff7231d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/weapons/player_fire_axe_AxeCollar_Alb.png"
-dest_files=["res://.godot/imported/player_fire_axe_AxeCollar_Alb.png-921872b9c13c1d2a84bcd08f140a45fc.ctex"]
+dest_files=["res://.godot/imported/player_fire_axe_AxeCollar_Alb.png-921872b9c13c1d2a84bcd08f140a45fc.s3tc.ctex", "res://.godot/imported/player_fire_axe_AxeCollar_Alb.png-921872b9c13c1d2a84bcd08f140a45fc.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

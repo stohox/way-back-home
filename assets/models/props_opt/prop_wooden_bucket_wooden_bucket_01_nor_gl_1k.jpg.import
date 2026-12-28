@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qxpu238iiuk4"
-path="res://.godot/imported/prop_wooden_bucket_wooden_bucket_01_nor_gl_1k.jpg-670647496a1b7bc4a284c3407a884581.ctex"
+path.s3tc="res://.godot/imported/prop_wooden_bucket_wooden_bucket_01_nor_gl_1k.jpg-670647496a1b7bc4a284c3407a884581.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_wooden_bucket_wooden_bucket_01_nor_gl_1k.jpg-670647496a1b7bc4a284c3407a884581.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8a360c1ea560a305048cd7dd89e143d7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_wooden_bucket_wooden_bucket_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/prop_wooden_bucket_wooden_bucket_01_nor_gl_1k.jpg-670647496a1b7bc4a284c3407a884581.ctex"]
+dest_files=["res://.godot/imported/prop_wooden_bucket_wooden_bucket_01_nor_gl_1k.jpg-670647496a1b7bc4a284c3407a884581.s3tc.ctex", "res://.godot/imported/prop_wooden_bucket_wooden_bucket_01_nor_gl_1k.jpg-670647496a1b7bc4a284c3407a884581.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

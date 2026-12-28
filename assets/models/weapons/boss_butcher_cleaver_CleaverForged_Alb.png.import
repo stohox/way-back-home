@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://chosllx3lapn4"
-path="res://.godot/imported/boss_butcher_cleaver_CleaverForged_Alb.png-eea3cc3c91b6c57bf2ef860812451996.ctex"
+path.s3tc="res://.godot/imported/boss_butcher_cleaver_CleaverForged_Alb.png-eea3cc3c91b6c57bf2ef860812451996.s3tc.ctex"
+path.etc2="res://.godot/imported/boss_butcher_cleaver_CleaverForged_Alb.png-eea3cc3c91b6c57bf2ef860812451996.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "54eb2921972d32cc21729f64b53ce63a"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/weapons/boss_butcher_cleaver_CleaverForged_Alb.png"
-dest_files=["res://.godot/imported/boss_butcher_cleaver_CleaverForged_Alb.png-eea3cc3c91b6c57bf2ef860812451996.ctex"]
+dest_files=["res://.godot/imported/boss_butcher_cleaver_CleaverForged_Alb.png-eea3cc3c91b6c57bf2ef860812451996.s3tc.ctex", "res://.godot/imported/boss_butcher_cleaver_CleaverForged_Alb.png-eea3cc3c91b6c57bf2ef860812451996.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

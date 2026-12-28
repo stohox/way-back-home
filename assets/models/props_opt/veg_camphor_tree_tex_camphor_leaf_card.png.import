@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sqciiyukn5n1"
-path="res://.godot/imported/veg_camphor_tree_tex_camphor_leaf_card.png-5c16500035d93df5444a860b58d6938c.ctex"
+path.s3tc="res://.godot/imported/veg_camphor_tree_tex_camphor_leaf_card.png-5c16500035d93df5444a860b58d6938c.s3tc.ctex"
+path.etc2="res://.godot/imported/veg_camphor_tree_tex_camphor_leaf_card.png-5c16500035d93df5444a860b58d6938c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "cfef27e02590ae772f0f0b5e413b292e"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/veg_camphor_tree_tex_camphor_leaf_card.png"
-dest_files=["res://.godot/imported/veg_camphor_tree_tex_camphor_leaf_card.png-5c16500035d93df5444a860b58d6938c.ctex"]
+dest_files=["res://.godot/imported/veg_camphor_tree_tex_camphor_leaf_card.png-5c16500035d93df5444a860b58d6938c.s3tc.ctex", "res://.godot/imported/veg_camphor_tree_tex_camphor_leaf_card.png-5c16500035d93df5444a860b58d6938c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

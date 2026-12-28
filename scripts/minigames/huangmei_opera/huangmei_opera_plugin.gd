@@ -329,8 +329,9 @@ func _build_stage_variant(node_name: String, glb_path: String, banner_text: Stri
 	root.name = node_name
 	root.position = Vector3(0.0, 0.0, -0.5)
 
-	if not glb_path.is_empty() and ResourceLoader.exists(glb_path):
-		var packed := load(glb_path) as PackedScene
+	var resolved_glb := PlatformProfile.resolve_model_path(glb_path)
+	if not resolved_glb.is_empty():
+		var packed := load(resolved_glb) as PackedScene
 		if packed != null:
 			var inst := packed.instantiate() as Node3D
 			if inst != null:
@@ -487,9 +488,7 @@ func _build_actors_and_audience() -> void:
 	seats_root.name = "OperaSeatsRoot"
 	add_child(seats_root)
 
-	var chair_packed: PackedScene = null
-	if ResourceLoader.exists(CHAIR_MODEL_PATH):
-		chair_packed = load(CHAIR_MODEL_PATH) as PackedScene
+	var chair_packed: PackedScene = PlatformProfile.load_model_scene(CHAIR_MODEL_PATH)
 
 	var seat_body := StaticBody3D.new()
 	seat_body.name = "OperaSeatsCollider"
@@ -884,6 +883,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_watching:
 		return
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		if (event as InputEventKey).alt_pressed:
+			return
 		var kc := (event as InputEventKey).keycode
 		if kc == KEY_ESCAPE or kc == KEY_E:
 			exit_watch_mode()

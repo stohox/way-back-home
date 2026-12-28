@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bxcfltevjrtlp"
-path="res://.godot/imported/prop_town_tree_lod0_tree_small_02_branch_arm_1k.jpg-9275c24e50264bfda82869b4fad5d625.ctex"
+path.s3tc="res://.godot/imported/prop_town_tree_lod0_tree_small_02_branch_arm_1k.jpg-9275c24e50264bfda82869b4fad5d625.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_town_tree_lod0_tree_small_02_branch_arm_1k.jpg-9275c24e50264bfda82869b4fad5d625.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4e76bffdfc1cbe7c05de938cf7029971"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_town_tree_lod0_tree_small_02_branch_arm_1k.jpg"
-dest_files=["res://.godot/imported/prop_town_tree_lod0_tree_small_02_branch_arm_1k.jpg-9275c24e50264bfda82869b4fad5d625.ctex"]
+dest_files=["res://.godot/imported/prop_town_tree_lod0_tree_small_02_branch_arm_1k.jpg-9275c24e50264bfda82869b4fad5d625.s3tc.ctex", "res://.godot/imported/prop_town_tree_lod0_tree_small_02_branch_arm_1k.jpg-9275c24e50264bfda82869b4fad5d625.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

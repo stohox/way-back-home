@@ -1,16 +1,23 @@
-## 田六村 · 「田氏宗祠」建筑与祠前广场插件（TianAncestralHallPlugin）
+## 田六村 · 「田氏宗祠」建筑与青石板祠前广场插件（TianAncestralHallPlugin）
 ##
-## 坐落于重新规划后的田六村最北端中轴（坐北朝南，正门朝 +Z 俯瞰全村主街）：
+## 坐落于田六村北首青石高台（坐北朝南，正门朝 +Z 俯瞰全村主街，彻底避让 S205 公路及路缘石）：
 ##   - 加载轻量化成品 res://assets/models/buildings/bldg_tian_ancestral_hall.glb
-##   - 配套青石祠前广场、石香炉、石柱围栏、高清金字匾额「田氏宗祠」与双年代氛围灯光
-##   - 门前石狮处挂物理层 2 交互点（按 E 瞻仰宗祠 / 上香祈福），记录至 GameState.modules["tian_ancestral_hall"]
+##   - 配套全套 PBR 青石板台基与祠前广场（复用 opera_bluestone 贴图 + 世界三平面映射防拉伸）、青石条石镶边、青石望柱与高清金字匾额「田氏宗祠」
+##   - 门前石狮台阶处挂物理层 2 交互点（按 E 瞻仰宗祠 / 推门进入室内参观），记录至 GameState.modules["tian_ancestral_hall"]
 class_name TianAncestralHallPlugin
 extends Node3D
 
 const MODEL_PATH := "res://assets/models/buildings/bldg_tian_ancestral_hall.glb"
+const BLUESTONE_ALBEDO := "res://assets/textures/opera_bluestone_albedo.png"
+const BLUESTONE_NORMAL := "res://assets/textures/opera_bluestone_normal.png"
 const MODULE_KEY := "tian_ancestral_hall"
-const HALL_CENTER := Vector3(-48.0, 0.02, -403.0)
+## 宗祠主体中心：相对原 (-48, -403) 向东北微退至 (-43, -412)，让出 S205 弯道及路肩 >2.3m 净距，完全不影响道路交通
+const HALL_CENTER := Vector3(-43.0, 0.02, -412.0)
 const HALL_SCALE := 1.12
+const BASE_ELEV := 0.16
+const FORECOURT_WIDTH := 16.0
+const FORECOURT_DEPTH := 8.5
+const FORECOURT_Z_CENTER := 13.45
 const SERIF_FONT_PATH := "res://assets/fonts/SourceHanSerifSC-Heavy.ttf"
 
 signal hall_inspected(era: String, incense_count: int, lore_text: String)
@@ -67,8 +74,24 @@ func _save_module_stats() -> void:
 	}, true)
 
 
+func _build_bluestone_mat(tint: Color, rough: float, tile_scale: float = 0.45) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.roughness = rough
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3(tile_scale, tile_scale, tile_scale)
+	if ResourceLoader.exists(BLUESTONE_ALBEDO):
+		m.albedo_texture = load(BLUESTONE_ALBEDO) as Texture2D
+	if ResourceLoader.exists(BLUESTONE_NORMAL):
+		m.normal_enabled = true
+		m.normal_scale = 0.85
+		m.normal_texture = load(BLUESTONE_NORMAL) as Texture2D
+	return m
+
+
 func _build_forecourt_and_incense() -> void:
-	# 1. 青石板祠前广场（宽 19m x 深 13m，延伸至宗祠南侧 Z_local ∈ [+8.5, +21.5]）
+	# 1. 全套 PBR 青石板台基与祠前广场（宽 16.0m x 深 8.5m，Z_local ∈ [+9.2, +17.7]，彻底脱离 S205 路面与路缘石）
 	var court := StaticBody3D.new()
 	court.name = "AncestralForecourt"
 	court.collision_layer = 1
@@ -76,84 +99,94 @@ func _build_forecourt_and_incense() -> void:
 
 	var c_shape := CollisionShape3D.new()
 	var c_box := BoxShape3D.new()
-	c_box.size = Vector3(19.0, 0.16, 13.0)
+	c_box.size = Vector3(FORECOURT_WIDTH, 0.16, FORECOURT_DEPTH)
 	c_shape.shape = c_box
-	c_shape.position = Vector3(0.0, -0.06, 14.5)
+	c_shape.position = Vector3(0.0, 0.04, FORECOURT_Z_CENTER)
 	court.add_child(c_shape)
 
-	var stone_mat := StandardMaterial3D.new()
-	stone_mat.albedo_color = Color(0.55, 0.54, 0.51)
-	stone_mat.roughness = 0.88
+	# 宗祠底座青石台基碰撞（与广场形成 4cm 顺滑石阶过渡，高于后侧田埂防穿模）
+	var base_cs := CollisionShape3D.new()
+	var base_box := BoxShape3D.new()
+	base_box.size = Vector3(14.2, 0.22, 19.0)
+	base_cs.shape = base_box
+	base_cs.position = Vector3(0.0, 0.05, 0.0)
+	court.add_child(base_cs)
 
-	var curb_mat := StandardMaterial3D.new()
-	curb_mat.albedo_color = Color(0.42, 0.41, 0.39)
-	curb_mat.roughness = 0.85
+	var court_mat := _build_bluestone_mat(Color(0.90, 0.92, 0.94), 0.82, 0.45)
+	var terrace_mat := _build_bluestone_mat(Color(0.80, 0.83, 0.86), 0.84, 0.45)
+	var curb_mat := _build_bluestone_mat(Color(0.68, 0.71, 0.75), 0.80, 0.62)
 
-	var slab := _box_mesh(Vector3(19.0, 0.06, 13.0), stone_mat)
-	slab.position = Vector3(0.0, 0.01, 14.5)
+	# 祠前青石板主广场（顶面 y_local = 0.12 -> y_world = 0.14）
+	var slab := _box_mesh(Vector3(FORECOURT_WIDTH, 0.16, FORECOURT_DEPTH), court_mat)
+	slab.name = "ForecourtBluestoneSlab"
+	slab.position = Vector3(0.0, 0.04, FORECOURT_Z_CENTER)
 	court.add_child(slab)
 
-	# 宗祠地坪石台底座
-	var base_pad := _box_mesh(Vector3(14.0, 0.08, 19.2), curb_mat)
-	base_pad.position = Vector3(0.0, 0.02, 0.0)
+	# 宗祠主体青石高台基（顶面 y_local = 0.16 -> y_world = 0.18，统一青石板 PBR 材质）
+	var base_pad := _box_mesh(Vector3(14.2, 0.22, 19.0), terrace_mat)
+	base_pad.name = "AncestralHallBasePad"
+	base_pad.position = Vector3(0.0, 0.05, 0.0)
 	court.add_child(base_pad)
 
-	# 广场东西两侧石柱围栏（保留南口完全敞开迎街）
-	for sx in [-9.1, 9.1]:
-		for bz in [9.5, 13.0, 16.5, 20.0]:
-			var post := _box_mesh(Vector3(0.34, 0.92, 0.34), curb_mat)
-			post.position = Vector3(sx, 0.48, bz)
-			court.add_child(post)
+	# 广场南口居中青石引道（宽 5.0m x 长 3.1m，Z_local ∈ [+17.7, +20.8]，自然衔接至路边绿带，绝不侵入 S205 路肩）
+	var apron := _box_mesh(Vector3(5.0, 0.10, 3.1), court_mat)
+	apron.name = "ForecourtEntranceApron"
+	apron.position = Vector3(0.0, 0.03, 19.25)
+	court.add_child(apron)
 
-	# 2. 祠前青铜/石雕香炉（居中位于广场前部 Z_local = +13.2，远离台阶踏步）
-	var bronze_mat := StandardMaterial3D.new()
-	bronze_mat.albedo_color = Color(0.28, 0.25, 0.21)
-	bronze_mat.metallic = 0.42
-	bronze_mat.roughness = 0.55
+	var apron_cs := CollisionShape3D.new()
+	var apron_box := BoxShape3D.new()
+	apron_box.size = Vector3(5.0, 0.10, 3.1)
+	apron_cs.shape = apron_box
+	apron_cs.position = Vector3(0.0, 0.03, 19.25)
+	court.add_child(apron_cs)
 
-	var burner := Node3D.new()
-	burner.name = "StoneIncenseBurner"
-	burner.position = Vector3(0.0, 0.04, 13.2)
-	add_child(burner)
+	# 青石条石镶边（东西两侧 + 南沿两侧，中留 5.2m 敞开主入口）
+	for sx in [-7.82, 7.82]:
+		var side_curb := _box_mesh(Vector3(0.36, 0.20, FORECOURT_DEPTH), curb_mat)
+		side_curb.position = Vector3(sx, 0.06, FORECOURT_Z_CENTER)
+		court.add_child(side_curb)
+	for sx_s in [-5.3, 5.3]:
+		var front_curb := _box_mesh(Vector3(5.4, 0.20, 0.36), curb_mat)
+		front_curb.position = Vector3(sx_s, 0.06, 17.52)
+		court.add_child(front_curb)
 
-	var pedestal := _box_mesh(Vector3(1.15, 0.55, 0.82), curb_mat)
-	pedestal.position = Vector3(0.0, 0.275, 0.0)
-	burner.add_child(pedestal)
-
-	var bowl := _box_mesh(Vector3(1.02, 0.48, 0.68), bronze_mat)
-	bowl.position = Vector3(0.0, 0.78, 0.0)
-	burner.add_child(bowl)
-
-	var ember_mat := StandardMaterial3D.new()
-	ember_mat.albedo_color = Color(0.95, 0.38, 0.16)
-	ember_mat.emission_enabled = true
-	ember_mat.emission = Color(1.0, 0.42, 0.14)
-	ember_mat.emission_energy_multiplier = 1.6
-	for ix in [-0.18, 0.0, 0.18]:
-		var stick := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.012
-		cyl.bottom_radius = 0.012
-		cyl.height = 0.34
-		stick.mesh = cyl
-		stick.position = Vector3(ix, 1.15, 0.0)
-		stick.material_override = ember_mat
-		burner.add_child(stick)
+	# 广场东西边缘与入口两侧传统青石望柱（带底座与柱帽，全青石材质；无粗糙方块香炉）
+	var post_positions := [
+		Vector3(-7.75, 0.12, 10.6),
+		Vector3(-7.75, 0.12, 14.0),
+		Vector3(-7.75, 0.12, 17.45),
+		Vector3(7.75, 0.12, 10.6),
+		Vector3(7.75, 0.12, 14.0),
+		Vector3(7.75, 0.12, 17.45),
+		Vector3(-2.80, 0.12, 17.45),
+		Vector3(2.80, 0.12, 17.45),
+	]
+	for p in post_positions:
+		var plinth := _box_mesh(Vector3(0.42, 0.16, 0.42), curb_mat)
+		plinth.position = p + Vector3(0.0, 0.08, 0.0)
+		court.add_child(plinth)
+		var shaft := _box_mesh(Vector3(0.28, 0.66, 0.28), terrace_mat)
+		shaft.position = p + Vector3(0.0, 0.49, 0.0)
+		court.add_child(shaft)
+		var cap := _box_mesh(Vector3(0.36, 0.12, 0.36), curb_mat)
+		cap.position = p + Vector3(0.0, 0.88, 0.0)
+		court.add_child(cap)
 
 
 func _build_ancestral_hall_model() -> void:
 	_hall_root = Node3D.new()
 	_hall_root.name = "TianAncestralHallModel"
+	_hall_root.position = Vector3(0.0, BASE_ELEV, 0.0)
 	add_child(_hall_root)
 
-	if ResourceLoader.exists(MODEL_PATH):
-		var packed := load(MODEL_PATH) as PackedScene
-		if packed != null:
-			var inst := packed.instantiate() as Node3D
-			if inst != null:
-				inst.scale = Vector3.ONE * HALL_SCALE
-				_hall_root.add_child(inst)
-				model_loaded = true
+	var packed := PlatformProfile.load_model_scene(MODEL_PATH)
+	if packed != null:
+		var inst := packed.instantiate() as Node3D
+		if inst != null:
+			inst.scale = Vector3.ONE * HALL_SCALE
+			_hall_root.add_child(inst)
+			model_loaded = true
 
 	# 建筑主体碰撞体退至大门木门内侧（Z_front = 5.75），让玩家可以顺着石阶走近双扇正门推门入内！
 	var body := StaticBody3D.new()
@@ -165,7 +198,7 @@ func _build_ancestral_hall_model() -> void:
 	var box := BoxShape3D.new()
 	box.size = Vector3(12.2, 6.8, 14.5)
 	cs.shape = box
-	cs.position = Vector3(0.0, 3.4, -1.50)
+	cs.position = Vector3(0.0, BASE_ELEV + 3.4, -1.50)
 	body.add_child(cs)
 
 	# 门前青石台阶简易可行走垫高碰撞（与模型石阶贴合，顺滑走上廊台）
@@ -173,19 +206,19 @@ func _build_ancestral_hall_model() -> void:
 	var step_box := BoxShape3D.new()
 	step_box.size = Vector3(5.6, 0.36, 2.2)
 	step_cs.shape = step_box
-	step_cs.position = Vector3(0.0, 0.18, 6.9)
+	step_cs.position = Vector3(0.0, BASE_ELEV + 0.18, 6.9)
 	body.add_child(step_cs)
 
 	# 高清金字木匾「田 氏 宗 祠」（严格按 Blender 实测门廊原匾坐标 Z = 5.859 * 1.12 = 6.56 贴合不悬空！）
 	var plaque_board := _box_mesh(Vector3(2.86, 0.88, 0.12), _make_mat(Color(0.14, 0.09, 0.06), 0.65))
 	plaque_board.name = "AncestralPlaqueBoard"
-	plaque_board.position = Vector3(0.0, 3.58, 6.54)
+	plaque_board.position = Vector3(0.0, BASE_ELEV + 3.58, 6.54)
 	add_child(plaque_board)
 
 	var plaque := Label3D.new()
 	plaque.name = "AncestralPlaque3D"
 	plaque.text = "田 氏 宗 祠"
-	plaque.position = Vector3(0.0, 3.58, 6.61)
+	plaque.position = Vector3(0.0, BASE_ELEV + 3.58, 6.61)
 	plaque.font_size = 76
 	plaque.pixel_size = 0.0054
 	plaque.outline_size = 10
@@ -199,7 +232,7 @@ func _build_ancestral_hall_model() -> void:
 	_heritage_plaque = Label3D.new()
 	_heritage_plaque.name = "HeritageMarker3D"
 	_heritage_plaque.text = "田六村 · 田氏宗祠\n（2022 年重修落成）"
-	_heritage_plaque.position = Vector3(4.2, 1.95, 6.42)
+	_heritage_plaque.position = Vector3(4.2, BASE_ELEV + 1.95, 6.42)
 	_heritage_plaque.font_size = 30
 	_heritage_plaque.pixel_size = 0.0026
 	_heritage_plaque.outline_size = 6
@@ -209,7 +242,7 @@ func _build_ancestral_hall_model() -> void:
 	# 门廊双灯笼暖光（对齐模型两只红灯笼坐标）
 	for lx in [-2.25, 2.25]:
 		var light := OmniLight3D.new()
-		light.position = Vector3(lx, 2.75, 6.45)
+		light.position = Vector3(lx, BASE_ELEV + 2.75, 6.45)
 		light.light_color = Color(1.0, 0.66, 0.34)
 		light.light_energy = 1.6
 		light.omni_range = 8.5
@@ -223,7 +256,7 @@ func _build_interact_trigger() -> void:
 	door_trigger.name = "AncestralDoorPortal"
 	door_trigger.collision_layer = 2
 	door_trigger.collision_mask = 0
-	door_trigger.position = Vector3(0.0, 0.36, 6.45)
+	door_trigger.position = Vector3(0.0, BASE_ELEV + 0.36, 6.45)
 	door_trigger.set_script(_make_trigger_script("enter_interior_scene", "按 E 推开正门 · 进入田氏宗祠参观"))
 	door_trigger.set("_plugin", self)
 	add_child(door_trigger)
@@ -246,13 +279,13 @@ func _build_interact_trigger() -> void:
 	door_hint.modulate = Color(1.0, 0.92, 0.58, 0.94)
 	door_trigger.add_child(door_hint)
 
-	# 2. 祠前香炉瞻仰点
+	# 2. 石狮阶前瞻仰点（原粗糙方块香炉已清理，改设于门前青石广场中央偏北）
 	var trigger := Area3D.new()
 	trigger.name = "AncestralHallInteract"
 	trigger.collision_layer = 2
 	trigger.collision_mask = 0
-	trigger.position = Vector3(0.0, 0.0, 13.2)
-	trigger.set_script(_make_trigger_script("inspect_hall", "按 E 祠前上香 · 瞻仰田氏宗祠"))
+	trigger.position = Vector3(0.0, 0.12, 10.6)
+	trigger.set_script(_make_trigger_script("inspect_hall", "按 E 瞻仰田氏宗祠 · 敬祈家安"))
 	trigger.set("_plugin", self)
 	add_child(trigger)
 

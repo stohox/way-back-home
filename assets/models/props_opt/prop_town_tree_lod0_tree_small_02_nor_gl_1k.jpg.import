@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dj5wh367ni8qk"
-path="res://.godot/imported/prop_town_tree_lod0_tree_small_02_nor_gl_1k.jpg-d084bedb9b209be6008035e31b665c93.ctex"
+path.s3tc="res://.godot/imported/prop_town_tree_lod0_tree_small_02_nor_gl_1k.jpg-d084bedb9b209be6008035e31b665c93.s3tc.ctex"
+path.etc2="res://.godot/imported/prop_town_tree_lod0_tree_small_02_nor_gl_1k.jpg-d084bedb9b209be6008035e31b665c93.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f745878c67cbb6be28cad2909706e666"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/props_opt/prop_town_tree_lod0_tree_small_02_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/prop_town_tree_lod0_tree_small_02_nor_gl_1k.jpg-d084bedb9b209be6008035e31b665c93.ctex"]
+dest_files=["res://.godot/imported/prop_town_tree_lod0_tree_small_02_nor_gl_1k.jpg-d084bedb9b209be6008035e31b665c93.s3tc.ctex", "res://.godot/imported/prop_town_tree_lod0_tree_small_02_nor_gl_1k.jpg-d084bedb9b209be6008035e31b665c93.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctqn8eu5onwpe"
-path="res://.godot/imported/player_fire_axe_AxeHickory_Rgh.png-fbbe4373b39f4f5cb8527b987c61744a.ctex"
+path.s3tc="res://.godot/imported/player_fire_axe_AxeHickory_Rgh.png-fbbe4373b39f4f5cb8527b987c61744a.s3tc.ctex"
+path.etc2="res://.godot/imported/player_fire_axe_AxeHickory_Rgh.png-fbbe4373b39f4f5cb8527b987c61744a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "dede17d0a45dc82bc8020a5565608eff"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/weapons/player_fire_axe_AxeHickory_Rgh.png"
-dest_files=["res://.godot/imported/player_fire_axe_AxeHickory_Rgh.png-fbbe4373b39f4f5cb8527b987c61744a.ctex"]
+dest_files=["res://.godot/imported/player_fire_axe_AxeHickory_Rgh.png-fbbe4373b39f4f5cb8527b987c61744a.s3tc.ctex", "res://.godot/imported/player_fire_axe_AxeHickory_Rgh.png-fbbe4373b39f4f5cb8527b987c61744a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

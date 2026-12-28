@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6i551ahrkvm"
-path="res://.godot/imported/player_pistol_9mm_PistolWoodGrip_Rgh.png-dfddce887cdbca8584fe47896bb1a00b.ctex"
+path.s3tc="res://.godot/imported/player_pistol_9mm_PistolWoodGrip_Rgh.png-dfddce887cdbca8584fe47896bb1a00b.s3tc.ctex"
+path.etc2="res://.godot/imported/player_pistol_9mm_PistolWoodGrip_Rgh.png-dfddce887cdbca8584fe47896bb1a00b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2c2369743a1d05602a1d466603194622"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/weapons/player_pistol_9mm_PistolWoodGrip_Rgh.png"
-dest_files=["res://.godot/imported/player_pistol_9mm_PistolWoodGrip_Rgh.png-dfddce887cdbca8584fe47896bb1a00b.ctex"]
+dest_files=["res://.godot/imported/player_pistol_9mm_PistolWoodGrip_Rgh.png-dfddce887cdbca8584fe47896bb1a00b.s3tc.ctex", "res://.godot/imported/player_pistol_9mm_PistolWoodGrip_Rgh.png-dfddce887cdbca8584fe47896bb1a00b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

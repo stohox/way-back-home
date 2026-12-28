@@ -136,11 +136,22 @@
     {
       "id": "tian_ancestral_hall",
       "name": "田氏宗祠",
-      "subtitle": "田六村北首中轴 · 青石祠前广场与古韵飞檐",
+      "subtitle": "田六村北首青石高台 · 青石板广场与古韵飞檐",
       "icon": "⛩️",
       "scene_id": "zhangbang_town",
       "chunk_id": "tianliu_village",
-      "position": {"x": -48.0, "y": 0.06, "z": -386.5, "rotation_y": 0.0},
+      "position": {"x": -43.0, "y": 0.16, "z": -397.5, "rotation_y": 0.0},
+      "unlocked_by_default": true,
+      "direct_teleport": true
+    },
+    {
+      "id": "huailin_temple",
+      "name": "懷林庵（西山顶）",
+      "subtitle": "田六村西侧山顶 · 盘山公路直达 / 天王殿 · 露天中庭 · 大雄宝殿",
+      "icon": "🛕",
+      "scene_id": "zhangbang_town",
+      "chunk_id": "tianliu_village",
+      "position": {"x": -362.0, "y": 36.25, "z": -354.0, "rotation_y": 90.0},
       "unlocked_by_default": true,
       "direct_teleport": true
     }

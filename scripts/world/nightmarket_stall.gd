@@ -79,14 +79,13 @@ func _instantiate_or_placeholder(node_name: String, glb_path: String, is_modern:
 	var existing := get_node_or_null(node_name) as Node3D
 	if existing != null:
 		return existing
-	if not glb_path.is_empty() and ResourceLoader.exists(glb_path):
-		var packed := load(glb_path) as PackedScene
-		if packed != null:
-			var inst := packed.instantiate() as Node3D
-			if inst != null:
-				inst.name = node_name
-				add_child(inst)
-				return inst
+	var packed := PlatformProfile.load_model_scene(glb_path)
+	if packed != null:
+		var inst := packed.instantiate() as Node3D
+		if inst != null:
+			inst.name = node_name
+			add_child(inst)
+			return inst
 
 	# 模块化热替换占位模型（尺寸对齐真实摊位，未来直接覆盖 .glb 即可升级）
 	var root := Node3D.new()

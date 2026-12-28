@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://y58h1ycib834"
-path="res://.godot/imported/player_fire_axe_AxeTape_Alb.png-ef5a2981966cb771ad9f9177b538a125.ctex"
+path.s3tc="res://.godot/imported/player_fire_axe_AxeTape_Alb.png-ef5a2981966cb771ad9f9177b538a125.s3tc.ctex"
+path.etc2="res://.godot/imported/player_fire_axe_AxeTape_Alb.png-ef5a2981966cb771ad9f9177b538a125.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3f764a1a02939d78ef85a00032440e69"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/weapons/player_fire_axe_AxeTape_Alb.png"
-dest_files=["res://.godot/imported/player_fire_axe_AxeTape_Alb.png-ef5a2981966cb771ad9f9177b538a125.ctex"]
+dest_files=["res://.godot/imported/player_fire_axe_AxeTape_Alb.png-ef5a2981966cb771ad9f9177b538a125.s3tc.ctex", "res://.godot/imported/player_fire_axe_AxeTape_Alb.png-ef5a2981966cb771ad9f9177b538a125.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
