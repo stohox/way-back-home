@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dilgvrjs6377c"
-path="res://.godot/imported/bldg_tian_ancestral_hall_Image_0.jpg-e0736b91d22c3f07cce900b1de3801da.ctex"
+path.s3tc="res://.godot/imported/bldg_tian_ancestral_hall_Image_0.jpg-e0736b91d22c3f07cce900b1de3801da.s3tc.ctex"
+path.etc2="res://.godot/imported/bldg_tian_ancestral_hall_Image_0.jpg-e0736b91d22c3f07cce900b1de3801da.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ba49986305391d821318a567d89e2cc8"
@@ -14,13 +16,13 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/buildings/bldg_tian_ancestral_hall_Image_0.jpg"
-dest_files=["res://.godot/imported/bldg_tian_ancestral_hall_Image_0.jpg-e0736b91d22c3f07cce900b1de3801da.ctex"]
+dest_files=["res://.godot/imported/bldg_tian_ancestral_hall_Image_0.jpg-e0736b91d22c3f07cce900b1de3801da.s3tc.ctex", "res://.godot/imported/bldg_tian_ancestral_hall_Image_0.jpg-e0736b91d22c3f07cce900b1de3801da.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
