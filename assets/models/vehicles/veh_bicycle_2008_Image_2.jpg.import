@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6vm6xfdrrhv0"
-path="res://.godot/imported/veh_bicycle_2008_Image_2.jpg-890624b823357268b99405de55fca53b.ctex"
+path.s3tc="res://.godot/imported/veh_bicycle_2008_Image_2.jpg-890624b823357268b99405de55fca53b.s3tc.ctex"
+path.etc2="res://.godot/imported/veh_bicycle_2008_Image_2.jpg-890624b823357268b99405de55fca53b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f28b1537cfad0e2132874426081ef20a"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/vehicles/veh_bicycle_2008_Image_2.jpg"
-dest_files=["res://.godot/imported/veh_bicycle_2008_Image_2.jpg-890624b823357268b99405de55fca53b.ctex"]
+dest_files=["res://.godot/imported/veh_bicycle_2008_Image_2.jpg-890624b823357268b99405de55fca53b.s3tc.ctex", "res://.godot/imported/veh_bicycle_2008_Image_2.jpg-890624b823357268b99405de55fca53b.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

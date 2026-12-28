@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhww4ncb50hwr"
-path="res://.godot/imported/veh_driving_school_car_2026_Image_1.jpg-203c9f540a246a9e7cf782b0aa9a8017.ctex"
+path.s3tc="res://.godot/imported/veh_driving_school_car_2026_Image_1.jpg-203c9f540a246a9e7cf782b0aa9a8017.s3tc.ctex"
+path.etc2="res://.godot/imported/veh_driving_school_car_2026_Image_1.jpg-203c9f540a246a9e7cf782b0aa9a8017.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "95eea6c40301d1a730edf25da173bfcb"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/vehicles/veh_driving_school_car_2026_Image_1.jpg"
-dest_files=["res://.godot/imported/veh_driving_school_car_2026_Image_1.jpg-203c9f540a246a9e7cf782b0aa9a8017.ctex"]
+dest_files=["res://.godot/imported/veh_driving_school_car_2026_Image_1.jpg-203c9f540a246a9e7cf782b0aa9a8017.s3tc.ctex", "res://.godot/imported/veh_driving_school_car_2026_Image_1.jpg-203c9f540a246a9e7cf782b0aa9a8017.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0
