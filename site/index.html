@@ -717,6 +717,72 @@
     .ed-cta:hover { filter: brightness(1.07); transform: translateY(-1px); }
     .ed-cta.win { background: linear-gradient(135deg, #f6d586 0%, #d8a346 100%); color: #161005; }
     .ed-cta.apk { background: linear-gradient(135deg, #7be0d4 0%, #3ca99c 100%); color: #05201d; }
+    .mirror-block {
+      margin-top: 2px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(244, 238, 225, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mirror-label {
+      font-size: 11.5px;
+      letter-spacing: 0.10em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mirror-label::before {
+      content: "⚡";
+      color: var(--gold-hi);
+      font-size: 12px;
+    }
+    .edition.android .mirror-label::before { color: #7be0d4; }
+    .mirror-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mirror-chip {
+      flex: 1 1 auto;
+      min-width: 112px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border: 1px solid rgba(232, 190, 106, 0.28);
+      background: rgba(232, 190, 106, 0.06);
+      color: var(--gold-hi);
+      text-decoration: none;
+      font-size: 12px;
+      font-family: var(--mono);
+      letter-spacing: 0.03em;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+    .mirror-chip:hover {
+      background: rgba(232, 190, 106, 0.18);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+    .edition.android .mirror-chip {
+      border-color: rgba(102, 199, 188, 0.30);
+      background: rgba(102, 199, 188, 0.07);
+      color: #a6efe6;
+    }
+    .edition.android .mirror-chip:hover {
+      background: rgba(102, 199, 188, 0.19);
+      border-color: var(--teal);
+    }
+    .mirror-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted-dim);
+      line-height: 1.6;
+      text-align: center;
+    }
     .ed-hash {
       display: flex;
       align-items: center;
@@ -950,7 +1016,7 @@
     <button class="rift-handle" id="riftHandle" type="button" aria-label="Drag to compare 2008 and 2026">&#9664;&nbsp;&#9654;</button>
 
     <div class="hero-content">
-      <div class="hero-kicker"><span data-i18n="hero_loc">湖北省蕲春县 · 张塝镇</span> · <span id="heroVerLabel">v1.5.0</span></div>
+      <div class="hero-kicker"><span data-i18n="hero_loc">湖北省蕲春县 · 张塝镇</span> · <span id="heroVerLabel">v1.6.0</span></div>
       <h1 class="hero-title" id="heroTitle">归 乡</h1>
       <div class="hero-sub" id="heroSub">WAY BACK HOME</div>
       <div class="hero-actions">
@@ -1095,7 +1161,7 @@
           <h2 class="section-title" style="margin-bottom: 0;" data-i18n="s4_title">选择你的归乡方式</h2>
         </div>
         <div class="dl-status">
-          <span class="ver-pill" id="versionBadge">v1.5.0</span>
+          <span class="ver-pill" id="versionBadge">v1.6.0</span>
           <span id="publishedText" data-i18n="dl_syncing">正在同步最新 Release…</span>
         </div>
       </div>
@@ -1105,11 +1171,19 @@
           <div class="ed-kicker">PC EDITION · WINDOWS 10 / 11</div>
           <h3 class="ed-title">Windows 64-bit</h3>
           <div class="ed-meta">
-            <span id="winFile">way-back-home-v1.5.0-win64.zip</span>
-            <strong id="winSize">158.2 MB</strong>
+            <span id="winFile">way-back-home-v1.6.0-win64.zip</span>
+            <strong id="winSize">507.3 MB</strong>
           </div>
           <p class="ed-desc" data-i18n-html="ed_win_desc">完整解压后双击 <code>way-back-home.exe</code> 即刻开启旅程。若部分核显/笔记本驱动遇到兼容问题，请改用同目录 <code>启动游戏_D3D12.bat</code>。拍照默认存入 <code>Pictures\WayBackHome\</code>。</p>
-          <a class="ed-cta win" id="winDownload" href="https://github.com/stohox/way-back-home/releases/download/v1.5.0/way-back-home-v1.5.0-win64.zip" target="_blank" rel="noopener" data-i18n="ed_win_cta">下载桌面端安装包</a>
+          <a class="ed-cta win" id="winDownload" href="https://github.com/stohox/way-back-home/releases/download/v1.6.0/way-back-home-v1.6.0-win64.zip" target="_blank" rel="noopener" data-i18n="ed_win_cta">下载桌面端安装包</a>
+          <div class="mirror-block">
+            <div class="mirror-label" data-i18n="mirror_label">国内加速通道（免代理直下，若某节点慢请换下一个）</div>
+            <div class="mirror-row" id="winMirrors">
+              <a class="mirror-chip" data-mirror="https://gh-proxy.com/" href="https://gh-proxy.com/https://github.com/stohox/way-back-home/releases/download/v1.6.0/way-back-home-v1.6.0-win64.zip" target="_blank" rel="noopener">gh-proxy.com</a>
+              <a class="mirror-chip" data-mirror="https://ghproxy.net/" href="https://ghproxy.net/https://github.com/stohox/way-back-home/releases/download/v1.6.0/way-back-home-v1.6.0-win64.zip" target="_blank" rel="noopener">ghproxy.net</a>
+              <a class="mirror-chip" data-mirror="https://hk.gh-proxy.com/" href="https://hk.gh-proxy.com/https://github.com/stohox/way-back-home/releases/download/v1.6.0/way-back-home-v1.6.0-win64.zip" target="_blank" rel="noopener">hk.gh-proxy.com</a>
+            </div>
+          </div>
           <div class="ed-hash" id="winHashWrap" hidden>
             <span id="winHash"></span>
             <button type="button" id="copyWinHash" data-i18n="copy_sha">复制 SHA-256</button>
@@ -1120,11 +1194,19 @@
           <div class="ed-kicker">MOBILE EDITION · ARM64-V8A</div>
           <h3 class="ed-title" data-i18n="ed_apk_title">Android 手机版</h3>
           <div class="ed-meta">
-            <span id="apkFile">way-back-home-v1.5.0.apk</span>
-            <strong id="apkSize">167.4 MB</strong>
+            <span id="apkFile">way-back-home-v1.6.0.apk</span>
+            <strong id="apkSize">398.9 MB</strong>
           </div>
           <p class="ed-desc" data-i18n="ed_apk_desc">专为横屏触控打造，支持自定义按键布局、挖孔圆角安全区避让、系统返回手势与四档画质调节（省电 / 均衡 / 高清 / 极致）。首次安装请在提示中允许「安装未知应用」。</p>
-          <a class="ed-cta apk" id="apkDownload" href="https://github.com/stohox/way-back-home/releases/download/v1.5.0/way-back-home-v1.5.0.apk" target="_blank" rel="noopener" data-i18n="ed_apk_cta">下载手机端 APK</a>
+          <a class="ed-cta apk" id="apkDownload" href="https://github.com/stohox/way-back-home/releases/download/v1.6.0/way-back-home-v1.6.0.apk" target="_blank" rel="noopener" data-i18n="ed_apk_cta">下载手机端 APK</a>
+          <div class="mirror-block">
+            <div class="mirror-label" data-i18n="mirror_label">国内加速通道（免代理直下，若某节点慢请换下一个）</div>
+            <div class="mirror-row" id="apkMirrors">
+              <a class="mirror-chip" data-mirror="https://gh-proxy.com/" href="https://gh-proxy.com/https://github.com/stohox/way-back-home/releases/download/v1.6.0/way-back-home-v1.6.0.apk" target="_blank" rel="noopener">gh-proxy.com</a>
+              <a class="mirror-chip" data-mirror="https://ghproxy.net/" href="https://ghproxy.net/https://github.com/stohox/way-back-home/releases/download/v1.6.0/way-back-home-v1.6.0.apk" target="_blank" rel="noopener">ghproxy.net</a>
+              <a class="mirror-chip" data-mirror="https://hk.gh-proxy.com/" href="https://hk.gh-proxy.com/https://github.com/stohox/way-back-home/releases/download/v1.6.0/way-back-home-v1.6.0.apk" target="_blank" rel="noopener">hk.gh-proxy.com</a>
+            </div>
+          </div>
           <div class="ed-hash" id="apkHashWrap" hidden>
             <span id="apkHash"></span>
             <button type="button" id="copyApkHash" data-i18n="copy_sha">复制 SHA-256</button>
@@ -1133,9 +1215,10 @@
       </div>
 
       <div class="slim-strip reveal">
-        <span data-i18n="slim_label">本版已完成无痛瘦身优化（零网格 / 动画 / Shader 损失）</span>
-        <span>APK <strong>404 MB → 167 MB (-58.6%)</strong> &nbsp;·&nbsp; PC ZIP <strong>353 MB → 158 MB (-55.3%)</strong></span>
+        <span data-i18n="slim_label">v1.6.0 已启用 PC 高保真 / 手机轻量双端资产管线（模型目录移动端立省 210 MB）</span>
+        <span>APK <strong>816 MB → 399 MB (-51.1%)</strong> &nbsp;·&nbsp; PC EXE <strong>957 MB → 797 MB (-16.7%)</strong></span>
       </div>
+      <div class="mirror-note" data-i18n="mirror_note">公益加速节点仅用于公开安装包下载，切勿在第三方域名登录 GitHub 账号；下载后可点击卡片下方 SHA-256 校验文件完整性。</div>
     </div>
   </section>
 
@@ -1257,7 +1340,9 @@
           ed_apk_desc: "专为横屏触控打造，支持自定义按键布局、挖孔圆角安全区避让、系统返回手势与四档画质调节（省电 / 均衡 / 高清 / 极致）。首次安装请在提示中允许「安装未知应用」。",
           ed_apk_cta: "下载手机端 APK",
           copy_sha: "复制 SHA-256",
-          slim_label: "本版已完成无痛瘦身优化（零网格 / 动画 / Shader 损失）",
+          mirror_label: "国内加速通道（免代理直下，若某节点慢请换下一个）",
+          mirror_note: "公益加速节点仅用于公开安装包下载，切勿在第三方域名登录 GitHub 账号；下载后可点击卡片下方 SHA-256 校验文件完整性。",
+          slim_label: "v1.6.0 已启用 PC 高保真 / 手机轻量双端资产管线（模型目录移动端立省 210 MB）",
           ctrl_title: "操控速查", tab_pc: "桌面端", tab_mob: "移动端", tab_cbt: "撤离战斗",
           k_pc_1: "漫步移动 / 轻跑 / 载具与飞行加速",
           k_pc_2: "跳跃 / 下蹲 / 刹车 / 飞行升降",
@@ -1326,7 +1411,9 @@
           ed_apk_desc: "Built for landscape touch play with customizable button layouts, notch/cutout safe areas, Android back-gesture support, and 4 quality presets (Eco / Balanced / High / Ultra). Allow 'Install unknown apps' when prompted.",
           ed_apk_cta: "Download Android APK",
           copy_sha: "Copy SHA-256",
-          slim_label: "Lossless-feel package slimming applied (zero mesh, animation, or shader changes)",
+          mirror_label: "China Mirror Acceleration (try another node if slow)",
+          mirror_note: "Public mirror proxies are strictly for downloading public release files—never sign into GitHub on third-party domains. Verify downloads via SHA-256 above.",
+          slim_label: "v1.6.0 dual-tier asset pipeline active (saves 210 MB of model assets on mobile)",
           ctrl_title: "Quick Controls", tab_pc: "Desktop", tab_mob: "Mobile", tab_cbt: "Extraction",
           k_pc_1: "Walk / Sprint / Vehicle & flight boost",
           k_pc_2: "Jump / Crouch / Brake / Flight altitude",
@@ -1395,7 +1482,9 @@
           ed_apk_desc: "Pensé pour le tactile en paysage : disposition des touches personnalisable, zones sûres pour encoches, geste retour Android et 4 préréglages graphiques. Autorisez « Sources inconnues » à l’installation.",
           ed_apk_cta: "Télécharger l’APK Android",
           copy_sha: "Copier SHA-256",
-          slim_label: "Optimisation de taille appliquée (aucune perte de maillage, animation ou shader)",
+          mirror_label: "Miroirs rapides (Chine — changez de nœud si lent)",
+          mirror_note: "Ces miroirs servent uniquement au téléchargement public. Ne vous connectez jamais à GitHub sur un domaine tiers ; vérifiez le SHA-256 ci-dessus.",
+          slim_label: "Pipeline bimode v1.6.0 actif (-210 Mo d’actifs 3D sur mobile)",
           ctrl_title: "Commandes rapides", tab_pc: "PC", tab_mob: "Mobile", tab_cbt: "Extraction",
           k_pc_1: "Marcher / Courir / Boost véhicule & vol",
           k_pc_2: "Sauter / S’accroupir / Freiner / Altitude",
@@ -1464,7 +1553,9 @@
           ed_apk_desc: "Diseñado para juego táctil horizontal: botones personalizables, márgenes seguros para cámara perforada, gesto Atrás de Android y 4 perfiles gráficos. Permite «Instalar apps desconocidas».",
           ed_apk_cta: "Descargar APK de Android",
           copy_sha: "Copiar SHA-256",
-          slim_label: "Paquetes optimizados sin perder calidad (mallas, animaciones y shaders intactos)",
+          mirror_label: "Espejos rápidos (China — prueba otro nodo si va lento)",
+          mirror_note: "Estos espejos son solo para descargas públicas. No inicies sesión en GitHub en dominios de terceros; verifica el SHA-256 arriba.",
+          slim_label: "Pipeline dual v1.6.0 activo (-210 MB de modelos en móvil)",
           ctrl_title: "Controles rápidos", tab_pc: "PC", tab_mob: "Móvil", tab_cbt: "Extracción",
           k_pc_1: "Caminar / Correr / Turbo vehículo y vuelo",
           k_pc_2: "Saltar / Agacharse / Frenar / Altitud",
@@ -1491,12 +1582,24 @@
       const REPO = "stohox/way-back-home";
       const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
       const FALLBACK = {
-        tag: "v1.5.0",
-        winName: "way-back-home-v1.5.0-win64.zip",
-        winUrl: `https://github.com/${REPO}/releases/download/v1.5.0/way-back-home-v1.5.0-win64.zip`,
-        apkName: "way-back-home-v1.5.0.apk",
-        apkUrl: `https://github.com/${REPO}/releases/download/v1.5.0/way-back-home-v1.5.0.apk`,
+        tag: "v1.6.0",
+        winName: "way-back-home-v1.6.0-win64.zip",
+        winUrl: `https://github.com/${REPO}/releases/download/v1.6.0/way-back-home-v1.6.0-win64.zip`,
+        apkName: "way-back-home-v1.6.0.apk",
+        apkUrl: `https://github.com/${REPO}/releases/download/v1.6.0/way-back-home-v1.6.0.apk`,
       };
+      const MIRRORS = [
+        { id: "gh-proxy.com", prefix: "https://gh-proxy.com/" },
+        { id: "ghproxy.net", prefix: "https://ghproxy.net/" },
+        { id: "hk.gh-proxy.com", prefix: "https://hk.gh-proxy.com/" },
+      ];
+      function updateMirrors(prefix, rawUrl) {
+        const row = document.getElementById(prefix === "win" ? "winMirrors" : "apkMirrors");
+        if (!row || !rawUrl) return;
+        row.innerHTML = MIRRORS.map((m) =>
+          `<a class="mirror-chip" data-mirror="${m.prefix}" href="${m.prefix}${rawUrl}" target="_blank" rel="noopener">${m.id}</a>`
+        ).join("");
+      }
 
       let activeLang = "zh";
       let latestRelData = null;
@@ -1679,6 +1782,7 @@
           fileEl.textContent = asset.name + (asset.download_count ? ` · ${t("dl_count")} ${asset.download_count}` : "");
           sizeEl.textContent = fmtBytes(asset.size);
           dlEl.href = asset.browser_download_url;
+          updateMirrors(prefix, asset.browser_download_url);
           if (asset.digest && typeof asset.digest === "string") {
             const clean = asset.digest.replace(/^sha256:/i, "");
             hashEl.textContent = "SHA-256: " + clean.slice(0, 20) + "…" + clean.slice(-8);
@@ -1688,6 +1792,7 @@
         } else {
           fileEl.textContent = fallbackName;
           dlEl.href = fallbackUrl;
+          updateMirrors(prefix, fallbackUrl);
         }
       }
 
